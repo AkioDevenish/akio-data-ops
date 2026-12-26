@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Pipeline Demo | Akio Devenish Data & AI Ops</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F5F1;
+      --surface: #FFFFFF;
+      --stone: #E8E5DE;
+      --ink: #111214;
+      --muted: #5A5C60;
+      --accent: #D95D39;
+      --sage: #2F6F5E;
+      --amber: #B26A00;
+      --border: rgba(17, 18, 20, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 64px;
+    }
+    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
+    .serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 16px 0;
+      margin-bottom: 28px;
+    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; color: #FFFFFF; text-decoration: none; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+    .btn-accent:hover { background: #B94726; }
+    .btn-dark { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+    .btn-ghost { background: transparent; border-color: rgba(255,255,255,0.22); color: #FFFFFF; }
+
+    .tabs { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 11px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .controls h2 { font-size: 20px; font-weight: 700; margin-bottom: 3px; }
+    .controls p { font-size: 13px; color: var(--muted); }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .pstep {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+    .pstep.done { border-color: var(--sage); background: rgba(47, 111, 94, 0.08); color: var(--ink); }
+    .pstep.running { border-color: var(--accent); background: rgba(217, 93, 57, 0.08); color: var(--ink); }
+    .pstep strong { display: block; font-size: 12px; margin-bottom: 2px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+    .kpi .val { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+    .kpi .sub { font-size: 12px; color: var(--sage); margin-top: 2px; }
+    .kpi .sub.warn { color: var(--accent); }
+
+    .split { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 18px; margin-bottom: 20px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .card .sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+
+    .digest-box {
+      background: var(--ink);
+      color: #ECEAE4;
+      border-radius: 10px;
+      padding: 16px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      min-height: 225px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-family: "JetBrains Mono", monospace; }
+    tr:last-child td { border-bottom: none; }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: "JetBrains Mono", monospace;
+    }
+    .pill-hot { background: rgba(217, 93, 57, 0.14); color: #B94726; }
+    .pill-warm { background: rgba(178, 106, 0, 0.14); color: #8A5200; }
+    .pill-nurture { background: rgba(90, 92, 96, 0.14); color: #4A4C50; }
+    .pill-ok { background: rgba(47, 111, 94, 0.12); color: #245A4B; }
+
+    .filter-row { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; flex-wrap: wrap; }
+    .fbtn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fbtn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    @media (max-width: 960px) {
+      .kpi-grid, .pipeline-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <a href="index.html" class="brand"><span class="dot"></span>Akio Devenish <span class="mono" style="color:#9FA2A8;font-weight:400;">/ Live Pipeline Simulator</span></a>
+      <div class="top-actions">
+        <a href="index.html" class="btn btn-ghost">Back to Packages</a>
+        <a href="mailto:akiodevenish1@gmail.com?subject=Live%20Demo%20Audit%20Request" class="btn btn-accent">Book 15-Min Audit</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="margin-bottom:18px;">
+      <h1 class="serif" style="font-size:40px;line-height:1.08;">Live Interactive Pipeline Demo</h1>
+      <p style="font-size:14px;color:var(--muted);">Runs 100% locally in your browser with sample data or your own CSV export. Ideal for testing how raw inputs become clean decisions.</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-rev">1. Automated Revenue &amp; Margin Pipeline</button>
+      <button class="tab-btn" data-tab="tab-leads">2. AI Lead Enrichment &amp; Scoring Pipeline</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <section id="tab-rev" class="panel active">
+      <div class="controls">
+        <div>
+          <h2>Weekly Revenue, Margin &amp; ROAS ETL</h2>
+          <p id="revStatus">Pre-loaded with 6 weeks of messy orders (duplicates, mixed dates, $ strings, blanks, refunds).</p>
+        </div>
+        <div class="btn-row">
+          <label class="btn" style="cursor:pointer;">
+            Upload Your Own CSV
+            <input type="file" id="csvUpload" accept=".csv" style="display:none;" />
+          </label>
+          <button class="btn btn-accent" id="runRevBtn">Run Automated Pipeline</button>
+        </div>
+      </div>
+
+      <div class="pipeline-steps" id="revSteps">
+        <div class="pstep" data-i="0"><strong>1. Ingest</strong>Raw CSV / Sheets</div>
+        <div class="pstep" data-i="1"><strong>2. Deduplicate</strong>Remove duplicate IDs</div>
+        <div class="pstep" data-i="2"><strong>3. Normalize</strong>Dates, $ &amp; blanks</div>
+        <div class="pstep" data-i="3"><strong>4. Compute KPIs</strong>Margin, ROAS &amp; MER</div>
+        <div class="pstep" data-i="4"><strong>5. Digest Ready</strong>Slack / email summary</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl mono">Net Revenue</div><div class="val mono" id="kRev">$0</div><div class="sub" id="kRevSub">6-week clean total</div></div>
+        <div class="kpi"><div class="lbl mono">Gross Margin</div><div class="val mono" id="kMargin">0%</div><div class="sub" id="kProfit">$0 gross profit</div></div>
+        <div class="kpi"><div class="lbl mono">Ad Spend</div><div class="val mono" id="kSpend">$0</div><div class="sub">Meta + Google</div></div>
+        <div class="kpi"><div class="lbl mono">Blended MER</div><div class="val mono" id="kMer">0.0x</div><div class="sub" id="kMerSub">Revenue / Ad spend</div></div>
+        <div class="kpi"><div class="lbl mono">Anomalies Caught</div><div class="val mono" id="kAnom">0</div><div class="sub warn" id="kAnomSub">Dupes, blanks &amp; refunds</div></div>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <h3>Weekly Net Revenue vs. Ad Spend</h3>
+          <div class="sub">Calculated live after deduplicating orders and excluding refunded revenue.</div>
+          <div id="chartWrap" style="width:100%;height:240px;"></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <h3>Monday Slack Digest</h3>
+            <button class="btn" id="copyDigestBtn" style="padding:5px 10px;font-size:11px;">Copy Text</button>
+          </div>
+          <div class="sub">Auto-generated summary posted every Monday at 7 AM.</div>
+          <div class="digest-box" id="digestBox">Click "Run Automated Pipeline" to generate your Monday Slack digest.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Weekly Clean KPI Table</h3>
+        <div class="sub">Export-ready output matching the Python ETL script in 02_Real_Deliverable_Templates.</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Week Start</th><th>Paid</th><th>Refunds</th><th>Net Revenue</th><th>Gross Margin</th><th>Ad Spend</th><th>MER</th><th>Top Channel</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="revTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section id="tab-leads" class="panel">
+      <div class="controls">
+        <div>
+          <h2>AI Inbound Lead Enrichment &amp; ICP Scoring</h2>
+          <p id="leadStatus">8 raw inbound leads waiting for domain checks, enrichment, ICP scoring (0 to 100), and draft openers.</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="exportLeadsBtn">Export Clean CRM CSV</button>
+          <button class="btn btn-accent" id="runLeadsBtn">Enrich &amp; Score Batch</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <span class="mono" style="font-size:11px;color:var(--muted);text-transform:uppercase;">Filter Tier:</span>
+        <button class="fbtn active" data-tier="ALL">All (8)</button>
+        <button class="fbtn" data-tier="HOT">Hot 85+</button>
+        <button class="fbtn" data-tier="WARM">Warm 60-84</button>
+        <button class="fbtn" data-tier="NURTURE">Nurture &lt;60</button>
+      </div>
+
+      <div class="card">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Lead</th><th>Company / Domain</th><th>Size &amp; Niche</th><th>Score</th><th>Tier</th><th>Auto-Drafted First Line</th>
+              </tr>
+            </thead>
+            <tbody id="leadsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn, .panel').forEach(el => el.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Sample messy orders matching sample_raw_orders.csv (includes duplicates, mixed dates, $, blanks, refunds)
+    const SAMPLE_ORDERS = [
+      { id:'ORD-1001', date:'2026-11-09', ch:'Meta Ads', st:'paid', gross:'$185.00', cogs:'$58', disc:'$15' },
+      { id:'ORD-1002', date:'11/09/2026', ch:'Google Search', st:'paid', gross:'240.00', cogs:'72', disc:'0' },
+      { id:'ORD-1003', date:'2026-11-10', ch:'Email', st:'paid', gross:'$149', cogs:'41', disc:'0' },
+      { id:'ORD-1004', date:'2026-11-10', ch:'Meta Ads', st:'paid', gross:'$185.00', cogs:'58', disc:'0' },
+      { id:'ORD-1004', date:'2026-11-10', ch:'Meta Ads', st:'paid', gross:'$185.00', cogs:'58', disc:'0' },
+      { id:'ORD-1005', date:'11/11/2026', ch:'', st:'paid', gross:'$310.00', cogs:'94', disc:'25' },
+      { id:'ORD-1006', date:'2026-11-12', ch:'Organic', st:'paid', gross:'$149.00', cogs:'41', disc:'0' },
+      { id:'ORD-1007', date:'2026-11-13', ch:'Meta Ads', st:'refunded', gross:'$185.00', cogs:'58', disc:'0' },
+      { id:'ORD-1008', date:'2026-11-14', ch:'Google Search', st:'paid', gross:'$420.00', cogs:'118', disc:'20' },
+      { id:'ORD-1009', date:'2026-11-16', ch:'Meta Ads', st:'paid', gross:'$240.00', cogs:'72', disc:'0' },
+      { id:'ORD-1010', date:'11/16/2026', ch:'Email', st:'paid', gross:'$149.00', cogs:'41', disc:'10' },
+      { id:'ORD-1011', date:'2026-11-17', ch:'Google Search', st:'paid', gross:'$510.00', cogs:'140', disc:'0' },
+      { id:'ORD-1012', date:'2026-11-18', ch:'Meta Ads', st:'paid', gross:'$185.00', cogs:'58', disc:'0' },
+      { id:'ORD-1013', date:'2026-11-19', ch:'Organic', st:'paid', gross:'$240.00', cogs:'72', disc:'0' },
+      { id:'ORD-1014', date:'2026-11-20', ch:'Meta Ads', st:'refunded', gross:'$240.00', cogs:'72', disc:'0' },
+      { id:'ORD-1015', date:'11/21/2026', ch:'Google Search', st:'paid', gross:'$1,150.00', cogs:'295', disc:'50' },
+      { id:'ORD-1016', date:'2026-11-21', ch:'Google Search', st:'paid', gross:'$185.00', cogs:'58', disc:'0' },
+      { id:'ORD-1017', date:'2026-11-23', ch:'Meta Ads', st:'paid', gross:'$310.00', cogs:'94', disc:'0' },
+      { id:'ORD-1018', date:'2026-11-23', ch:'Email', st:'paid', gross:'$420.00', cogs:'118', disc:'30' },
+      { id:'ORD-1019', date:'11/24/2026', ch:'Google Search', st:'paid', gross:'$240.00', cogs:'72', disc:'0' },
+      { id:'ORD-1020', date:'2026-11-25', ch:'Meta Ads', st:'paid', gross:'$185.00', cogs:'58', disc:'0' },
+      { id:'ORD-1020', date:'2026-11-25', ch:'Meta Ads', st:'paid', gross:'$185.00', cogs:'58', disc:'0' },
+      { id:'ORD-1021', date:'2026-11-26', ch:'Organic', st:'paid', gross:'$510.00', cogs:'140', disc:'0' },
+      { id:'ORD-1022', date:'2026-11-27', ch:'Meta Ads', st:'paid', gross:'$240.00', cogs:'72', disc:'15' },
+      { id:'ORD-1023', date:'2026-11-28', ch:'Google Search', st:'paid', gross:'$310.00', cogs:'94', disc:'0' },
+      { id:'ORD-1024', date:'2026-11-30', ch:'Meta Ads', st:'paid', gross:'$420.00', cogs:'118', disc:'0' },
+      { id:'ORD-1025', date:'11/30/2026', ch:'Email', st:'paid', gross:'$240.00', cogs:'72', disc:'0' },
+      { id:'ORD-1026', date:'2026-12-01', ch:'Google Search', st:'paid', gross:'$680.00', cogs:'175', disc:'40' },
+      { id:'ORD-1027', date:'2026-12-02', ch:'', st:'paid', gross:'$310.00', cogs:'94', disc:'0' },
+      { id:'ORD-1028', date:'2026-12-03', ch:'Meta Ads', st:'refunded', gross:'$310.00', cogs:'94', disc:'0' },
+      { id:'ORD-1029', date:'2026-12-04', ch:'Organic', st:'paid', gross:'$185.00', cogs:'58', disc:'0' },
+      { id:'ORD-1030', date:'2026-12-05', ch:'Google Search', st:'paid', gross:'$1,080.00', cogs:'270', disc:'0' },
+      { id:'ORD-1031', date:'2026-12-07', ch:'Meta Ads', st:'paid', gross:'$240.00', cogs:'72', disc:'0' },
+      { id:'ORD-1032', date:'12/07/2026', ch:'Email', st:'paid', gross:'$510.00', cogs:'140', disc:'25' },
+      { id:'ORD-1033', date:'2026-12-08', ch:'Meta Ads', st:'refunded', gross:'$420.00', cogs:'118', disc:'0' },
+      { id:'ORD-1034', date:'2026-12-09', ch:'Google Search', st:'paid', gross:'$420.00', cogs:'118', disc:'0' },
+      { id:'ORD-1035', date:'2026-12-10', ch:'Meta Ads', st:'paid', gross:'$310.00', cogs:'94', disc:'0' },
+      { id:'ORD-1036', date:'2026-12-11', ch:'Organic', st:'paid', gross:'$240.00', cogs:'72', disc:'0' },
+      { id:'ORD-1037', date:'2026-12-12', ch:'Google Search', st:'paid', gross:'$680.00', cogs:'175', disc:'0' },
+      { id:'ORD-1038', date:'2026-12-14', ch:'Meta Ads', st:'paid', gross:'$510.00', cogs:'140', disc:'0' },
+      { id:'ORD-1039', date:'12/14/2026', ch:'Email', st:'paid', gross:'$420.00', cogs:'118', disc:'0' },
+      { id:'ORD-1040', date:'2026-12-15', ch:'Google Search', st:'paid', gross:'$1,290.00', cogs:'320', disc:'40' },
+      { id:'ORD-1041', date:'2026-12-16', ch:'Meta Ads', st:'paid', gross:'$310.00', cogs:'94', disc:'0' },
+      { id:'ORD-1042', date:'2026-12-17', ch:'Organic', st:'paid', gross:'$680.00', cogs:'175', disc:'0' },
+      { id:'ORD-1043', date:'2026-12-18', ch:'Meta Ads', st:'paid', gross:'$420.00', cogs:'118', disc:'20' },
+      { id:'ORD-1044', date:'2026-12-19', ch:'Google Search', st:'paid', gross:'$510.00', cogs:'140', disc:'0' },
+      { id:'ORD-1044', date:'2026-12-19', ch:'Google Search', st:'paid', gross:'$510.00', cogs:'140', disc:'0' }
+    ];
+    const AD_SPEND = {
+      '2026-11-09': 680, '2026-11-16': 775, '2026-11-23': 785,
+      '2026-11-30': 860, '2026-12-07': 1045, '2026-12-14': 860
+    };
+
+    let activeOrders = SAMPLE_ORDERS.slice();
+    const money = (v) => Number(String(v || 0).replace(/[^0-9.-]/g, '')) || 0;
+    function toMonday(raw) {
+      const s = String(raw || '').trim();
+      let d = new Date(s);
+      if (isNaN(d.getTime())) {
+        const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (m) d = new Date(`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}T00:00:00Z`);
+      }
+      if (isNaN(d.getTime())) return '2026-12-14';
+      const day = d.getUTCDay();
+      d.setUTCDate(d.getUTCDate() + (day === 0 ? -6 : 1 - day));
+      return d.toISOString().slice(0, 10);
+    }
+
+    function runETL() {
+      const seen = new Set();
+      let dupes = 0, blanks = 0, refunds = 0;
+      const byWk = {};
+      for (const r of activeOrders) {
+        const oid = String(r.id || '').trim();
+        if (!oid) continue;
+        if (seen.has(oid)) { dupes++; continue; }
+        seen.add(oid);
+        const wk = toMonday(r.date);
+        const ch = String(r.ch || '').trim() || 'Unattributed';
+        if (!String(r.ch || '').trim()) blanks++;
+        byWk[wk] = byWk[wk] || { wk, paid: 0, refCnt: 0, rev: 0, refAmt: 0, cogs: 0, spend: AD_SPEND[wk] || 0, chs: {} };
+        const net = money(r.gross) - money(r.disc);
+        if (String(r.st || '').toLowerCase() === 'refunded') {
+          refunds++;
+          byWk[wk].refCnt++;
+          byWk[wk].refAmt += net;
+        } else {
+          byWk[wk].paid++;
+          byWk[wk].rev += net;
+          byWk[wk].cogs += money(r.cogs);
+          byWk[wk].chs[ch] = (byWk[wk].chs[ch] || 0) + net;
+        }
+      }
+      const weeks = Object.values(byWk).sort((a,b) => a.wk.localeCompare(b.wk));
+      const totalRev = weeks.reduce((s,w) => s + w.rev, 0);
+      const totalCogs = weeks.reduce((s,w) => s + w.cogs, 0);
+      const totalSpend = weeks.reduce((s,w) => s + w.spend, 0);
+      const gp = totalRev - totalCogs;
+      const margin = totalRev > 0 ? (gp / totalRev * 100) : 0;
+      const mer = totalSpend > 0 ? (totalRev / totalSpend) : 0;
+
+      document.getElementById('kRev').textContent = `$${Math.round(totalRev).toLocaleString()}`;
+      document.getElementById('kMargin').textContent = `${margin.toFixed(1)}%`;
+      document.getElementById('kProfit').textContent = `$${Math.round(gp).toLocaleString()} gross profit`;
+      document.getElementById('kSpend').textContent = `$${Math.round(totalSpend).toLocaleString()}`;
+      document.getElementById('kMer').textContent = `${mer.toFixed(2)}x`;
+      document.getElementById('kAnom').textContent = `${dupes + blanks + refunds}`;
+      document.getElementById('kAnomSub').textContent = `${dupes} dupes, ${blanks} blank, ${refunds} refunds`;
+
+      // Render SVG Bar Chart
+      const maxVal = Math.max(...weeks.map(w => Math.max(w.rev, w.spend)), 1);
+      const svgW = 680, svgH = 225, padL = 48, padB = 34, padT = 18;
+      const plotW = svgW - padL - 16, plotH = svgH - padB - padT;
+      const gw = plotW / weeks.length;
+      let bars = '';
+      for (let i = 0; i < 4; i++) {
+        const y = padT + (plotH * i / 3);
+        const lv = Math.round(maxVal * (1 - i / 3));
+        bars += `<line x1="${padL}" y1="${y}" x2="${svgW - 12}" y2="${y}" stroke="rgba(17,18,20,0.08)" />`;
+        bars += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#5A5C60" font-family="JetBrains Mono">$${(lv/1000).toFixed(1)}k</text>`;
+      }
+      weeks.forEach((w, i) => {
+        const x = padL + i * gw + gw * 0.16;
+        const bw = gw * 0.30;
+        const rh = (w.rev / maxVal) * plotH;
+        const sh = (w.spend / maxVal) * plotH;
+        bars += `<rect x="${x}" y="${padT + plotH - rh}" width="${bw}" height="${rh}" rx="4" fill="#111214" />`;
+        bars += `<rect x="${x + bw + 5}" y="${padT + plotH - sh}" width="${bw}" height="${sh}" rx="4" fill="#D95D39" />`;
+        bars += `<text x="${x + bw + 2}" y="${svgH - 12}" text-anchor="middle" font-size="10" fill="#5A5C60" font-family="JetBrains Mono">${w.wk.slice(5)}</text>`;
+      });
+      document.getElementById('chartWrap').innerHTML = `
+        <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" height="100%" aria-label="Weekly Revenue vs Ad Spend">
+          ${bars}
+          <rect x="${svgW - 180}" y="4" width="10" height="10" rx="2" fill="#111214"/><text x="${svgW - 165}" y="13" font-size="10" fill="#111214" font-family="DM Sans">Net Revenue</text>
+          <rect x="${svgW - 92}" y="4" width="10" height="10" rx="2" fill="#D95D39"/><text x="${svgW - 77}" y="13" font-size="10" fill="#111214" font-family="DM Sans">Ad Spend</text>
+        </svg>`;
+
+      // Table
+      document.getElementById('revTableBody').innerHTML = weeks.map(w => {
+        const wm = w.rev > 0 ? ((w.rev - w.cogs) / w.rev * 100).toFixed(1) : '0.0';
+        const wmer = w.spend > 0 ? (w.rev / w.spend).toFixed(2) : '-';
+        const topCh = Object.entries(w.chs).sort((a,b) => b[1]-a[1])[0]?.[0] || '-';
+        const refPct = (w.rev + w.refAmt) > 0 ? (w.refAmt / (w.rev + w.refAmt) * 100) : 0;
+        const badge = refPct >= 12 ? `<span class="pill pill-hot">REFUND SPIKE</span>` : `<span class="pill pill-ok">HEALTHY</span>`;
+        return `<tr>
+          <td class="mono">${w.wk}</td><td>${w.paid}</td><td>${w.refCnt}</td>
+          <td class="mono"><strong>$${Math.round(w.rev).toLocaleString()}</strong></td>
+          <td class="mono">${wm}%</td><td class="mono">$${w.spend.toLocaleString()}</td>
+          <td class="mono">${wmer}x</td><td>${topCh}</td><td>${badge}</td>
+        </tr>`;
+      }).join('');
+
+      // Slack digest
+      const latest = weeks[weeks.length - 1];
+      const prev = weeks[weeks.length - 2] || latest;
+      const wow = prev.rev > 0 ? ((latest.rev - prev.rev) / prev.rev * 100) : 0;
+      const lTop = Object.entries(latest.chs).sort((a,b) => b[1]-a[1])[0]?.[0] || 'N/A';
+      document.getElementById('digestBox').textContent =
+`MONDAY KPI DIGEST (Week of ${latest.wk})
+----------------------------------
+Net Revenue:    $${Math.round(latest.rev).toLocaleString()} (${wow >= 0 ? '+' : ''}${wow.toFixed(1)}% WoW)
+Gross Margin:   ${(latest.rev > 0 ? (latest.rev - latest.cogs)/latest.rev*100 : 0).toFixed(1)}%
+Ad Spend:       $${latest.spend.toLocaleString()}
+Blended MER:    ${latest.spend > 0 ? (latest.rev / latest.spend).toFixed(2) : '0.00'}x
+Top Channel:    ${lTop}
+
+DATA HYGIENE (AUTOMATIC)
+- ${activeOrders.length} raw rows -> ${seen.size} unique orders
+- ${dupes} duplicate export rows removed
+- ${blanks} blank channels tagged Unattributed
+- ${refunds} refunded orders excluded
+
+ACTION ITEM
+Review week of 2026-12-07 refund spike before scaling Meta budget.`;
+      document.getElementById('revStatus').textContent = `Pipeline finished: ${activeOrders.length} raw rows cleaned into ${seen.size} unique orders across ${weeks.length} weeks.`;
+    }
+
+    document.getElementById('runRevBtn').addEventListener('click', () => {
+      const steps = document.querySelectorAll('#revSteps .pstep');
+      steps.forEach(s => s.classList.remove('done', 'running'));
+      let i = 0;
+      const tick = () => {
+        if (i > 0) steps[i-1].classList.replace('running', 'done');
+        if (i < steps.length) {
+          steps[i].classList.add('running');
+          i++;
+          setTimeout(tick, 180);
+        } else {
+          runETL();
+        }
+      };
+      tick();
+    });
+
+    document.getElementById('csvUpload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result).trim().split(/\r?\n/);
+        if (lines.length < 2) return;
+        const hdr = lines[0].toLowerCase().split(',').map(h => h.trim());
+        const idx = (names) => hdr.findIndex(h => names.some(n => h.includes(n)));
+        const iId = Math.max(0, idx(['order_id','id']));
+        const iDate = Math.max(1, idx(['date']));
+        const iCh = idx(['channel','source']);
+        const iSt = idx(['status']);
+        const iGr = idx(['gross','amount','revenue','total']);
+        const iCg = idx(['cogs','cost']);
+        const iDi = idx(['disc']);
+        activeOrders = lines.slice(1).map((ln, n) => {
+          const cols = ln.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || ln.split(',');
+          const g = (k) => k >= 0 && cols[k] ? cols[k].replace(/^"|"$/g,'').trim() : '';
+          return { id: g(iId) || `ROW-${n}`, date: g(iDate) || '2026-12-14', ch: g(iCh), st: g(iSt) || 'paid', gross: g(iGr) || '0', cogs: g(iCg) || '0', disc: g(iDi) || '0' };
+        });
+        runETL();
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('copyDigestBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(document.getElementById('digestBox').textContent);
+      const b = document.getElementById('copyDigestBtn');
+      b.textContent = 'Copied!';
+      setTimeout(() => b.textContent = 'Copy Text', 1400);
+    });
+
+    // TAB 2: AI Lead Enrichment Simulator
+    const LEADS = [
+      { name:'Maya Patel', email:'maya@brightoakcreative.com', domain:'brightoakcreative.com', size:'18 ppl · Paid Media Agency', score:94, tier:'HOT', line:'Saw BrightOak manages 14+ Shopify accounts; happy to share how I automate Monday client KPI decks.' },
+      { name:'Jordan Ellis', email:'jordan@harborlinegoods.co', domain:'harborlinegoods.co', size:'11 ppl · DTC Apparel', score:89, tier:'HOT', line:'Noticed Harborline runs Meta + Google Ads together; built a 1-click MER and refund tracker you can test.' },
+      { name:'Claire Diaz', email:'claire@northfieldrecruiting.com', domain:'northfieldrecruiting.com', size:'24 ppl · B2B Recruiting', score:86, tier:'HOT', line:'Quick note on triaging inbound hiring briefs automatically before your recruiters spend time reading duplicates.' },
+      { name:'Devon Brooks', email:'devon@pineandcostudio.us', domain:'pineandcostudio.us', size:'7 ppl · Design Studio', score:74, tier:'WARM', line:'Sharing a quick 60-second demo of our automated client lead scoring workflow for lean studios.' },
+      { name:'Hannah Kim', email:'hannah@copperfieldhomes.com', domain:'copperfieldhomes.com', size:'15 ppl · Real Estate Team', score:68, tier:'WARM', line:'We route portal leads straight into Sheets/HubSpot with instant Slack pings for high-intent buyers.' },
+      { name:'Sam Torres', email:'sam@oakridgeconsulting.io', domain:'oakridgeconsulting.io', size:'4 ppl · Advisory', score:62, tier:'WARM', line:'Happy to send over a lightweight weekly cashflow and pipeline report template built in Python.' },
+      { name:'Liam OConnor', email:'liam.oc99@gmail.com', domain:'personal email', size:'Unknown · Solo', score:34, tier:'NURTURE', line:'Sent our free reporting checklist PDF for future reference when team volume picks up.' },
+      { name:'Nina Rao', email:'hello@studentproject.org', domain:'studentproject.org', size:'Non-commercial', score:19, tier:'NURTURE', line:'Tagged as non-ICP resource request; routed to low-priority monthly newsletter list.' }
+    ];
+    let currentTier = 'ALL';
+    let enriched = false;
+
+    function renderLeads() {
+      const rows = LEADS.filter(l => currentTier === 'ALL' || l.tier === currentTier);
+      document.getElementById('leadsTableBody').innerHTML = rows.map(l => {
+        if (!enriched) {
+          return `<tr>
+            <td><strong>${l.name}</strong><div class="mono" style="font-size:11px;color:var(--muted);">${l.email}</div></td>
+            <td class="mono">${l.domain}</td><td style="color:var(--muted);">Pending enrichment...</td>
+            <td class="mono" style="color:var(--muted);">--</td><td><span class="pill pill-nurture">RAW</span></td>
+            <td style="color:var(--muted);">Click "Enrich &amp; Score Batch" to generate</td>
+          </tr>`;
+        }
+        const cls = l.tier === 'HOT' ? 'pill-hot' : (l.tier === 'WARM' ? 'pill-warm' : 'pill-nurture');
+        return `<tr>
+          <td><strong>${l.name}</strong><div class="mono" style="font-size:11px;color:var(--muted);">${l.email}</div></td>
+          <td class="mono">${l.domain}</td><td>${l.size}</td>
+          <td class="mono"><strong>${l.score}</strong>/100</td>
+          <td><span class="pill ${cls}">${l.tier}</span></td>
+          <td style="max-width:320px;font-size:12px;">${l.line}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.getElementById('runLeadsBtn').addEventListener('click', () => {
+      enriched = true;
+      renderLeads();
+      document.getElementById('leadStatus').textContent = 'Done: 3 HOT leads routed to Slack alert, 3 WARM queued in CRM, 2 NURTURE tagged low-priority.';
+    });
+    document.querySelectorAll('.fbtn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTier = btn.dataset.tier;
+        renderLeads();
+      });
+    });
+    document.getElementById('exportLeadsBtn').addEventListener('click', () => {
+      const csv = ['name,email,domain,size,icp_score,tier,first_line']
+        .concat(LEADS.map(l => `"${l.name}","${l.email}","${l.domain}","${l.size}",${l.score},${l.tier},"${l.line.replace(/"/g,'""')}"`))
+        .join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'calvene_enriched_leads.csv';
+      a.click();
+    });
+
+    // Auto-populate Tab 1 cleanly on initial load so screenshots & instant viewing look sharp!
+    runETL();
+    renderLeads();
+  </script>
+</body>
+</html>
