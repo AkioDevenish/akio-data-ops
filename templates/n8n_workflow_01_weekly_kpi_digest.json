@@ -1,0 +1,150 @@
+{
+  "name": "Calvène Ops - 01 Automated Weekly Revenue & KPI Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [1],
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "node-schedule-monday",
+      "name": "Monday 7AM Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 300]
+    },
+    {
+      "parameters": {
+        "documentId": { "__rl": true, "value": "REPLACE_WITH_ORDERS_SHEET_ID", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "Orders", "mode": "name" },
+        "options": {}
+      },
+      "id": "node-sheets-orders",
+      "name": "Read Raw Orders (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [440, 180]
+    },
+    {
+      "parameters": {
+        "documentId": { "__rl": true, "value": "REPLACE_WITH_ADSPEND_SHEET_ID", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "AdSpend", "mode": "name" },
+        "options": {}
+      },
+      "id": "node-sheets-adspend",
+      "name": "Read Ad Spend (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [440, 420]
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "node-merge-inputs",
+      "name": "Merge Orders and Ad Spend",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nconst seen = new Set();\nconst weeks = {};\nconst anomalies = [];\n\nconst money = (v) => Number(String(v || 0).replace(/[^0-9.-]/g, '')) || 0;\nconst toMonday = (raw) => {\n  const d = new Date(raw);\n  if (isNaN(d.getTime())) return 'unknown';\n  const day = d.getUTCDay();\n  const diff = day === 0 ? -6 : 1 - day;\n  d.setUTCDate(d.getUTCDate() + diff);\n  return d.toISOString().slice(0, 10);\n};\n\nfor (const row of items) {\n  if (row.order_id) {\n    const oid = String(row.order_id).trim();\n    if (seen.has(oid)) {\n      anomalies.push({ type: 'duplicate_order', order_id: oid });\n      continue;\n    }\n    seen.add(oid);\n    const wk = toMonday(row.order_date);\n    weeks[wk] = weeks[wk] || { week: wk, revenue: 0, cogs: 0, refunds: 0, spend: 0, paid: 0, channels: {} };\n    const net = money(row.gross_amount) - money(row.discount);\n    const ch = String(row.channel || '').trim() || 'Unattributed';\n    if (!row.channel) anomalies.push({ type: 'missing_channel', order_id: oid });\n    if (String(row.status).toLowerCase() === 'refunded') {\n      weeks[wk].refunds += net;\n      anomalies.push({ type: 'refund', order_id: oid, amount: net, channel: ch });\n    } else {\n      weeks[wk].revenue += net;\n      weeks[wk].cogs += money(row.cogs);\n      weeks[wk].paid += 1;\n      weeks[wk].channels[ch] = (weeks[wk].channels[ch] || 0) + net;\n    }\n  } else if (row.week_start && row.ad_spend !== undefined) {\n    const wk = toMonday(row.week_start);\n    weeks[wk] = weeks[wk] || { week: wk, revenue: 0, cogs: 0, refunds: 0, spend: 0, paid: 0, channels: {} };\n    weeks[wk].spend += money(row.ad_spend);\n  }\n}\n\nconst summary = Object.values(weeks).sort((a, b) => a.week.localeCompare(b.week)).map(w => {\n  const gp = w.revenue - w.cogs;\n  const margin = w.revenue > 0 ? +(gp / w.revenue * 100).toFixed(1) : 0;\n  const mer = w.spend > 0 ? +(w.revenue / w.spend).toFixed(2) : 0;\n  const refundRate = (w.revenue + w.refunds) > 0 ? +(w.refunds / (w.revenue + w.refunds) * 100).toFixed(1) : 0;\n  if (refundRate >= 12) anomalies.push({ type: 'refund_spike', week: w.week, refund_rate_pct: refundRate });\n  if (mer > 0 && mer < 2.2) anomalies.push({ type: 'low_mer', week: w.week, mer });\n  return { ...w, gross_profit: +gp.toFixed(2), margin_pct: margin, blended_mer: mer, refund_rate_pct: refundRate };\n});\n\nreturn [{ json: { latest_week: summary[summary.length - 1], all_weeks: summary, anomalies, total_anomalies: anomalies.length } }];"
+      },
+      "id": "node-code-etl",
+      "name": "Deduplicate, Compute Margin/ROAS & Flag Anomalies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [960, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer REPLACE_WITH_OPENAI_API_KEY" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.2, messages: [{ role: 'system', content: 'Write a crisp 5-bullet Monday executive KPI brief in plain English. Include revenue, margin, MER, top anomaly, and one concrete action. No fluff.' }, { role: 'user', content: JSON.stringify($json) }] }) }}"
+      },
+      "id": "node-llm-digest",
+      "name": "HTTP Request (LLM Executive Summary)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1240, 300]
+    },
+    {
+      "parameters": {
+        "channel": "#executive-metrics",
+        "text": "={{ $json.choices[0].message.content }}"
+      },
+      "id": "node-slack-digest",
+      "name": "Slack Executive Digest",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1520, 180]
+    },
+    {
+      "parameters": {
+        "sendTo": "founder@clientcompany.com",
+        "subject": "Weekly Revenue & KPI Digest",
+        "message": "={{ $json.choices[0].message.content }}"
+      },
+      "id": "node-gmail-digest",
+      "name": "Gmail Digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1520, 420]
+    }
+  ],
+  "connections": {
+    "Monday 7AM Schedule Trigger": {
+      "main": [
+        [
+          { "node": "Read Raw Orders (Google Sheets)", "type": "main", "index": 0 },
+          { "node": "Read Ad Spend (Google Sheets)", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Read Raw Orders (Google Sheets)": {
+      "main": [[{ "node": "Merge Orders and Ad Spend", "type": "main", "index": 0 }]]
+    },
+    "Read Ad Spend (Google Sheets)": {
+      "main": [[{ "node": "Merge Orders and Ad Spend", "type": "main", "index": 1 }]]
+    },
+    "Merge Orders and Ad Spend": {
+      "main": [[{ "node": "Deduplicate, Compute Margin/ROAS & Flag Anomalies", "type": "main", "index": 0 }]]
+    },
+    "Deduplicate, Compute Margin/ROAS & Flag Anomalies": {
+      "main": [[{ "node": "HTTP Request (LLM Executive Summary)", "type": "main", "index": 0 }]]
+    },
+    "HTTP Request (LLM Executive Summary)": {
+      "main": [
+        [
+          { "node": "Slack Executive Digest", "type": "main", "index": 0 },
+          { "node": "Gmail Digest", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "author": "Akio Devenish (akiodevenish1@gmail.com)",
+    "template": "Weekly KPI & Anomaly Reporting Pipeline"
+  }
+}

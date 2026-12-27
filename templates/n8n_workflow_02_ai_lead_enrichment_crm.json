@@ -1,0 +1,157 @@
+{
+  "name": "Calvène Ops - 02 AI Lead Enrichment, ICP Scoring & CRM Routing",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "inbound-lead-enrichment",
+        "options": {}
+      },
+      "id": "node-webhook-lead",
+      "name": "Inbound Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body || $input.first().json;\nconst email = String(raw.email || '').trim().toLowerCase();\nconst freeDomains = new Set(['gmail.com','yahoo.com','hotmail.com','outlook.com','icloud.com']);\nconst emailDomain = email.includes('@') ? email.split('@')[1] : '';\nconst isWorkEmail = Boolean(emailDomain && !freeDomains.has(emailDomain));\nconst siteRaw = String(raw.website || '').trim().replace(/^https?:\\/\\//i, '').replace(/\\/.*$/, '').toLowerCase();\nconst domain = siteRaw || (isWorkEmail ? emailDomain : '');\nreturn [{ json: {\n  full_name: String(raw.name || '').trim(),\n  email,\n  is_work_email: isWorkEmail,\n  company_domain: domain,\n  note: String(raw.note || '').trim(),\n  source: String(raw.source || 'web_form'),\n  received_at: new Date().toISOString()\n} }];"
+      },
+      "id": "node-code-normalize",
+      "name": "Normalize Domain & Validate Work Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apollo.io/v1/organizations/enrich?domain={{ $json.company_domain }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Api-Key", "value": "REPLACE_WITH_ENRICHMENT_API_KEY" }
+          ]
+        },
+        "options": { "ignoreResponseCode": true }
+      },
+      "id": "node-http-enrich",
+      "name": "HTTP Request (Company Enrichment)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer REPLACE_WITH_OPENAI_API_KEY" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o-mini', response_format: { type: 'json_object' }, temperature: 0.2, messages: [{ role: 'system', content: 'Score this B2B inbound lead from 0 to 100 for automation/data-ops fit. Return JSON only with keys: icp_score (integer), tier (HOT|WARM|NURTURE), reason (1 short sentence), first_line (1 natural human email opener under 22 words, no hype, no em-dashes).' }, { role: 'user', content: JSON.stringify({ lead: $('Normalize Domain & Validate Work Email').item.json, company: $json }) }] }) }}"
+      },
+      "id": "node-http-score",
+      "name": "HTTP Request (AI ICP Fit Scoring & First Line)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Normalize Domain & Validate Work Email').item.json;\nconst parsed = JSON.parse($input.first().json.choices[0].message.content);\nreturn [{ json: { ...lead, icp_score: parsed.icp_score, tier: parsed.tier, reason: parsed.reason, first_line: parsed.first_line } }];"
+      },
+      "id": "node-code-parse",
+      "name": "Parse Score Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.icp_score }}",
+              "operation": "largerEqual",
+              "value2": 75
+            }
+          ]
+        }
+      },
+      "id": "node-if-hot",
+      "name": "IF Hot Lead (score >= 75)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1500, 300]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": { "__rl": true, "value": "REPLACE_WITH_CRM_SHEET_ID", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "Leads", "mode": "name" },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": ["email"]
+        }
+      },
+      "id": "node-crm-upsert",
+      "name": "CRM / Google Sheets Upsert",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1780, 440]
+    },
+    {
+      "parameters": {
+        "channel": "#hot-leads",
+        "text": "={{ `HOT LEAD (${$json.icp_score}/100): ${$json.full_name} <${$json.email}> | ${$json.company_domain}\\nReason: ${$json.reason}\\nSuggested opener: ${$json.first_line}` }}"
+      },
+      "id": "node-slack-hot",
+      "name": "Instant Hot-Lead Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1780, 180]
+    }
+  ],
+  "connections": {
+    "Inbound Lead Webhook": {
+      "main": [[{ "node": "Normalize Domain & Validate Work Email", "type": "main", "index": 0 }]]
+    },
+    "Normalize Domain & Validate Work Email": {
+      "main": [[{ "node": "HTTP Request (Company Enrichment)", "type": "main", "index": 0 }]]
+    },
+    "HTTP Request (Company Enrichment)": {
+      "main": [[{ "node": "HTTP Request (AI ICP Fit Scoring & First Line)", "type": "main", "index": 0 }]]
+    },
+    "HTTP Request (AI ICP Fit Scoring & First Line)": {
+      "main": [[{ "node": "Parse Score Output", "type": "main", "index": 0 }]]
+    },
+    "Parse Score Output": {
+      "main": [[{ "node": "IF Hot Lead (score >= 75)", "type": "main", "index": 0 }]]
+    },
+    "IF Hot Lead (score >= 75)": {
+      "main": [
+        [
+          { "node": "Instant Hot-Lead Slack Alert", "type": "main", "index": 0 },
+          { "node": "CRM / Google Sheets Upsert", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "CRM / Google Sheets Upsert", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "author": "Akio Devenish (akiodevenish1@gmail.com)",
+    "template": "AI Lead Enrichment, ICP Scoring & CRM Routing"
+  }
+}

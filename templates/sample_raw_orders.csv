@@ -1,0 +1,48 @@
+order_id,order_date,customer_email,channel,status,gross_amount,cogs,discount
+ORD-1001,2026-11-09,maya.chen@brightoak.co,Meta Ads,paid,$185.00,$58.00,$15.00
+ORD-1002,11/09/2026,jonah@harborcreative.io,Google Search,paid,"240.00",72.00,0
+ORD-1003,2026-11-10,elena@northfield.org,Email,paid,$149.00,$41.00,$0.00
+ORD-1004,2026-11-10,sam.roberts@gmail.com,Meta Ads,paid,$185.00,$58.00,$0.00
+ORD-1004,2026-11-10,sam.roberts@gmail.com,Meta Ads,paid,$185.00,$58.00,$0.00
+ORD-1005,11/11/2026,tessa@solsticegoods.com,,paid,$310.00,$94.00,$25.00
+ORD-1006,2026-11-12,omar@ridgeworks.co,Organic,paid,$149.00,$41.00,$0.00
+ORD-1007,2026-11-13,claire@lumenpress.co,Meta Ads,refunded,$185.00,$58.00,$0.00
+ORD-1008,2026-11-14,devon@kestrelmail.com,Google Search,paid,"$420.00",118.00,20.00
+ORD-1009,2026-11-16,rachel@pineandco.us,Meta Ads,paid,$240.00,$72.00,$0.00
+ORD-1010,11/16/2026,noah@atelierwest.co,Email,paid,$149.00,$41.00,$10.00
+ORD-1011,2026-11-17,priya@vervecraft.io,Google Search,paid,"$510.00",140.00,0
+ORD-1012,2026-11-18,ben@oakwoodlabs.com,Meta Ads,paid,$185.00,$58.00,$0.00
+ORD-1013,2026-11-19,nina@coastalstudio.co,Organic,paid,$240.00,$72.00,$0.00
+ORD-1014,2026-11-20,daniel@civicmedia.org,Meta Ads,refunded,$240.00,$72.00,$0.00
+ORD-1015,11/21/2026,hannah@fieldwork.co,Google Search,paid,"$1,150.00",295.00,50.00
+ORD-1016,2026-11-21,hannah@fieldwork.co,Google Search,paid,$185.00,$58.00,$0.00
+ORD-1017,2026-11-23,lucas@meridianhq.io,Meta Ads,paid,$310.00,$94.00,$0.00
+ORD-1018,2026-11-23,grace@linenhouse.co,Email,paid,$420.00,$118.00,$30.00
+ORD-1019,11/24/2026,keith@ironbark.co,Google Search,paid,"$240.00",72.00,0
+ORD-1020,2026-11-25,sofia@amberline.co,Meta Ads,paid,$185.00,$58.00,$0.00
+ORD-1020,2026-11-25,sofia@amberline.co,Meta Ads,paid,$185.00,$58.00,$0.00
+ORD-1021,2026-11-26,marcus@foundryco.us,Organic,paid,$510.00,$140.00,$0.00
+ORD-1022,2026-11-27,ivy@stillwater.design,Meta Ads,paid,$240.00,$72.00,$15.00
+ORD-1023,2026-11-28,ethan@brightpath.io,Google Search,paid,$310.00,$94.00,$0.00
+ORD-1024,2026-11-30,zoe@slateandco.com,Meta Ads,paid,$420.00,$118.00,$0.00
+ORD-1025,11/30/2026,liam@copperfield.co,Email,paid,$240.00,$72.00,$0.00
+ORD-1026,2026-12-01,chloe@westbend.io,Google Search,paid,"$680.00",175.00,40.00
+ORD-1027,2026-12-02,adrian@mossagency.co,,paid,$310.00,$94.00,$0.00
+ORD-1028,2026-12-03,fiona@clearview.us,Meta Ads,refunded,$310.00,$94.00,$0.00
+ORD-1029,2026-12-04,tyler@sunbeamgoods.co,Organic,paid,$185.00,$58.00,$0.00
+ORD-1030,2026-12-05,meera@northwind.io,Google Search,paid,"$1,080.00",270.00,0
+ORD-1031,2026-12-07,owen@papertrail.co,Meta Ads,paid,$240.00,$72.00,$0.00
+ORD-1032,12/07/2026,leah@craftline.co,Email,paid,$510.00,$140.00,$25.00
+ORD-1033,2026-12-08,carter@velvetleaf.us,Meta Ads,refunded,$420.00,$118.00,$0.00
+ORD-1034,2026-12-09,ananya@gridwork.io,Google Search,paid,"$420.00",118.00,0
+ORD-1035,2026-12-10,blake@harborline.co,Meta Ads,paid,$310.00,$94.00,$0.00
+ORD-1036,2026-12-11,stella@hearthhome.co,Organic,paid,$240.00,$72.00,$0.00
+ORD-1037,2026-12-12,victor@summitops.io,Google Search,paid,$680.00,$175.00,$0.00
+ORD-1038,2026-12-14,naomi@calderco.us,Meta Ads,paid,$510.00,$140.00,$0.00
+ORD-1039,12/14/2026,julian@alderstudio.co,Email,paid,$420.00,$118.00,$0.00
+ORD-1040,2026-12-15,audrey@finleyops.io,Google Search,paid,"$1,290.00",320.00,40.00
+ORD-1041,2026-12-16,eric@broadleaf.co,Meta Ads,paid,$310.00,$94.00,$0.00
+ORD-1042,2026-12-17,keira@stonebridge.us,Organic,paid,$680.00,$175.00,$0.00
+ORD-1043,2026-12-18,derek@rivermark.co,Meta Ads,paid,$420.00,$118.00,$20.00
+ORD-1044,2026-12-19,camila@terraloop.io,Google Search,paid,$510.00,$140.00,$0.00
+ORD-1044,2026-12-19,camila@terraloop.io,Google Search,paid,$510.00,$140.00,$0.00
