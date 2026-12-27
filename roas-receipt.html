@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROAS Reality Receipt | Akio Devenish</title>
+  <meta name="description" content="Compare what ad platforms claim against what clears your bank after overlap, refunds, COGS, and gateway fees. Export a shareable PNG receipt in the browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ECEAE4;
+      --paper: #FDFCFA;
+      --ink: #121315;
+      --muted: #5A5B58;
+      --rule: #D4D1C8;
+      --rule-strong: #121315;
+      --cobalt: #1546E8;
+      --vermilion: #D9381E;
+      --amber-ink: #8C4A0B;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+      --t-body: 1rem;
+      --t-sm: 0.875rem;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color: var(--ink); overflow-x: hidden; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      font-size: var(--t-body);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Compact single-line header */
+    header {
+      border-bottom: 1px solid var(--rule);
+      background: var(--bg);
+    }
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 28px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .wordmark {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: var(--t-sm);
+      color: var(--muted);
+    }
+    .nav-links a {
+      white-space: nowrap;
+      transition: color 180ms var(--ease);
+    }
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Main Swiss Accounting Workbench */
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 44px 28px 80px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 64px;
+      align-items: start;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 4.2vw, 3.6rem);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .intro {
+      font-size: var(--t-body);
+      color: var(--muted);
+      max-width: 52ch;
+      margin-bottom: 28px;
+    }
+
+    /* Connected segmented preset control */
+    .preset-label {
+      display: block;
+      font-size: var(--t-sm);
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .segmented {
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 28px;
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg);
+    }
+    .segmented button {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: var(--t-sm);
+      font-weight: 600;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+    .segmented button:last-child { border-right: none; }
+    .segmented button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .segmented button:hover:not([aria-pressed="true"]) {
+      background: #DFDCD4;
+    }
+
+    /* Hairline-separated input ledger */
+    .ledger {
+      border-top: 1px solid var(--rule-strong);
+      max-width: 520px;
+    }
+    .ledger-row {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .ledger-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .ledger-top label {
+      font-size: var(--t-sm);
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .ledger-val {
+      font-family: var(--font-mono);
+      font-size: var(--t-sm);
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .text-input {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: var(--t-body);
+      color: var(--ink);
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--rule);
+      padding: 6px 0;
+      outline: none;
+      transition: border-color 180ms var(--ease);
+    }
+    .text-input:focus {
+      border-bottom-color: var(--cobalt);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      background: #B9B5AA;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid var(--paper);
+      cursor: pointer;
+      transition: transform 140ms var(--ease), background-color 140ms var(--ease);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: var(--cobalt);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid var(--paper);
+      cursor: pointer;
+    }
+
+    .helper-note {
+      margin-top: 26px;
+      max-width: 52ch;
+      font-size: var(--t-sm);
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .helper-note a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 600;
+    }
+    .helper-note a:hover { color: var(--cobalt); }
+
+    /* Right column: physical serrated thermal receipt */
+    .receipt-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: sticky;
+      top: 28px;
+    }
+    .receipt-slot {
+      width: 100%;
+      max-width: 440px;
+      height: 14px;
+      background: linear-gradient(180deg, #1E2024 0%, #0E0F12 100%);
+      border-radius: 8px 8px 2px 2px;
+      position: relative;
+      z-index: 3;
+      box-shadow: 0 6px 14px rgba(18, 19, 21, 0.22);
+    }
+    .receipt-wrap {
+      width: 100%;
+      max-width: 404px;
+      margin-top: -4px;
+      filter: drop-shadow(0 18px 26px rgba(18, 19, 21, 0.14)) drop-shadow(0 3px 6px rgba(18, 19, 21, 0.08));
+      position: relative;
+      z-index: 2;
+    }
+    .tooth-edge {
+      display: block;
+      width: 100%;
+      height: 12px;
+    }
+    .paper-body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      padding: 22px 26px 26px;
+      position: relative;
+      overflow: hidden;
+    }
+    .r-brand-head {
+      text-align: center;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed #B9B6AE;
+      margin-bottom: 14px;
+    }
+    .r-title {
+      font-size: var(--t-body);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .r-meta {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .r-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 0.8125rem;
+      padding: 5px 0;
+    }
+    .r-row .lbl { color: #26272B; }
+    .r-row .num { font-weight: 600; white-space: nowrap; }
+    .r-row.neg .num { color: var(--vermilion); }
+    .r-row.pos .num { color: var(--cobalt); }
+    .r-row.sub {
+      border-top: 1px dashed #B9B6AE;
+      margin-top: 6px;
+      padding-top: 10px;
+      font-weight: 700;
+    }
+    .r-total {
+      border-top: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      margin-top: 12px;
+      padding: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: var(--t-body);
+      font-weight: 700;
+    }
+    .r-total .num.pos { color: var(--cobalt); }
+    .r-total .num.neg { color: var(--vermilion); }
+    .r-compare {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8125rem;
+      color: var(--ink);
+      padding-bottom: 12px;
+      border-bottom: 1px dashed #B9B6AE;
+    }
+    .r-stamp-zone {
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 0 8px;
+    }
+    .stamp {
+      display: inline-block;
+      padding: 6px 16px;
+      border: 3px solid var(--cobalt);
+      color: var(--cobalt);
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      transform: rotate(-7deg);
+      border-radius: 3px;
+      transition: color 180ms var(--ease), border-color 180ms var(--ease), transform 180ms var(--ease);
+    }
+    .stamp.thin {
+      color: var(--amber-ink);
+      border-color: var(--amber-ink);
+    }
+    .stamp.bleed {
+      color: var(--vermilion);
+      border-color: var(--vermilion);
+    }
+    .r-barcode {
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+      margin: 10px 0 8px;
+      height: 28px;
+      opacity: 0.85;
+    }
+    .r-barcode span {
+      display: block;
+      height: 100%;
+      background: var(--ink);
+    }
+    .r-foot {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Single primary CTA */
+    .btn-download {
+      margin-top: 22px;
+      width: 100%;
+      max-width: 404px;
+      padding: 14px 20px;
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: var(--t-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 180ms var(--ease), transform 160ms var(--ease);
+    }
+    .btn-download:hover {
+      background: var(--cobalt);
+      transform: translateY(-1px);
+    }
+    .dl-status {
+      margin-top: 8px;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .nav { padding: 0 18px; gap: 12px; }
+      .nav-links { gap: 14px; font-size: 0.8125rem; }
+      main {
+        grid-template-columns: 1fr;
+        padding: 28px 18px 60px;
+        gap: 40px;
+      }
+      .receipt-col { position: static; }
+      .segmented { max-width: 100%; }
+      .ledger { max-width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="wordmark" href="index.html">Akio Devenish</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="live_demo_dashboard.html">Pipeline simulator</a>
+        <a href="roas-receipt.html" class="active">ROAS receipt</a>
+        <a href="https://github.com/AkioDevenish/akio-data-ops/tree/main/templates" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="tool-title">
+      <h1 id="tool-title">ROAS Reality Receipt</h1>
+      <p class="intro">Compare what ad platforms claim against what clears your bank after overlap, refunds, COGS, and gateway fees. Export a clean PNG receipt directly in your browser.</p>
+
+      <span class="preset-label" id="preset-lbl">Load a starting scenario</span>
+      <div class="segmented" role="group" aria-labelledby="preset-lbl">
+        <button type="button" data-preset="dtc" aria-pressed="true">DTC skincare</button>
+        <button type="button" data-preset="agency" aria-pressed="false">Paid agency</button>
+        <button type="button" data-preset="home" aria-pressed="false">High-AOV home</button>
+      </div>
+
+      <div class="ledger">
+        <div class="ledger-row">
+          <div class="ledger-top">
+            <label for="in-brand">Store or client name</label>
+          </div>
+          <input id="in-brand" class="text-input" type="text" maxlength="30" value="Harbor Goods Co." />
+        </div>
+
+        <div class="ledger-row">
+          <div class="ledger-top">
+            <label for="in-spend">Monthly ad spend</label>
+            <span class="ledger-val" id="val-spend">$25,000</span>
+          </div>
+          <input id="in-spend" type="range" min="2000" max="250000" step="1000" value="25000" />
+        </div>
+
+        <div class="ledger-row">
+          <div class="ledger-top">
+            <label for="in-roas">Platform claimed ROAS</label>
+            <span class="ledger-val" id="val-roas">4.2x</span>
+          </div>
+          <input id="in-roas" type="range" min="1.0" max="10.0" step="0.1" value="4.2" />
+        </div>
+
+        <div class="ledger-row">
+          <div class="ledger-top">
+            <label for="in-overlap">Overlap and duplicate inflation</label>
+            <span class="ledger-val" id="val-overlap">14%</span>
+          </div>
+          <input id="in-overlap" type="range" min="0" max="40" step="1" value="14" />
+        </div>
+
+        <div class="ledger-row">
+          <div class="ledger-top">
+            <label for="in-refunds">Refund and return rate</label>
+            <span class="ledger-val" id="val-refunds">11%</span>
+          </div>
+          <input id="in-refunds" type="range" min="0" max="35" step="1" value="11" />
+        </div>
+
+        <div class="ledger-row">
+          <div class="ledger-top">
+            <label for="in-cogs">Landed COGS and shipping</label>
+            <span class="ledger-val" id="val-cogs">34%</span>
+          </div>
+          <input id="in-cogs" type="range" min="5" max="75" step="1" value="34" />
+        </div>
+
+        <div class="ledger-row">
+          <div class="ledger-top">
+            <label for="in-fees">Payment and platform fees</label>
+            <span class="ledger-val" id="val-fees">3.1%</span>
+          </div>
+          <input id="in-fees" type="range" min="1.0" max="8.0" step="0.1" value="3.1" />
+        </div>
+      </div>
+
+      <p class="helper-note">
+        Everything runs locally in your browser with zero tracking or uploads. Want this reconciliation posted to Slack automatically every Monday from your real CSVs? Test the <a href="live_demo_dashboard.html">pipeline simulator</a> or email <a href="mailto:akiodevenish1@gmail.com">akiodevenish1@gmail.com</a> for a 3-day working sample.
+      </p>
+    </section>
+
+    <aside class="receipt-col" aria-label="Audit receipt preview">
+      <div class="receipt-slot" aria-hidden="true"></div>
+      <div class="receipt-wrap">
+        <svg class="tooth-edge" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">
+          <polygon fill="#FDFCFA" points="0,12 10,0 20,12 30,0 40,12 50,0 60,12 70,0 80,12 90,0 100,12 110,0 120,12 130,0 140,12 150,0 160,12 170,0 180,12 190,0 200,12 210,0 220,12 230,0 240,12 250,0 260,12 270,0 280,12 290,0 300,12 310,0 320,12 330,0 340,12 350,0 360,12 370,0 380,12 390,0 400,12" />
+        </svg>
+        <div class="paper-body">
+          <div class="r-brand-head">
+            <div class="r-title">MONDAY P&amp;L AUDIT RECEIPT</div>
+            <div class="r-meta" id="r-brand">HARBOR GOODS CO.</div>
+            <div class="r-meta" id="r-date">DEC 27, 2026</div>
+          </div>
+
+          <div class="r-row"><span class="lbl">PLATFORM CLAIMED REV</span><span class="num" id="r-claimed">$105,000</span></div>
+          <div class="r-row neg"><span class="lbl" id="lbl-overlap">OVERLAP &amp; DUPES (14%)</span><span class="num" id="r-overlap">-$14,700</span></div>
+          <div class="r-row neg"><span class="lbl" id="lbl-refunds">REFUNDS &amp; RETURNS (11%)</span><span class="num" id="r-refunds">-$9,933</span></div>
+
+          <div class="r-row sub"><span class="lbl">NET BANK REVENUE</span><span class="num" id="r-net">$80,367</span></div>
+
+          <div class="r-row neg"><span class="lbl" id="lbl-cogs">LANDED COGS (34%)</span><span class="num" id="r-cogs">-$27,325</span></div>
+          <div class="r-row neg"><span class="lbl" id="lbl-fees">GATEWAY FEES (3.1%)</span><span class="num" id="r-fees">-$2,491</span></div>
+          <div class="r-row neg"><span class="lbl">MONTHLY AD SPEND</span><span class="num" id="r-spend">-$25,000</span></div>
+
+          <div class="r-total">
+            <span>TRUE CONTRIBUTION</span>
+            <span class="num pos" id="r-contrib">+$25,551</span>
+          </div>
+
+          <div class="r-compare">
+            <span>CLAIMED VS REAL MER</span>
+            <strong id="r-mer">4.2x -> 3.21x</strong>
+          </div>
+          <div class="r-compare" style="border-bottom: none; padding-bottom: 2px;">
+            <span>CONTRIBUTION MARGIN</span>
+            <strong id="r-cm-pct">31.8%</strong>
+          </div>
+
+          <div class="r-stamp-zone">
+            <div class="stamp" id="r-stamp">SCALE SAFE</div>
+          </div>
+
+          <div class="r-barcode" id="r-barcode" aria-hidden="true"></div>
+          <div class="r-foot">akio-data-ops.vercel.app/roas-receipt.html</div>
+        </div>
+        <svg class="tooth-edge" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">
+          <polygon fill="#FDFCFA" points="0,0 10,12 20,0 30,12 40,0 50,12 60,0 70,12 80,0 90,12 100,0 110,12 120,0 130,12 140,0 150,12 160,0 170,12 180,0 190,12 200,0 210,12 220,0 230,12 240,0 250,12 260,0 270,12 280,0 290,12 300,0 310,12 320,0 330,12 340,0 350,12 360,0 370,12 380,0 390,12 400,0" />
+        </svg>
+      </div>
+
+      <button type="button" class="btn-download" id="btn-download">Download Receipt PNG</button>
+      <div class="dl-status" id="dl-status" role="status" aria-live="polite"></div>
+    </aside>
+  </main>
+
+  <script>
+    const PRESETS = {
+      dtc: { brand: "Harbor Goods Co.", spend: 25000, roas: 4.2, overlap: 14, refunds: 11, cogs: 34, fees: 3.1 },
+      agency: { brand: "Northline Client A", spend: 60000, roas: 4.9, overlap: 22, refunds: 10, cogs: 38, fees: 3.0 },
+      home: { brand: "Alder & Stone Home", spend: 40000, roas: 3.6, overlap: 18, refunds: 14, cogs: 46, fees: 3.2 }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const fmtUSD = (n) => "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
+    const todayStr = new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }).toUpperCase();
+    $("r-date").textContent = todayStr;
+
+    const barPattern = [2,1,3,1,1,2,4,1,2,1,1,3,2,1,2,2,1,4,1,2,1,3,1,1,2,2,1,3,2,1,1,2,4,1,2,1,3,1];
+    const barWrap = $("r-barcode");
+    barPattern.forEach((w, i) => {
+      const s = document.createElement("span");
+      s.style.width = w + "px";
+      s.style.opacity = i % 2 === 0 ? "1" : "0";
+      barWrap.appendChild(s);
+    });
+
+    function compute() {
+      const brand = ($("in-brand").value || "Sample Account").trim();
+      const spend = Number($("in-spend").value);
+      const roas = Number($("in-roas").value);
+      const overlapPct = Number($("in-overlap").value);
+      const refundPct = Number($("in-refunds").value);
+      const cogsPct = Number($("in-cogs").value);
+      const feesPct = Number($("in-fees").value);
+
+      const claimedRev = spend * roas;
+      const overlapAmt = claimedRev * (overlapPct / 100);
+      const afterOverlap = claimedRev - overlapAmt;
+      const refundAmt = afterOverlap * (refundPct / 100);
+      const netRev = afterOverlap - refundAmt;
+      const cogsAmt = netRev * (cogsPct / 100);
+      const feesAmt = netRev * (feesPct / 100);
+      const contrib = netRev - cogsAmt - feesAmt - spend;
+      const realMer = spend > 0 ? netRev / spend : 0;
+      const cmPct = netRev > 0 ? (contrib / netRev) * 100 : 0;
+
+      let stampText = "SCALE SAFE";
+      let stampClass = "stamp";
+      let stampHex = "#1546E8";
+      if (contrib < 0) {
+        stampText = "BLEEDING CASH";
+        stampClass = "stamp bleed";
+        stampHex = "#D9381E";
+      } else if (cmPct < 18) {
+        stampText = "THIN MARGIN";
+        stampClass = "stamp thin";
+        stampHex = "#8C4A0B";
+      }
+
+      $("val-spend").textContent = fmtUSD(spend);
+      $("val-roas").textContent = roas.toFixed(1) + "x";
+      $("val-overlap").textContent = overlapPct + "%";
+      $("val-refunds").textContent = refundPct + "%";
+      $("val-cogs").textContent = cogsPct + "%";
+      $("val-fees").textContent = feesPct.toFixed(1) + "%";
+
+      $("r-brand").textContent = brand.toUpperCase();
+      $("r-claimed").textContent = fmtUSD(claimedRev);
+      $("lbl-overlap").textContent = "OVERLAP & DUPES (" + overlapPct + "%)";
+      $("r-overlap").textContent = "-" + fmtUSD(overlapAmt);
+      $("lbl-refunds").textContent = "REFUNDS & RETURNS (" + refundPct + "%)";
+      $("r-refunds").textContent = "-" + fmtUSD(refundAmt);
+      $("r-net").textContent = fmtUSD(netRev);
+      $("lbl-cogs").textContent = "LANDED COGS (" + cogsPct + "%)";
+      $("r-cogs").textContent = "-" + fmtUSD(cogsAmt);
+      $("lbl-fees").textContent = "GATEWAY FEES (" + feesPct.toFixed(1) + "%)";
+      $("r-fees").textContent = "-" + fmtUSD(feesAmt);
+      $("r-spend").textContent = "-" + fmtUSD(spend);
+
+      const cEl = $("r-contrib");
+      cEl.textContent = (contrib >= 0 ? "+" : "-") + fmtUSD(contrib);
+      cEl.className = "num " + (contrib >= 0 ? "pos" : "neg");
+
+      $("r-mer").textContent = roas.toFixed(1) + "x -> " + realMer.toFixed(2) + "x";
+      $("r-cm-pct").textContent = cmPct.toFixed(1) + "%";
+
+      const st = $("r-stamp");
+      st.textContent = stampText;
+      st.className = stampClass;
+
+      return { brand, spend, roas, overlapPct, refundPct, cogsPct, feesPct, claimedRev, overlapAmt, refundAmt, netRev, cogsAmt, feesAmt, contrib, realMer, cmPct, stampText, stampHex };
+    }
+
+    document.querySelectorAll("input").forEach((el) => el.addEventListener("input", compute));
+
+    document.querySelectorAll(".segmented button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".segmented button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+        const p = PRESETS[btn.dataset.preset];
+        $("in-brand").value = p.brand;
+        $("in-spend").value = p.spend;
+        $("in-roas").value = p.roas;
+        $("in-overlap").value = p.overlap;
+        $("in-refunds").value = p.refunds;
+        $("in-cogs").value = p.cogs;
+        $("in-fees").value = p.fees;
+        compute();
+      });
+    });
+
+    function drawSerratedEdge(ctx, x, y, width, toothH, teeth, flipDown) {
+      const step = width / teeth;
+      ctx.beginPath();
+      if (!flipDown) {
+        ctx.moveTo(x, y + toothH);
+        for (let i = 0; i < teeth; i++) {
+          ctx.lineTo(x + step * i + step / 2, y);
+          ctx.lineTo(x + step * (i + 1), y + toothH);
+        }
+      } else {
+        ctx.moveTo(x, y);
+        for (let i = 0; i < teeth; i++) {
+          ctx.lineTo(x + step * i + step / 2, y + toothH);
+          ctx.lineTo(x + step * (i + 1), y);
+        }
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function downloadReceipt() {
+      const d = compute();
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext("2d");
+
+      // Architectural stone backdrop
+      ctx.fillStyle = "#ECEAE4";
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // Subtle top aluminum printer lip
+      ctx.fillStyle = "#181A1F";
+      ctx.fillRect(140, 62, 800, 26);
+
+      // Receipt geometry
+      const rx = 180;
+      const ry = 82;
+      const rw = 720;
+      const toothH = 18;
+      const bodyH = 1130;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(18, 19, 21, 0.16)";
+      ctx.shadowBlur = 42;
+      ctx.shadowOffsetY = 22;
+      ctx.fillStyle = "#FDFCFA";
+      ctx.fillRect(rx, ry + toothH, rw, bodyH);
+      drawSerratedEdge(ctx, rx, ry, rw, toothH, 36, false);
+      drawSerratedEdge(ctx, rx, ry + toothH + bodyH, rw, toothH, 36, true);
+      ctx.restore();
+
+      const mono = '"IBM Plex Mono", ui-monospace, Consolas, monospace';
+      const padX = rx + 62;
+      const rightX = rx + rw - 62;
+      let y = ry + 96;
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#121315";
+      ctx.font = "700 30px " + mono;
+      ctx.fillText("MONDAY P&L AUDIT RECEIPT", 540, y);
+      y += 40;
+      ctx.fillStyle = "#5A5B58";
+      ctx.font = "500 22px " + mono;
+      ctx.fillText(d.brand.toUpperCase(), 540, y);
+      y += 32;
+      ctx.fillText(todayStr, 540, y);
+
+      y += 34;
+      ctx.strokeStyle = "#B9B6AE";
+      ctx.setLineDash([8, 8]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padX, y);
+      ctx.lineTo(rightX, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      function line(lbl, val, color, bold) {
+        y += 58;
+        ctx.textAlign = "left";
+        ctx.fillStyle = bold ? "#121315" : "#26272B";
+        ctx.font = (bold ? "700" : "500") + " 24px " + mono;
+        ctx.fillText(lbl, padX, y);
+        ctx.textAlign = "right";
+        ctx.fillStyle = color;
+        ctx.font = "700 25px " + mono;
+        ctx.fillText(val, rightX, y);
+      }
+
+      line("PLATFORM CLAIMED REV", fmtUSD(d.claimedRev), "#121315", false);
+      line("OVERLAP & DUPES (" + d.overlapPct + "%)", "-" + fmtUSD(d.overlapAmt), "#D9381E", false);
+      line("REFUNDS & RETURNS (" + d.refundPct + "%)", "-" + fmtUSD(d.refundAmt), "#D9381E", false);
+
+      y += 30;
+      ctx.strokeStyle = "#B9B6AE";
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(padX, y);
+      ctx.lineTo(rightX, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      line("NET BANK REVENUE", fmtUSD(d.netRev), "#121315", true);
+      line("LANDED COGS (" + d.cogsPct + "%)", "-" + fmtUSD(d.cogsAmt), "#D9381E", false);
+      line("GATEWAY FEES (" + d.feesPct.toFixed(1) + "%)", "-" + fmtUSD(d.feesAmt), "#D9381E", false);
+      line("MONTHLY AD SPEND", "-" + fmtUSD(d.spend), "#D9381E", false);
+
+      y += 40;
+      ctx.strokeStyle = "#121315";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(padX, y);
+      ctx.lineTo(rightX, y);
+      ctx.stroke();
+
+      y += 58;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#121315";
+      ctx.font = "700 29px " + mono;
+      ctx.fillText("TRUE CONTRIBUTION", padX, y);
+      ctx.textAlign = "right";
+      ctx.fillStyle = d.contrib >= 0 ? "#1546E8" : "#D9381E";
+      ctx.font = "700 32px " + mono;
+      ctx.fillText((d.contrib >= 0 ? "+" : "-") + fmtUSD(d.contrib), rightX, y);
+
+      y += 34;
+      ctx.beginPath();
+      ctx.moveTo(padX, y);
+      ctx.lineTo(rightX, y);
+      ctx.stroke();
+
+      line("CLAIMED VS REAL MER", d.roas.toFixed(1) + "x -> " + d.realMer.toFixed(2) + "x", "#121315", true);
+      line("CONTRIBUTION MARGIN", d.cmPct.toFixed(1) + "%", "#121315", false);
+
+      // Diagonal rubber ink stamp
+      y += 126;
+      ctx.save();
+      ctx.translate(540, y);
+      ctx.rotate(-0.12);
+      ctx.strokeStyle = d.stampHex;
+      ctx.lineWidth = 7;
+      ctx.strokeRect(-185, -42, 370, 84);
+      ctx.fillStyle = d.stampHex;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "700 34px " + mono;
+      ctx.fillText(d.stampText, 0, 2);
+      ctx.restore();
+
+      // Barcode
+      y += 88;
+      const totalBarW = barPattern.reduce((a, b) => a + b * 4, 0);
+      let bx = 540 - totalBarW / 2;
+      ctx.fillStyle = "#121315";
+      barPattern.forEach((w, i) => {
+        if (i % 2 === 0) {
+          ctx.fillRect(bx, y, w * 4, 46);
+        }
+        bx += w * 4;
+      });
+
+      y += 78;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#5A5B58";
+      ctx.font = "500 20px " + mono;
+      ctx.fillText("akio-data-ops.vercel.app/roas-receipt.html", 540, y);
+
+      const link = document.createElement("a");
+      const slug = d.brand.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "audit";
+      link.download = "roas-reality-receipt-" + slug + ".png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      $("dl-status").textContent = "Saved " + link.download;
+    }
+
+    $("btn-download").addEventListener("click", downloadReceipt);
+    compute();
+  </script>
+</body>
+</html>
