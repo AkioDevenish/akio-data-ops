@@ -61,10 +61,15 @@
       letter-spacing: -0.02em;
       white-space: nowrap;
     }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 26px;
+      gap: 22px;
       font-size: var(--t-sm);
       color: var(--muted);
     }
@@ -76,6 +81,36 @@
     .nav-links a.active {
       color: var(--ink);
       font-weight: 600;
+    }
+    .curr-switch {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--ink);
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+    .curr-switch button {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .curr-switch button:last-child { border-right: none; }
+    .curr-switch button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .curr-switch button:hover:not([aria-pressed="true"]) {
+      background: #DFDCD4;
     }
 
     /* Main Swiss Accounting Workbench */
@@ -412,6 +447,12 @@
         gap: 8px 14px;
         flex-wrap: wrap;
       }
+      .nav-right {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+      }
       .nav-links {
         gap: 10px 14px;
         font-size: 0.8125rem;
@@ -437,12 +478,18 @@
   <header>
     <div class="nav">
       <a class="wordmark" href="index.html">Akio Devenish</a>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="index.html">Home</a>
-        <a href="live_demo_dashboard.html">Pipeline simulator</a>
-        <a href="roas-receipt.html" class="active">ROAS receipt</a>
-        <a href="https://github.com/AkioDevenish/akio-data-ops/tree/main/templates" target="_blank" rel="noopener">GitHub</a>
-      </nav>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="live_demo_dashboard.html">Pipeline simulator</a>
+          <a href="roas-receipt.html" class="active">ROAS receipt</a>
+          <a href="https://github.com/AkioDevenish/akio-data-ops/tree/main/templates" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+        <div class="curr-switch" role="group" aria-label="Display currency">
+          <button type="button" data-curr="USD" aria-pressed="true">USD</button>
+          <button type="button" data-curr="EUR" aria-pressed="false">EUR</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -582,7 +629,18 @@
     };
 
     const $ = (id) => document.getElementById(id);
-    const fmtUSD = (n) => "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
+    function detectInitialCurrency() {
+      const params = new URLSearchParams(window.location.search);
+      const q = (params.get("currency") || "").toUpperCase();
+      if (q === "EUR" || q === "USD") {
+        localStorage.setItem("akio_currency", q);
+        return q;
+      }
+      const saved = (localStorage.getItem("akio_currency") || "USD").toUpperCase();
+      return saved === "EUR" ? "EUR" : "USD";
+    }
+    let activeCurrency = detectInitialCurrency();
+    const fmtMoney = (n) => (activeCurrency === "EUR" ? "€" : "$") + Math.round(Math.abs(n)).toLocaleString("en-US");
     const todayStr = new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }).toUpperCase();
     $("r-date").textContent = todayStr;
 
@@ -628,7 +686,7 @@
         stampHex = "#8C4A0B";
       }
 
-      $("val-spend").textContent = fmtUSD(spend);
+      $("val-spend").textContent = fmtMoney(spend);
       $("val-roas").textContent = roas.toFixed(1) + "x";
       $("val-overlap").textContent = overlapPct + "%";
       $("val-refunds").textContent = refundPct + "%";
@@ -636,20 +694,20 @@
       $("val-fees").textContent = feesPct.toFixed(1) + "%";
 
       $("r-brand").textContent = brand.toUpperCase();
-      $("r-claimed").textContent = fmtUSD(claimedRev);
+      $("r-claimed").textContent = fmtMoney(claimedRev);
       $("lbl-overlap").textContent = "OVERLAP & DUPES (" + overlapPct + "%)";
-      $("r-overlap").textContent = "-" + fmtUSD(overlapAmt);
+      $("r-overlap").textContent = "-" + fmtMoney(overlapAmt);
       $("lbl-refunds").textContent = "REFUNDS & RETURNS (" + refundPct + "%)";
-      $("r-refunds").textContent = "-" + fmtUSD(refundAmt);
-      $("r-net").textContent = fmtUSD(netRev);
+      $("r-refunds").textContent = "-" + fmtMoney(refundAmt);
+      $("r-net").textContent = fmtMoney(netRev);
       $("lbl-cogs").textContent = "LANDED COGS (" + cogsPct + "%)";
-      $("r-cogs").textContent = "-" + fmtUSD(cogsAmt);
+      $("r-cogs").textContent = "-" + fmtMoney(cogsAmt);
       $("lbl-fees").textContent = "GATEWAY FEES (" + feesPct.toFixed(1) + "%)";
-      $("r-fees").textContent = "-" + fmtUSD(feesAmt);
-      $("r-spend").textContent = "-" + fmtUSD(spend);
+      $("r-fees").textContent = "-" + fmtMoney(feesAmt);
+      $("r-spend").textContent = "-" + fmtMoney(spend);
 
       const cEl = $("r-contrib");
-      cEl.textContent = (contrib >= 0 ? "+" : "-") + fmtUSD(contrib);
+      cEl.textContent = (contrib >= 0 ? "+" : "-") + fmtMoney(contrib);
       cEl.className = "num " + (contrib >= 0 ? "pos" : "neg");
 
       $("r-mer").textContent = roas.toFixed(1) + "x -> " + realMer.toFixed(2) + "x";
@@ -770,9 +828,9 @@
         ctx.fillText(val, rightX, y);
       }
 
-      line("PLATFORM CLAIMED REV", fmtUSD(d.claimedRev), "#121315", false);
-      line("OVERLAP & DUPES (" + d.overlapPct + "%)", "-" + fmtUSD(d.overlapAmt), "#D9381E", false);
-      line("REFUNDS & RETURNS (" + d.refundPct + "%)", "-" + fmtUSD(d.refundAmt), "#D9381E", false);
+      line("PLATFORM CLAIMED REV", fmtMoney(d.claimedRev), "#121315", false);
+      line("OVERLAP & DUPES (" + d.overlapPct + "%)", "-" + fmtMoney(d.overlapAmt), "#D9381E", false);
+      line("REFUNDS & RETURNS (" + d.refundPct + "%)", "-" + fmtMoney(d.refundAmt), "#D9381E", false);
 
       y += 30;
       ctx.strokeStyle = "#B9B6AE";
@@ -783,10 +841,10 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      line("NET BANK REVENUE", fmtUSD(d.netRev), "#121315", true);
-      line("LANDED COGS (" + d.cogsPct + "%)", "-" + fmtUSD(d.cogsAmt), "#D9381E", false);
-      line("GATEWAY FEES (" + d.feesPct.toFixed(1) + "%)", "-" + fmtUSD(d.feesAmt), "#D9381E", false);
-      line("MONTHLY AD SPEND", "-" + fmtUSD(d.spend), "#D9381E", false);
+      line("NET BANK REVENUE", fmtMoney(d.netRev), "#121315", true);
+      line("LANDED COGS (" + d.cogsPct + "%)", "-" + fmtMoney(d.cogsAmt), "#D9381E", false);
+      line("GATEWAY FEES (" + d.feesPct.toFixed(1) + "%)", "-" + fmtMoney(d.feesAmt), "#D9381E", false);
+      line("MONTHLY AD SPEND", "-" + fmtMoney(d.spend), "#D9381E", false);
 
       y += 40;
       ctx.strokeStyle = "#121315";
@@ -804,7 +862,7 @@
       ctx.textAlign = "right";
       ctx.fillStyle = d.contrib >= 0 ? "#1546E8" : "#D9381E";
       ctx.font = "700 32px " + mono;
-      ctx.fillText((d.contrib >= 0 ? "+" : "-") + fmtUSD(d.contrib), rightX, y);
+      ctx.fillText((d.contrib >= 0 ? "+" : "-") + fmtMoney(d.contrib), rightX, y);
 
       y += 34;
       ctx.beginPath();
@@ -850,14 +908,27 @@
 
       const link = document.createElement("a");
       const slug = d.brand.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "audit";
-      link.download = "roas-reality-receipt-" + slug + ".png";
+      link.download = "roas-receipt-" + slug + "-" + activeCurrency.toLowerCase() + ".png";
       link.href = canvas.toDataURL("image/png");
       link.click();
       $("dl-status").textContent = "Saved " + link.download;
     }
 
+    function applyCurrency(curr) {
+      activeCurrency = curr === "EUR" ? "EUR" : "USD";
+      localStorage.setItem("akio_currency", activeCurrency);
+      document.querySelectorAll(".curr-switch button").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.curr === activeCurrency));
+      });
+      compute();
+    }
+
+    document.querySelectorAll(".curr-switch button").forEach((btn) => {
+      btn.addEventListener("click", () => applyCurrency(btn.dataset.curr));
+    });
+
     $("btn-download").addEventListener("click", downloadReceipt);
-    compute();
+    applyCurrency(activeCurrency);
   </script>
 </body>
 </html>

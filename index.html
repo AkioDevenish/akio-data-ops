@@ -3,764 +3,1129 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Akio Devenish | Data and AI Automation</title>
+  <title>Akio Devenish | Fixed-Scope Data and AI Workflows</title>
+  <meta name="description" content="Fixed-scope Python, n8n, and AI reporting and lead triage workflows built on your own stack in 7 to 14 days. USD and EUR billing." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #08090B;
-      --surface: #101216;
-      --surface-elevated: #15181E;
-      --line: rgba(243, 242, 238, 0.11);
-      --ink: #F3F2EE;
-      --muted: #A1A4A0;
-      --amber: #E58A3A;
-      --amber-hover: #F09B50;
-      --sage: #4FB290;
-      --font-display: "Instrument Serif", Georgia, serif;
-      --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --t-h2: clamp(2rem, 3.3vw, 2.85rem);
+      --bg: #ECEAE4;
+      --paper: #FDFCFA;
+      --surface-tint: #E3E0D7;
+      --ink: #121315;
+      --muted: #5A5B58;
+      --rule: #D4D1C8;
+      --rule-strong: #121315;
+      --cobalt: #1546E8;
+      --vermilion: #D9381E;
+      --amber-ink: #8C4A0B;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+      --t-h2: clamp(1.75rem, 2.8vw, 2.35rem);
       --t-body: 1rem;
       --t-sm: 0.875rem;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; background: var(--bg); overflow-x: hidden; }
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
     body {
-      font-family: var(--font-body);
+      font-family: var(--font-sans);
       background: var(--bg);
       color: var(--ink);
       font-size: var(--t-body);
-      line-height: 1.62;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
       overflow-x: hidden;
     }
     a { color: inherit; text-decoration: none; }
-    img { display: block; width: 100%; height: auto; }
-    .tabular { font-variant-numeric: tabular-nums; }
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+    .mono { font-family: var(--font-mono); }
 
-    /* Navigation: borderless at y=0, separated cleanly on scroll */
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Borderless opening header with clean scrolled separation */
     header {
-      position: fixed;
+      position: sticky;
       top: 0;
-      left: 0;
-      right: 0;
       z-index: 50;
-      transition: background-color 220ms var(--ease), border-color 220ms var(--ease), backdrop-filter 220ms var(--ease);
+      background: var(--bg);
       border-bottom: 1px solid transparent;
+      transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
     }
     header.scrolled {
-      background: rgba(8, 9, 11, 0.84);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom-color: var(--line);
+      border-bottom-color: var(--rule);
+      background: rgba(236, 234, 228, 0.96);
     }
     .nav {
-      height: 76px;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 28px;
+      height: 70px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 20px;
     }
     .wordmark {
-      font-family: var(--font-display);
-      font-size: 1.65rem;
-      letter-spacing: -0.015em;
-      color: var(--ink);
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
       white-space: nowrap;
+      color: var(--ink);
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
     }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 32px;
+      gap: 22px;
       font-size: var(--t-sm);
       color: var(--muted);
     }
     .nav-links a {
-      transition: color 180ms var(--ease);
       white-space: nowrap;
+      transition: color 160ms var(--ease);
     }
     .nav-links a:hover { color: var(--ink); }
-    .nav-cta {
-      font-size: var(--t-sm);
-      font-weight: 600;
-      color: var(--ink);
-      padding: 10px 18px;
-      border: 1px solid rgba(243, 242, 238, 0.24);
-      border-radius: 6px;
-      transition: background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
-      white-space: nowrap;
+
+    /* Connected USD / EUR currency switch */
+    .curr-switch {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--ink);
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--bg);
+      flex-shrink: 0;
     }
-    .nav-cta:hover {
+    .curr-switch button {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .curr-switch button:last-child { border-right: none; }
+    .curr-switch button[aria-pressed="true"] {
       background: var(--ink);
-      color: var(--bg);
-      border-color: var(--ink);
+      color: var(--paper);
+    }
+    .curr-switch button:hover:not([aria-pressed="true"]) {
+      background: var(--surface-tint);
     }
 
-    /* Full-bleed architectural hero */
+    /* Monumental daylight hero + wide proof ledger stage */
     .hero {
-      position: relative;
-      min-height: clamp(660px, 100dvh, 940px);
-      display: flex;
-      align-items: flex-end;
-      padding: 136px 0 92px;
-      overflow: hidden;
-      border-bottom: 1px solid var(--line);
+      padding: 56px 0 72px;
     }
-    .hero-bg {
-      position: absolute;
-      inset: 0;
-      background-color: #08090B;
-      background-image:
-        linear-gradient(90deg, rgba(8, 9, 11, 0.88) 0%, rgba(8, 9, 11, 0.56) 48%, rgba(8, 9, 11, 0.14) 100%),
-        linear-gradient(180deg, rgba(8, 9, 11, 0.52) 0%, rgba(8, 9, 11, 0.08) 45%, rgba(8, 9, 11, 0.84) 100%),
-        url("assets/hero_stage.jpg");
-      background-size: cover;
-      background-position: right center;
-      transform: scale(1.015);
-      z-index: 0;
-    }
-    .hero-content {
-      position: relative;
-      z-index: 2;
-      width: 100%;
+    .hero-head {
+      max-width: 960px;
     }
     .hero h1 {
-      font-family: var(--font-display);
-      font-weight: 400;
-      font-size: clamp(3.35rem, 6.8vw, 6.5rem);
-      line-height: 0.94;
-      letter-spacing: -0.025em;
-      max-width: 16ch;
+      font-size: clamp(2.85rem, 5.8vw, 5.05rem);
+      font-weight: 700;
+      line-height: 0.98;
+      letter-spacing: -0.04em;
       color: var(--ink);
-      margin-bottom: 28px;
+      margin-bottom: 22px;
     }
     .hero-sub {
       font-size: var(--t-body);
-      color: #C9CBC7;
-      max-width: 48ch;
-      margin-bottom: 36px;
+      color: var(--muted);
+      max-width: 58ch;
+      margin-bottom: 28px;
     }
     .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      padding: 15px 28px;
-      background: var(--amber);
-      color: #0B0C0F;
-      font-size: var(--t-sm);
-      font-weight: 700;
+      gap: 8px;
+      padding: 13px 22px;
+      background: var(--ink);
+      color: var(--paper);
+      border: 1px solid var(--ink);
       border-radius: 6px;
-      border: none;
+      font-family: var(--font-sans);
+      font-size: var(--t-sm);
+      font-weight: 600;
       cursor: pointer;
-      transition: background-color 180ms var(--ease), transform 180ms var(--ease);
+      transition: background-color 170ms var(--ease), border-color 170ms var(--ease), transform 160ms var(--ease);
     }
     .btn-primary:hover {
-      background: var(--amber-hover);
+      background: var(--cobalt);
+      border-color: var(--cobalt);
       transform: translateY(-1px);
     }
-    .btn-ghost {
-      display: inline-flex;
+
+    /* Wide architectural paper specimen stage */
+    .stage {
+      margin-top: 44px;
+      background: var(--paper);
+      border-top: 2px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule);
+      border-left: 1px solid var(--rule);
+      border-right: 1px solid var(--rule);
+      box-shadow: 0 22px 44px rgba(18, 19, 21, 0.08), 0 2px 8px rgba(18, 19, 21, 0.04);
+    }
+    .stage-bar {
+      display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 16px 26px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .stage-tabs {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--ink);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .stage-tabs button {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--ink);
+      background: transparent;
       color: var(--ink);
+      font-family: var(--font-sans);
       font-size: var(--t-sm);
       font-weight: 600;
-      border-bottom: 1px solid rgba(243, 242, 238, 0.35);
-      padding-bottom: 3px;
-      transition: color 180ms var(--ease), border-color 180ms var(--ease);
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
     }
-    .btn-ghost:hover {
-      color: var(--amber);
-      border-bottom-color: var(--amber);
+    .stage-tabs button:last-child { border-right: none; }
+    .stage-tabs button[aria-selected="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .stage-tabs button:hover:not([aria-selected="true"]) {
+      background: var(--bg);
+    }
+    .stage-link {
+      font-size: var(--t-sm);
+      font-weight: 600;
+      color: var(--cobalt);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      transition: color 150ms var(--ease);
+    }
+    .stage-link:hover { color: var(--ink); }
+
+    .stage-panel {
+      display: none;
+      padding: 26px;
+    }
+    .stage-panel.active { display: block; }
+
+    .specimen-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 22px;
+    }
+    .spec-cell {
+      padding: 18px 16px;
+    }
+    .spec-cell + .spec-cell { border-left: 1px solid var(--rule); }
+    .spec-lbl {
+      font-size: var(--t-sm);
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .spec-val {
+      font-family: var(--font-mono);
+      font-size: var(--t-h2);
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+    .spec-val.cobalt { color: var(--cobalt); }
+    .spec-val.vermilion { color: var(--vermilion); }
+    .spec-note {
+      font-size: var(--t-sm);
+      color: var(--muted);
+      margin-top: 6px;
     }
 
-    /* Sections */
-    section {
-      padding: 112px 0;
-      border-bottom: 1px solid var(--line);
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--t-sm);
     }
-    h2 {
-      font-family: var(--font-display);
-      font-weight: 400;
-      font-size: var(--t-h2);
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-      color: var(--ink);
+    .ledger-table th,
+    .ledger-table td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--rule);
     }
-    h3 {
-      font-family: var(--font-body);
+    .ledger-table th {
+      color: var(--muted);
       font-weight: 600;
-      font-size: var(--t-body);
-      color: var(--ink);
     }
-    p, li {
+    .ledger-table tbody tr:last-child td { border-bottom: none; }
+    .flag-red { color: var(--vermilion); font-weight: 600; }
+    .flag-blue { color: var(--cobalt); font-weight: 600; }
+
+    /* Consistent section pacing */
+    section.band {
+      padding: 76px 0;
+      border-top: 1px solid var(--rule);
+    }
+    section.band h2 {
+      font-size: var(--t-h2);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    .section-intro {
       font-size: var(--t-body);
       color: var(--muted);
       max-width: 60ch;
+      margin-bottom: 36px;
     }
 
-    /* Asymmetric Editorial Spreads */
-    .spread {
+    /* Section 2: Free tools & public code hairline list */
+    .tool-list {
+      border-top: 2px solid var(--rule-strong);
+    }
+    .tool-row {
       display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      gap: 64px;
-      align-items: center;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr) auto;
+      gap: 28px;
+      align-items: baseline;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--rule);
     }
-    .spread.reverse {
-      grid-template-columns: 0.92fr 1.08fr;
-    }
-    .spread-media {
-      overflow: hidden;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-    }
-    .spread-media img {
-      aspect-ratio: 3 / 2;
-      object-fit: cover;
-      transition: transform 600ms var(--ease);
-    }
-    .spread-media:hover img { transform: scale(1.025); }
-    .spread-copy h2 { margin-bottom: 20px; }
-    .spread-copy p { margin-bottom: 24px; }
-    .spec-list {
-      list-style: none;
-      border-top: 1px solid var(--line);
-      margin-bottom: 28px;
-    }
-    .spec-list li {
-      padding: 14px 0;
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
+    .tool-row h3 {
+      font-size: var(--t-body);
+      font-weight: 700;
       color: var(--ink);
-      max-width: none;
     }
-    .spec-list li span:last-child {
+    .tool-row p {
+      font-size: var(--t-body);
       color: var(--muted);
+      max-width: 56ch;
+    }
+    .inline-action {
       font-size: var(--t-sm);
-      text-align: right;
+      font-weight: 600;
+      color: var(--cobalt);
+      white-space: nowrap;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      transition: color 150ms var(--ease);
     }
+    .inline-action:hover { color: var(--ink); }
 
-    /* ROI Calculator (open hairline layout, zero nested card cages) */
-    .calc-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 32px;
-      margin-bottom: 56px;
-      flex-wrap: wrap;
-    }
+    /* Section 3: Open hairline manual-ops calculator */
     .calc-grid {
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 72px;
-      align-items: center;
-      padding-top: 40px;
-      border-top: 1px solid var(--line);
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 56px;
+      align-items: start;
     }
-    .slider-row { margin-bottom: 34px; }
-    .slider-row:last-child { margin-bottom: 0; }
-    .slider-meta {
+    .calc-ledger {
+      border-top: 2px solid var(--rule-strong);
+    }
+    .calc-row {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .calc-top {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      margin-bottom: 12px;
+      gap: 12px;
+      margin-bottom: 10px;
     }
-    .slider-meta label { color: var(--ink); font-weight: 500; font-size: var(--t-body); }
-    .slider-meta output { color: var(--amber); font-weight: 600; font-size: var(--t-body); }
+    .calc-top label {
+      font-size: var(--t-sm);
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .calc-val {
+      font-family: var(--font-mono);
+      font-size: var(--t-sm);
+      font-weight: 600;
+      color: var(--ink);
+    }
     input[type="range"] {
-      width: 100%;
-      appearance: none;
       -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
       height: 2px;
-      background: rgba(243, 242, 238, 0.2);
+      background: #B9B5AA;
       outline: none;
       cursor: pointer;
     }
     input[type="range"]::-webkit-slider-thumb {
-      appearance: none;
       -webkit-appearance: none;
+      appearance: none;
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background: var(--amber);
-      border: 2px solid var(--bg);
-      transition: transform 150ms var(--ease);
+      background: var(--ink);
+      border: 2px solid var(--paper);
+      cursor: pointer;
+      transition: transform 140ms var(--ease), background-color 140ms var(--ease);
     }
-    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.18); }
-
-    .calc-result {
-      padding: 40px 0 40px 48px;
-      border-left: 1px solid var(--line);
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: var(--cobalt);
     }
-    .calc-label { font-size: var(--t-sm); color: var(--muted); margin-bottom: 8px; }
-    .calc-figure {
-      font-family: var(--font-display);
-      font-size: clamp(3.5rem, 6vw, 5.2rem);
-      line-height: 0.96;
-      letter-spacing: -0.025em;
-      color: var(--ink);
-      margin-bottom: 28px;
-    }
-    .calc-pair {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      padding-top: 24px;
-      border-top: 1px solid var(--line);
-    }
-    .calc-pair strong {
-      display: block;
-      font-size: var(--t-h2);
-      font-family: var(--font-display);
-      font-weight: 400;
-      line-height: 1.05;
-      color: var(--ink);
-      margin-top: 4px;
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid var(--paper);
+      cursor: pointer;
     }
 
-    /* Hairline Package Ledger (no heavy card clutter) */
-    .packages-head {
+    .calc-summary {
+      background: var(--paper);
+      border-top: 2px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule);
+      border-left: 1px solid var(--rule);
+      border-right: 1px solid var(--rule);
+      padding: 28px;
+    }
+    .sum-item {
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
-      gap: 32px;
-      margin-bottom: 52px;
-      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--rule);
     }
+    .sum-item:first-child { padding-top: 0; }
+    .sum-item:last-of-type { border-bottom: none; }
+    .sum-lbl { font-size: var(--t-sm); color: var(--muted); }
+    .sum-num {
+      font-family: var(--font-mono);
+      font-size: var(--t-h2);
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .sum-num.accent { color: var(--cobalt); }
+    .sum-foot {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed #B9B6AE;
+      font-size: var(--t-sm);
+      color: var(--muted);
+    }
+
+    /* Section 4: 3-column architectural package ledger */
     .pkg-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
+      border-top: 2px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule);
+      background: var(--paper);
     }
     .pkg-col {
-      padding: 40px 32px 44px;
+      padding: 30px 26px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 32px;
+      gap: 24px;
     }
-    .pkg-col + .pkg-col { border-left: 1px solid var(--line); }
-    .pkg-col.featured { background: var(--surface); }
-    .pkg-name { font-size: var(--t-sm); color: var(--amber); font-weight: 600; margin-bottom: 10px; }
-    .pkg-price {
-      font-family: var(--font-display);
-      font-size: clamp(2.8rem, 4.2vw, 3.8rem);
-      line-height: 1;
+    .pkg-col + .pkg-col { border-left: 1px solid var(--rule); }
+    .pkg-col h3 {
+      font-size: var(--t-body);
+      font-weight: 700;
       color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .pkg-price {
+      font-family: var(--font-mono);
+      font-size: var(--t-h2);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.05;
       margin-bottom: 6px;
     }
-    .pkg-note { font-size: var(--t-sm); color: var(--muted); margin-bottom: 24px; }
-    .pkg-col h3 { margin-bottom: 16px; }
-    .pkg-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
-    .pkg-col ul li {
+    .pkg-meta {
+      font-size: var(--t-sm);
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .pkg-list {
+      list-style: none;
+      border-top: 1px solid var(--rule);
+    }
+    .pkg-list li {
       font-size: var(--t-body);
-      color: #C7C9C5;
-      padding-left: 18px;
-      position: relative;
-      max-width: none;
+      color: var(--ink);
+      padding: 11px 0;
+      border-bottom: 1px solid var(--rule);
     }
-    .pkg-col ul li::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0.62em;
-      width: 6px;
-      height: 1px;
-      background: var(--amber);
+    .pkg-list li:last-child { border-bottom: none; }
+    .pkg-note {
+      margin-top: 22px;
+      font-size: var(--t-sm);
+      color: var(--muted);
+      max-width: 68ch;
     }
 
-    /* Proof Guarantee & Process */
-    .proof-band {
-      background: var(--surface);
-    }
-    .proof-inner {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 56px;
-      align-items: center;
-    }
-    .proof-inner h2 { margin-bottom: 16px; }
-    .proof-action { display: flex; justify-content: flex-end; }
-
-    .process-grid {
+    /* Section 5: 3-step delivery sequence */
+    .steps-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 48px;
-      margin-top: 56px;
-      padding-top: 40px;
-      border-top: 1px solid var(--line);
+      border-top: 2px solid var(--rule-strong);
     }
-    .process-step .step-idx {
+    .step-col {
+      padding: 26px 24px 0 0;
+    }
+    .step-col + .step-col {
+      padding-left: 24px;
+      border-left: 1px solid var(--rule);
+    }
+    .step-label {
+      font-family: var(--font-mono);
       font-size: var(--t-sm);
-      color: var(--amber);
-      margin-bottom: 12px;
       font-weight: 600;
+      color: var(--cobalt);
+      margin-bottom: 8px;
     }
-    .process-step h3 { margin-bottom: 10px; }
+    .step-col h3 {
+      font-size: var(--t-body);
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .step-col p {
+      font-size: var(--t-body);
+      color: var(--muted);
+    }
 
-    /* FAQ */
-    .faq-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 40px 64px;
-      margin-top: 48px;
-      padding-top: 40px;
-      border-top: 1px solid var(--line);
+    /* Section 6: Hairline FAQ */
+    .faq-list {
+      border-top: 2px solid var(--rule-strong);
+      max-width: 820px;
     }
-    .faq-item h3 { margin-bottom: 8px; }
-
-    /* Footer */
-    footer {
-      padding: 64px 0 80px;
+    details.faq-item {
+      border-bottom: 1px solid var(--rule);
     }
-    .foot-row {
+    details.faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 20px 0;
+      font-size: var(--t-body);
+      font-weight: 600;
+      color: var(--ink);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 24px;
-      flex-wrap: wrap;
+      gap: 16px;
     }
-    .foot-meta { font-size: var(--t-sm); color: var(--muted); }
-    .foot-meta a { color: var(--ink); border-bottom: 1px solid var(--line); }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--muted);
+      transition: transform 160ms var(--ease);
+    }
+    details.faq-item[open] summary::after {
+      content: "-";
+      color: var(--cobalt);
+    }
+    details.faq-item p {
+      padding: 0 0 22px;
+      font-size: var(--t-body);
+      color: var(--muted);
+      max-width: 65ch;
+    }
 
-    /* Subtle reveal animation (content legible at rest) */
-    .reveal {
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 520ms var(--ease), transform 520ms var(--ease);
+    /* Closing CTA & Footer */
+    .close-band {
+      padding: 72px 0;
+      border-top: 1px solid var(--rule);
     }
-    .reveal.pre {
-      opacity: 0;
-      transform: translateY(18px);
+    .close-band h2 {
+      font-size: var(--t-h2);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+    .close-band p {
+      font-size: var(--t-body);
+      color: var(--muted);
+      max-width: 58ch;
+      margin-bottom: 26px;
+    }
+
+    footer {
+      border-top: 1px solid var(--rule);
+      padding: 32px 0 44px;
+      font-size: var(--t-sm);
+      color: var(--muted);
+    }
+    .foot-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px 28px;
+    }
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 22px;
+    }
+    .foot-links a {
+      transition: color 150ms var(--ease);
+    }
+    .foot-links a:hover { color: var(--ink); }
+
+    @media (max-width: 960px) {
+      .specimen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .spec-cell:nth-child(3) { border-left: none; border-top: 1px solid var(--rule); }
+      .spec-cell:nth-child(4) { border-top: 1px solid var(--rule); }
+      .tool-row { grid-template-columns: 1fr; gap: 10px; }
+      .calc-grid, .pkg-grid, .steps-grid { grid-template-columns: 1fr; }
+      .pkg-col + .pkg-col { border-left: none; border-top: 1px solid var(--rule); }
+      .step-col + .step-col {
+        padding-left: 0;
+        padding-top: 24px;
+        margin-top: 24px;
+        border-left: none;
+        border-top: 1px solid var(--rule);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .wrap { padding: 0 18px; }
+      .nav {
+        height: auto;
+        min-height: 64px;
+        padding: 12px 18px;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+      }
+      .nav-right {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+      }
+      .nav-links {
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        font-size: 0.8125rem;
+      }
+      .hero { padding: 34px 0 52px; }
+      .stage-bar { padding: 14px 16px; }
+      .stage-panel { padding: 18px 16px; }
+      section.band { padding: 52px 0; }
+      .specimen-grid { grid-template-columns: 1fr; }
+      .spec-cell + .spec-cell { border-left: none; border-top: 1px solid var(--rule); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .reveal, .reveal.pre { opacity: 1; transform: none; transition: none; }
-      .hero-bg { transform: none; }
-      * { scroll-behavior: auto !important; }
-    }
-
-    @media (max-width: 960px) {
-      .wrap { padding: 0 20px; width: 100%; max-width: 100vw; }
-      .nav { gap: 12px; }
-      .wordmark { font-size: 1.35rem; }
-      .nav-cta { padding: 8px 13px; font-size: 0.8125rem; flex-shrink: 0; }
-      .nav-links { display: none; }
-      .hero { min-height: 100svh; padding: 112px 0 60px; align-items: flex-end; }
-      .hero h1 { font-size: clamp(2.55rem, 11vw, 3.6rem); max-width: 100%; word-wrap: break-word; }
-      .hero-sub { max-width: 100%; width: 100%; }
-      .hero-bg {
-        background-image:
-          linear-gradient(180deg, rgba(8, 9, 11, 0.56) 0%, rgba(8, 9, 11, 0.72) 55%, rgba(8, 9, 11, 0.94) 100%),
-          url("assets/hero_stage.jpg");
-        background-position: 72% center;
-      }
-      section { padding: 76px 0; }
-      .spread, .spread.reverse, .calc-grid, .pkg-grid, .proof-inner, .process-grid, .faq-grid {
-        grid-template-columns: 1fr;
-        gap: 36px;
-      }
-      .calc-result { border-left: none; border-top: 1px solid var(--line); padding: 32px 0 0; }
-      .pkg-col + .pkg-col { border-left: none; border-top: 1px solid var(--line); }
-      .pkg-col { padding: 36px 0; }
-      .pkg-col.featured { padding: 36px 22px; margin: 0 -22px; }
-      .proof-action { justify-content: flex-start; }
+      html { scroll-behavior: auto; }
+      * { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
 <body>
-  <header id="siteHeader">
-    <div class="wrap nav">
-      <a href="#" class="wordmark">Akio Devenish</a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#systems">Systems</a>
-        <a href="#calculator">Calculator</a>
-        <a href="#packages">Packages</a>
-        <a href="live_demo_dashboard.html">Live simulator</a>
-        <a href="roas-receipt.html">ROAS receipt</a>
-      </nav>
-      <a href="mailto:akiodevenish1@gmail.com?subject=15-minute%20automation%20audit" class="nav-cta">Book audit</a>
+  <header id="site-header">
+    <div class="nav">
+      <a class="wordmark" href="index.html">Akio Devenish</a>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#systems">Tools</a>
+          <a href="#packages">Packages</a>
+          <a href="live_demo_dashboard.html">Pipeline simulator</a>
+          <a href="roas-receipt.html">ROAS receipt</a>
+        </nav>
+        <div class="curr-switch" role="group" aria-label="Display currency">
+          <button type="button" data-curr="USD" aria-pressed="true">USD</button>
+          <button type="button" data-curr="EUR" aria-pressed="false">EUR</button>
+        </div>
+      </div>
     </div>
   </header>
 
   <main>
     <section class="hero">
-      <div class="hero-bg" aria-hidden="true"></div>
-      <div class="wrap hero-content">
-        <h1>Automate weekly reporting and lead operations in seven days.</h1>
-        <p class="hero-sub">Fixed-scope Python, n8n, and AI workflows for agencies, e-commerce brands, and lean B2B teams. Client-owned code with zero retainer lock-in.</p>
-        <a href="live_demo_dashboard.html" class="btn-primary">Open live simulator</a>
-      </div>
-    </section>
-
-    <section id="systems">
       <div class="wrap">
-        <div class="spread reveal">
-          <div class="spread-media">
-            <img src="assets/pipeline_editorial.jpg" alt="Ordered dark titanium and smoked amber glass blocks representing structured data pipelines" />
+        <div class="hero-head">
+          <h1>Replace messy Monday reporting and manual lead sorting in seven days.</h1>
+          <p class="hero-sub">Fixed-scope Python, n8n, and AI workflows built on your own stack. You own the code with zero monthly seats.</p>
+          <a class="btn-primary" id="hero-cta" href="roas-receipt.html">Try the ROAS receipt</a>
+        </div>
+
+        <div class="stage" aria-label="Verified workflow output preview">
+          <div class="stage-bar">
+            <div class="stage-tabs" role="tablist" aria-label="Proof specimen switcher">
+              <button type="button" role="tab" aria-selected="true" data-stage="stage-pnl">Monday P&amp;L Audit</button>
+              <button type="button" role="tab" aria-selected="false" data-stage="stage-leads">AI Lead Triage</button>
+            </div>
+            <a class="stage-link" id="stage-cta" href="live_demo_dashboard.html">Open full pipeline simulator</a>
           </div>
-          <div class="spread-copy">
-            <h2>Clean Monday numbers without opening a spreadsheet</h2>
-            <p>Raw exports from Shopify, Stripe, Meta, and Google carry duplicate rows, mixed date formats, and unflagged refunds. Automated Python ETL cleans every row on a schedule and sends one readable executive digest.</p>
-            <ul class="spec-list">
-              <li><span>Deduplication and format repair</span><span>Python ETL</span></li>
-              <li><span>Net margin, MER, and refund alerts</span><span>Automated weekly</span></li>
-              <li><span>Delivery inside your Slack and inbox</span><span>Mondays at 7 AM</span></li>
-            </ul>
-            <a href="live_demo_dashboard.html#tab-rev" class="btn-ghost">Test reporting simulator</a>
+
+          <div class="stage-panel active" id="stage-pnl" role="tabpanel">
+            <div class="specimen-grid">
+              <div class="spec-cell">
+                <div class="spec-lbl">Raw rows cleaned</div>
+                <div class="spec-val">47 -> 44</div>
+                <div class="spec-note">3 duplicate IDs dropped</div>
+              </div>
+              <div class="spec-cell">
+                <div class="spec-lbl">Clean net revenue</div>
+                <div class="spec-val" id="spec-rev">$17,450</div>
+                <div class="spec-note">4 refunds excluded</div>
+              </div>
+              <div class="spec-cell">
+                <div class="spec-lbl">Gross margin</div>
+                <div class="spec-val cobalt">71.4%</div>
+                <div class="spec-note">After landed COGS</div>
+              </div>
+              <div class="spec-cell">
+                <div class="spec-lbl">Blended MER</div>
+                <div class="spec-val">3.49x</div>
+                <div class="spec-note">Across 6 weekly runs</div>
+              </div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>Week start</th>
+                    <th>Clean orders</th>
+                    <th>Refunds caught</th>
+                    <th>Net revenue</th>
+                    <th>Ad spend</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">2026-12-14</td>
+                    <td class="mono">7</td>
+                    <td class="mono">0</td>
+                    <td class="mono" data-usd="$4,080" data-eur="€3,835">$4,080</td>
+                    <td class="mono" data-usd="$860" data-eur="€810">$860</td>
+                    <td class="flag-blue">Healthy 4.74x MER</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">2026-12-07</td>
+                    <td class="mono">6</td>
+                    <td class="mono">1</td>
+                    <td class="mono" data-usd="$2,375" data-eur="€2,230">$2,375</td>
+                    <td class="mono" data-usd="$1,045" data-eur="€980">$1,045</td>
+                    <td class="flag-red">Refund spike flagged</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">2026-11-30</td>
+                    <td class="mono">6</td>
+                    <td class="mono">1</td>
+                    <td class="mono" data-usd="$2,875" data-eur="€2,700">$2,875</td>
+                    <td class="mono" data-usd="$860" data-eur="€810">$860</td>
+                    <td class="flag-blue">Blank channel caught</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="stage-panel" id="stage-leads" role="tabpanel">
+            <div style="overflow-x:auto;">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>Lead</th>
+                    <th>Company profile</th>
+                    <th>ICP score</th>
+                    <th>Route</th>
+                    <th>Draft opener generated</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Maya Patel</strong><div class="mono" style="color:var(--muted);">brightoakcreative.com</div></td>
+                    <td>18 staff, Paid Media Agency</td>
+                    <td class="mono"><strong>94</strong>/100</td>
+                    <td class="flag-blue">Instant Slack alert</td>
+                    <td>Saw BrightOak manages 14+ Shopify accounts. Happy to show how I automate Monday client KPI reports.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Jordan Ellis</strong><div class="mono" style="color:var(--muted);">harborlinegoods.co</div></td>
+                    <td>11 staff, DTC Apparel</td>
+                    <td class="mono"><strong>89</strong>/100</td>
+                    <td class="flag-blue">Instant Slack alert</td>
+                    <td>Noticed Harborline runs Meta and Google together. Built a quick MER and refund tracker you can test.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Claire Diaz</strong><div class="mono" style="color:var(--muted);">northfieldrecruiting.com</div></td>
+                    <td>24 staff, B2B Recruiting</td>
+                    <td class="mono"><strong>86</strong>/100</td>
+                    <td class="flag-blue">Instant Slack alert</td>
+                    <td>Quick note on triaging inbound hiring briefs automatically before recruiters read duplicate requests.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section>
+    <section class="band" id="systems">
       <div class="wrap">
-        <div class="spread reverse reveal">
-          <div class="spread-copy">
-            <h2>Focus founder time strictly on serious inbound buyers</h2>
-            <p>Web form inquiries hit one webhook that validates work domains, enriches company context, scores ideal-customer fit out of 100, writes a short first reply, and pings Slack only when a buyer is worth answering immediately.</p>
-            <ul class="spec-list">
-              <li><span>Domain checks and enrichment</span><span>Zero manual lookup</span></li>
-              <li><span>Lead fit score and first reply</span><span>0 to 100 score</span></li>
-              <li><span>CRM upsert without duplicate contacts</span><span>HubSpot, Airtable, Sheets</span></li>
-            </ul>
-            <a href="live_demo_dashboard.html#tab-leads" class="btn-ghost">Test lead scoring simulator</a>
+        <h2>Test the live tools before you book anything</h2>
+        <p class="section-intro">Every tool runs locally in your browser with zero signups or tracking. Inspect the actual Python and n8n files on GitHub to see how each build is put together.</p>
+
+        <div class="tool-list">
+          <div class="tool-row">
+            <h3>ROAS Reality Receipt</h3>
+            <p>Compare claimed ad platform ROAS against real bank contribution after overlap, refunds, landed COGS, and payment fees. Export a clean PNG receipt in USD or EUR.</p>
+            <a class="inline-action" href="roas-receipt.html">Open ROAS receipt</a>
           </div>
-          <div class="spread-media">
-            <img src="assets/lead_precision.jpg" alt="Smoked optical glass lens focusing warm amber light on dark stone representing lead qualification clarity" />
+          <div class="tool-row">
+            <h3>Live Pipeline Simulator</h3>
+            <p>Upload any messy order CSV to watch duplicate removal, date normalization, margin math, anomaly alerts, and a formatted Monday Slack brief run directly in the browser.</p>
+            <a class="inline-action" href="live_demo_dashboard.html">Open pipeline simulator</a>
+          </div>
+          <div class="tool-row">
+            <h3>Public Python and n8n Templates</h3>
+            <p>Review the exact production Python ETL script, two n8n JSON workflow blueprints, and messy sample exports used in client deployments.</p>
+            <a class="inline-action" href="https://github.com/AkioDevenish/akio-data-ops/tree/main/templates" target="_blank" rel="noopener">Inspect on GitHub</a>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="calculator">
-      <div class="wrap reveal">
-        <div class="calc-head">
-          <h2>Calculate what manual ops cost each year</h2>
-          <p>Match the hours your team currently loses to CSV cleanup, ad spend reconciliation, and manual lead screening.</p>
-        </div>
+    <section class="band" id="calculator">
+      <div class="wrap">
+        <h2>Measure what manual reporting costs each month</h2>
+        <p class="section-intro">Adjust your team hours and blended hourly rate to see what spreadsheet reconciliation and manual lead triage drain over a year.</p>
+
         <div class="calc-grid">
-          <div>
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label for="hrs">Hours spent manually each week</label>
-                <output id="hrsOut" class="tabular">8 hrs/wk</output>
+          <div class="calc-ledger">
+            <div class="calc-row">
+              <div class="calc-top">
+                <label for="c-hours">Hours spent per week per person</label>
+                <span class="calc-val" id="v-hours">8 hrs</span>
               </div>
-              <input id="hrs" type="range" min="2" max="40" value="8" step="1" />
+              <input id="c-hours" type="range" min="2" max="30" step="1" value="8" />
             </div>
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label for="rate">Average team hourly cost (USD)</label>
-                <output id="rateOut" class="tabular">$55/hr</output>
+
+            <div class="calc-row">
+              <div class="calc-top">
+                <label for="c-people">Team members handling exports or triage</label>
+                <span class="calc-val" id="v-people">2 people</span>
               </div>
-              <input id="rate" type="range" min="25" max="200" value="55" step="5" />
+              <input id="c-people" type="range" min="1" max="10" step="1" value="2" />
             </div>
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label for="pkg">Compare against fixed build</label>
-                <output id="pkgOut" class="tabular">$2,500</output>
+
+            <div class="calc-row">
+              <div class="calc-top">
+                <label for="c-rate">Blended hourly team cost</label>
+                <span class="calc-val" id="v-rate">$65/hr</span>
               </div>
-              <input id="pkg" type="range" min="1500" max="3500" value="2500" step="500" />
+              <input id="c-rate" type="range" min="25" max="200" step="5" value="65" />
             </div>
           </div>
-          <div class="calc-result">
-            <div class="calc-label">Estimated annual savings</div>
-            <div class="calc-figure tabular" id="annualSave">$22,880</div>
-            <div class="calc-pair">
-              <div>
-                <div class="calc-label">Hours saved per year</div>
-                <strong class="tabular" id="annualHrs">416 hrs</strong>
-              </div>
-              <div>
-                <div class="calc-label">Estimated payback</div>
-                <strong class="tabular" id="payback">5.7 wks</strong>
-              </div>
+
+          <div class="calc-summary">
+            <div class="sum-item">
+              <span class="sum-lbl">Monthly manual cost</span>
+              <span class="sum-num" id="o-month">$4,507</span>
             </div>
+            <div class="sum-item">
+              <span class="sum-lbl">Annual labor drag</span>
+              <span class="sum-num" id="o-year">$54,080</span>
+            </div>
+            <div class="sum-item">
+              <span class="sum-lbl">Payback on Reporting Pipeline</span>
+              <span class="sum-num accent" id="o-payback">1.4 weeks</span>
+            </div>
+            <p class="sum-foot" id="o-foot">Calculated against the $1,500 one-time Weekly Reporting Pipeline with zero recurring seat fees.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="packages">
-      <div class="wrap reveal">
-        <div class="packages-head">
-          <h2>Fixed scope, clear price, full ownership</h2>
-          <p>Every system deploys inside your own accounts with clear documentation and zero vendor lock-in. 50% upfront, 50% on verified handoff.</p>
-        </div>
+    <section class="band" id="packages">
+      <div class="wrap">
+        <h2>Fixed-scope systems with full code ownership</h2>
+        <p class="section-intro">Flat pricing, clear delivery dates, and zero monthly software lock-in. Toggle USD or EUR in the top bar for US and European billing.</p>
+
         <div class="pkg-grid">
           <div class="pkg-col">
             <div>
-              <div class="pkg-name">Reporting pipeline</div>
-              <div class="pkg-price tabular">$1,500</div>
-              <div class="pkg-note">Delivered in 7 days</div>
-              <h3>Automated revenue and KPI briefs</h3>
-              <ul>
-                <li>Python ETL cleaning duplicates, dates, currencies, and refunds</li>
-                <li>Scheduled n8n workflow connecting Sheets, CSVs, Stripe, or ad platforms</li>
-                <li>Executive KPI view with net margin, MER, and channel ROAS</li>
-                <li>Monday 7 AM Slack and email digest with threshold alerts</li>
-                <li>Recorded walkthrough for your team</li>
+              <h3>Weekly Reporting Pipeline</h3>
+              <div class="pkg-price" id="p1-price">$1,500</div>
+              <div class="pkg-meta">One-time build. Delivered in 7 days.</div>
+              <ul class="pkg-list">
+                <li>Shopify, Stripe, Meta, and Google ingestion</li>
+                <li>Duplicate, refund, and COGS reconciliation</li>
+                <li>Automated Monday 7 AM Slack and email brief</li>
+                <li>Full Python and n8n source handoff</li>
               </ul>
             </div>
-            <div><a href="mailto:akiodevenish1@gmail.com?subject=Reporting%20pipeline%20(%241%2C500)" class="btn-ghost">Start reporting build</a></div>
-          </div>
-
-          <div class="pkg-col featured">
-            <div>
-              <div class="pkg-name">Lead operations</div>
-              <div class="pkg-price tabular">$2,500</div>
-              <div class="pkg-note">Delivered in 10 days</div>
-              <h3>AI lead enrichment and CRM routing</h3>
-              <ul>
-                <li>Webhook capture from site forms, Typeform, Calendly, or email</li>
-                <li>Work-email checks, domain normalization, and company lookup</li>
-                <li>Lead scoring from 0 to 100 based on your best past clients</li>
-                <li>Short custom opening line saved with each lead</li>
-                <li>Duplicate-free CRM upsert plus instant Slack alerts for hot leads</li>
-              </ul>
-            </div>
-            <div><a href="mailto:akiodevenish1@gmail.com?subject=AI%20lead%20pipeline%20(%242%2C500)" class="btn-primary">Start lead pipeline</a></div>
+            <a class="btn-primary" id="p1-cta" href="mailto:akiodevenish1@gmail.com?subject=Weekly%20Reporting%20Pipeline%20(USD)">Start Reporting Pipeline</a>
           </div>
 
           <div class="pkg-col">
             <div>
-              <div class="pkg-name">Complete operations</div>
-              <div class="pkg-price tabular">$3,500</div>
-              <div class="pkg-note">Optional $750/mo care plan</div>
-              <h3>Unified revenue and pipeline system</h3>
-              <ul>
-                <li>Reporting ETL and AI lead enrichment wired into one stack</li>
-                <li>Combined Monday leadership digest covering revenue and sales</li>
-                <li>Custom anomaly detection rules and error escalation alerts</li>
-                <li>30 days of post-launch adjustments included</li>
-                <li>Optional monthly care for monitoring and workflow updates</li>
+              <h3>AI Lead Enrichment and Triage</h3>
+              <div class="pkg-price" id="p2-price">$2,500</div>
+              <div class="pkg-meta">One-time build. Delivered in 10 days.</div>
+              <ul class="pkg-list">
+                <li>Inbound domain check and company research</li>
+                <li>0 to 100 ICP scoring with clear reason notes</li>
+                <li>Instant Slack ping for high-fit accounts</li>
+                <li>Clean HubSpot, Pipedrive, or Sheet sync</li>
               </ul>
             </div>
-            <div><a href="mailto:akiodevenish1@gmail.com?subject=Complete%20data%20ops%20system%20(%243%2C500)" class="btn-ghost">Start complete system</a></div>
+            <a class="btn-primary" id="p2-cta" href="mailto:akiodevenish1@gmail.com?subject=AI%20Lead%20Enrichment%20(USD)">Start AI Lead Triage</a>
+          </div>
+
+          <div class="pkg-col">
+            <div>
+              <h3>Full Operations Suite</h3>
+              <div class="pkg-price" id="p3-price">$3,500</div>
+              <div class="pkg-meta">One-time build. Delivered in 14 days.</div>
+              <ul class="pkg-list">
+                <li>Reporting pipeline and AI lead triage unified</li>
+                <li>Automated error alerts and retry logging</li>
+                <li>Recorded team walkthrough and runbook</li>
+                <li>30 days of post-launch adjustments included</li>
+              </ul>
+            </div>
+            <a class="btn-primary" id="p3-cta" href="mailto:akiodevenish1@gmail.com?subject=Full%20Operations%20Suite%20(USD)">Start Full Suite</a>
+          </div>
+        </div>
+
+        <p class="pkg-note" id="pkg-care-note">Need ongoing API changes and new client connectors after launch? Optional monthly care is $750/mo, cancel any time with no retainer lock-in.</p>
+      </div>
+    </section>
+
+    <section class="band" id="process">
+      <div class="wrap">
+        <h2>See a working prototype in 72 hours</h2>
+        <p class="section-intro">Before committing to a full build, send one anonymized CSV export and judge the output on your own numbers.</p>
+
+        <div class="steps-grid">
+          <div class="step-col">
+            <div class="step-label">Step 1</div>
+            <h3>Send one anonymized CSV</h3>
+            <p>Share a scrubbed sample of your orders, ad spend, or inbound leads along with the Monday format your team wants.</p>
+          </div>
+          <div class="step-col">
+            <div class="step-label">Step 2</div>
+            <h3>Review live output in 72 hours</h3>
+            <p>I build a working sample pipeline against your real schema and send a short video walkthrough showing every metric.</p>
+          </div>
+          <div class="step-col">
+            <div class="step-label">Step 3</div>
+            <h3>Deploy on your own stack</h3>
+            <p>Once approved, the full system deploys into your cloud or VPS in 7 to 14 days. Your team owns every line of code.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="proof-band">
-      <div class="wrap proof-inner reveal">
-        <div>
-          <h2>See it work on your own data before you pay</h2>
-          <p>Send one anonymized sample CSV or outline a messy weekly workflow. Within 72 hours you receive a short video of a working mini-prototype running on your actual structure, with zero deposit required.</p>
-        </div>
-        <div class="proof-action">
-          <a href="mailto:akiodevenish1@gmail.com?subject=72-hour%20sample%20prototype" class="btn-primary">Send sample file</a>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="wrap reveal">
-        <h2>How a build runs from start to finish</h2>
-        <div class="process-grid">
-          <div class="process-step">
-            <div class="step-idx">Step 1</div>
-            <h3>Fifteen-minute diagnostic audit</h3>
-            <p>We map where your exports and leads sit today, which tasks waste the most hours, and what a clean Monday morning output needs to show.</p>
-          </div>
-          <div class="process-step">
-            <div class="step-idx">Step 2</div>
-            <h3>Staging build and edge-case testing</h3>
-            <p>Python scripts, n8n workflows, and scoring logic are tested against duplicate rows, mixed date strings, refunds, and blank fields before launch.</p>
-          </div>
-          <div class="process-step">
-            <div class="step-idx">Step 3</div>
-            <h3>Live deployment and clean handoff</h3>
-            <p>Everything switches on inside your own accounts with written notes and a concise video walkthrough so your team owns the system outright.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="wrap reveal">
+    <section class="band" id="faq">
+      <div class="wrap">
         <h2>Common questions</h2>
-        <div class="faq-grid">
-          <div class="faq-item">
-            <h3>What are ongoing software costs?</h3>
-            <p>Most teams self-host n8n on a $5 to $15 monthly VPS or use n8n Cloud, plus a few dollars in LLM API usage. You avoid heavy enterprise middleware bills.</p>
-          </div>
-          <div class="faq-item">
-            <h3>How is client data protected?</h3>
-            <p>Discovery uses anonymized sample files only. Production runs strictly inside your own Google Workspace, CRM, Slack, and n8n server under rotatable API keys.</p>
-          </div>
-          <div class="faq-item">
-            <h3>Why hire a Data Science builder over a no-code freelancer?</h3>
-            <p>Simple no-code zaps break quietly when dates mix formats or orders duplicate. Python ETL enforces clean math, validation checks, and explicit alerts.</p>
-          </div>
-          <div class="faq-item">
-            <h3>How do payments and time zones work?</h3>
-            <p>50% deposit to start and 50% on verified live handoff via Upwork escrow, Wise, Payoneer, or wire. Live overlap runs on EST / UTC-4 business hours.</p>
-          </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Who owns the code and client data?</summary>
+            <p>You do. Every workflow deploys directly inside your own AWS, VPS, n8n instance, or Google Workspace with zero third-party data retention, making it straightforward for GDPR-conscious European and US teams.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do timezones work for European and US teams?</summary>
+            <p>I operate from Trinidad and Tobago (UTC-4), which gives clean live daily overlap with GMT, CET, and US Eastern hours. All builds also include concise Slack updates and recorded walkthroughs.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Are there recurring software fees after handoff?</summary>
+            <p id="faq-hosting">Only your own lightweight cloud hosting or self-hosted n8n instance, typically $5 to $15 per month depending on data volume. There are zero per-seat fees.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do invoicing and payments work in Europe and the US?</summary>
+            <p>50% deposit on kickoff and 50% after verified live handoff. Pay by direct bank transfer in EUR (SWIFT) or USD wire, Contra invoice, or Upwork escrow. Every European invoice includes your EU VAT ID and zero-rated B2B export service notation.</p>
+          </details>
         </div>
+      </div>
+    </section>
+
+    <section class="close-band">
+      <div class="wrap">
+        <h2>Send one messy CSV and see your clean Monday output</h2>
+        <p>Email your sample file or a two-line note about your current reporting bottleneck. I reply the same business day.</p>
+        <a class="btn-primary" id="footer-cta" href="mailto:akiodevenish1@gmail.com?subject=72-hour%20working%20sample%20(USD)">Email akiodevenish1@gmail.com</a>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="wrap foot-row">
-      <div class="wordmark">Akio Devenish</div>
-      <div class="foot-meta">Data Science and AI Automation &middot; EST / UTC-4 &middot; <a href="mailto:akiodevenish1@gmail.com">akiodevenish1@gmail.com</a></div>
-      <a href="live_demo_dashboard.html" class="btn-ghost">Open live simulator</a>
+    <div class="wrap foot-inner">
+      <span>Akio Devenish. Data and AI Operations.</span>
+      <div class="foot-links">
+        <a href="roas-receipt.html">ROAS receipt</a>
+        <a href="live_demo_dashboard.html">Pipeline simulator</a>
+        <a href="https://github.com/AkioDevenish/akio-data-ops" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://contra.com/akio_devenish_qkislake" target="_blank" rel="noopener">Contra</a>
+        <a href="https://x.com/movingpaperz" target="_blank" rel="noopener">X (@movingpaperz)</a>
+        <a href="mailto:akiodevenish1@gmail.com">akiodevenish1@gmail.com</a>
+      </div>
     </div>
   </footer>
 
   <script>
-    const header = document.getElementById('siteHeader');
-    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 40);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    const CURRENCY_CONFIG = {
+      USD: {
+        sym: "$",
+        p1: 1500, p2: 2500, p3: 3500, care: 750,
+        rateDefault: 65,
+        specRev: "$17,450",
+        hosting: "$5 to $15"
+      },
+      EUR: {
+        sym: "€",
+        p1: 1450, p2: 2400, p3: 3300, care: 700,
+        rateDefault: 60,
+        specRev: "€16,400",
+        hosting: "€5 to €15"
+      }
+    };
 
-    const hrs = document.getElementById('hrs');
-    const rate = document.getElementById('rate');
-    const pkg = document.getElementById('pkg');
-    function updateCalc() {
-      const h = Number(hrs.value);
-      const r = Number(rate.value);
-      const p = Number(pkg.value);
-      const wkSave = h * r;
-      document.getElementById('hrsOut').textContent = `${h} hrs/wk`;
-      document.getElementById('rateOut').textContent = `$${r}/hr`;
-      document.getElementById('pkgOut').textContent = `$${p.toLocaleString()}`;
-      document.getElementById('annualSave').textContent = `$${(wkSave * 52).toLocaleString()}`;
-      document.getElementById('annualHrs').textContent = `${(h * 52).toLocaleString()} hrs`;
-      document.getElementById('payback').textContent = `${(p / wkSave).toFixed(1)} wks`;
+    const $ = (id) => document.getElementById(id);
+
+    function detectInitialCurrency() {
+      const params = new URLSearchParams(window.location.search);
+      const q = (params.get("currency") || "").toUpperCase();
+      if (q === "EUR" || q === "USD") {
+        localStorage.setItem("akio_currency", q);
+        return q;
+      }
+      const saved = (localStorage.getItem("akio_currency") || "USD").toUpperCase();
+      return saved === "EUR" ? "EUR" : "USD";
     }
-    [hrs, rate, pkg].forEach((el) => el.addEventListener('input', updateCalc));
-    updateCalc();
 
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-      const items = document.querySelectorAll('.reveal');
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.remove('pre');
-            io.unobserve(entry.target);
-          }
+    let activeCurrency = detectInitialCurrency();
+
+    function fmt(amount) {
+      const cfg = CURRENCY_CONFIG[activeCurrency];
+      return cfg.sym + Math.round(amount).toLocaleString("en-US");
+    }
+
+    function updateCalculator() {
+      const hrs = Number($("c-hours").value);
+      const people = Number($("c-people").value);
+      const rate = Number($("c-rate").value);
+      const cfg = CURRENCY_CONFIG[activeCurrency];
+
+      const weekly = hrs * people * rate;
+      const monthly = weekly * 4.333;
+      const annual = weekly * 52;
+      const paybackWeeks = weekly > 0 ? (cfg.p1 / weekly) : 0;
+
+      $("v-hours").textContent = hrs + " hrs";
+      $("v-people").textContent = people + (people === 1 ? " person" : " people");
+      $("v-rate").textContent = cfg.sym + rate + "/hr";
+      $("o-month").textContent = fmt(monthly);
+      $("o-year").textContent = fmt(annual);
+      $("o-payback").textContent = paybackWeeks.toFixed(1) + " weeks";
+      $("o-foot").textContent = "Calculated against the " + fmt(cfg.p1) + " one-time Weekly Reporting Pipeline with zero recurring seat fees.";
+    }
+
+    function applyCurrency(curr, resetRate) {
+      activeCurrency = curr === "EUR" ? "EUR" : "USD";
+      localStorage.setItem("akio_currency", activeCurrency);
+      const cfg = CURRENCY_CONFIG[activeCurrency];
+
+      document.querySelectorAll(".curr-switch button").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.curr === activeCurrency));
+      });
+
+      $("spec-rev").textContent = cfg.specRev;
+      document.querySelectorAll("[data-usd][data-eur]").forEach((el) => {
+        el.textContent = activeCurrency === "EUR" ? el.dataset.eur : el.dataset.usd;
+      });
+
+      $("p1-price").textContent = fmt(cfg.p1);
+      $("p2-price").textContent = fmt(cfg.p2);
+      $("p3-price").textContent = fmt(cfg.p3);
+      $("p1-cta").href = "mailto:akiodevenish1@gmail.com?subject=Weekly%20Reporting%20Pipeline%20(" + activeCurrency + ")";
+      $("p2-cta").href = "mailto:akiodevenish1@gmail.com?subject=AI%20Lead%20Enrichment%20(" + activeCurrency + ")";
+      $("p3-cta").href = "mailto:akiodevenish1@gmail.com?subject=Full%20Operations%20Suite%20(" + activeCurrency + ")";
+      $("footer-cta").href = "mailto:akiodevenish1@gmail.com?subject=72-hour%20working%20sample%20(" + activeCurrency + ")";
+      $("pkg-care-note").textContent = "Need ongoing API changes and new client connectors after launch? Optional monthly care is " + fmt(cfg.care) + "/mo, cancel any time with no retainer lock-in.";
+      $("faq-hosting").textContent = "Only your own lightweight cloud hosting or self-hosted n8n instance, typically " + cfg.hosting + " per month depending on data volume. There are zero per-seat fees.";
+
+      if (resetRate) {
+        $("c-rate").value = cfg.rateDefault;
+      }
+      updateCalculator();
+    }
+
+    document.querySelectorAll(".curr-switch button").forEach((btn) => {
+      btn.addEventListener("click", () => applyCurrency(btn.dataset.curr, true));
+    });
+
+    ["c-hours", "c-people", "c-rate"].forEach((id) => {
+      $(id).addEventListener("input", updateCalculator);
+    });
+
+    document.querySelectorAll(".stage-tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.stage;
+        document.querySelectorAll(".stage-tabs button").forEach((b) => {
+          b.setAttribute("aria-selected", String(b === btn));
         });
-      }, { threshold: 0.12 });
-      items.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.top > window.innerHeight * 0.92) {
-          el.classList.add('pre');
-          io.observe(el);
+        document.querySelectorAll(".stage-panel").forEach((p) => {
+          p.classList.toggle("active", p.id === target);
+        });
+        const cta = $("stage-cta");
+        if (target === "stage-leads") {
+          cta.textContent = "Test lead scoring simulator";
+          cta.href = "live_demo_dashboard.html#tab-leads";
+        } else {
+          cta.textContent = "Open full pipeline simulator";
+          cta.href = "live_demo_dashboard.html";
         }
       });
-    }
+    });
+
+    const headerEl = $("site-header");
+    window.addEventListener("scroll", () => {
+      headerEl.classList.toggle("scrolled", window.scrollY > 12);
+    }, { passive: true });
+
+    applyCurrency(activeCurrency, true);
   </script>
 </body>
 </html>
