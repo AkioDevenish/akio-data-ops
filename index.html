@@ -522,6 +522,36 @@
     }
     .r-total .num.pos { color: var(--cobalt); }
     .r-total .num.neg { color: var(--vermilion); }
+    .r-delta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 5px 8px;
+      border-radius: 3px;
+      background: rgba(18, 19, 21, 0.05);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--vermilion);
+    }
+    .r-delta.pos { color: var(--cobalt); }
+    .r-delta[hidden] { display: none; }
+    .r-delta-pin {
+      appearance: none;
+      border: 1px solid #B9B6AE;
+      background: transparent;
+      color: #5A5B58;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .r-delta-pin:hover { border-color: #121315; color: #121315; }
     .r-compare {
       margin-top: 10px;
       display: flex;
@@ -1442,6 +1472,10 @@
                       <span>TRUE CONTRIBUTION</span>
                       <span class="num pos" id="r-contrib">+$25,551</span>
                     </div>
+                    <div class="r-delta" id="r-delta" hidden>
+                      <span id="r-delta-txt"></span>
+                      <button type="button" class="r-delta-pin" id="btn-pin-base" title="Lock current numbers as baseline">Set baseline</button>
+                    </div>
                     <div class="r-compare"><span>CLAIMED VS REAL MER</span><strong id="r-mer">4.2x -> 3.21x</strong></div>
                     <div class="r-compare" style="border-bottom:none;padding-bottom:2px;"><span>CONTRIBUTION MARGIN</span><strong id="r-cm-pct">31.8%</strong></div>
                     <div class="r-stamp-zone"><div class="stamp" id="r-stamp">SCALE SAFE</div></div>
@@ -2106,6 +2140,8 @@
       agency: { brand: 'Northline Client A', spend: 60000, roas: 4.9, overlap: 22, refunds: 10, cogs: 38, fees: 3.0 },
       home: { brand: 'Alder & Stone Home', spend: 40000, roas: 3.6, overlap: 18, refunds: 14, cogs: 46, fees: 3.2 }
     };
+    let baselineContrib = null;
+    let lastRoasContrib = 0;
     const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase();
     $('r-date').textContent = todayStr;
 
@@ -2165,6 +2201,20 @@
       const cEl = $('r-contrib');
       cEl.textContent = (contrib >= 0 ? '+' : '-') + fmtMoney(contrib);
       cEl.className = 'num ' + (contrib >= 0 ? 'pos' : 'neg');
+
+      if (baselineContrib === null) baselineContrib = contrib;
+      lastRoasContrib = contrib;
+      const delta = Math.round(contrib - baselineContrib);
+      const dEl = $('r-delta');
+      if (dEl) {
+        if (Math.abs(delta) >= 1) {
+          dEl.hidden = false;
+          dEl.classList.toggle('pos', delta > 0);
+          $('r-delta-txt').textContent = fmtMoney(delta) + (delta < 0 ? ' less than last time' : ' more than last time');
+        } else {
+          dEl.hidden = true;
+        }
+      }
       $('r-mer').textContent = roas.toFixed(1) + 'x -> ' + realMer.toFixed(2) + 'x';
       $('r-cm-pct').textContent = cmPct.toFixed(1) + '%';
       const st = $('r-stamp');
@@ -2186,11 +2236,15 @@
         }
       }
 
-      return { brand, spend, roas, overlapPct, refundPct, cogsPct, feesPct, claimedRev, overlapAmt, refundAmt, netRev, cogsAmt, feesAmt, contrib, realMer, cmPct, stampText, stampHex };
+      return { brand, spend, roas, overlapPct, refundPct, cogsPct, feesPct, claimedRev, overlapAmt, refundAmt, netRev, cogsAmt, feesAmt, contrib, delta, realMer, cmPct, stampText, stampHex };
     }
 
     ['in-brand','in-spend','in-roas','in-overlap','in-refunds','in-cogs','in-fees'].forEach((id) => {
       $(id).addEventListener('input', computeRoas);
+    });
+    $('btn-pin-base').addEventListener('click', () => {
+      baselineContrib = lastRoasContrib;
+      computeRoas();
     });
     document.querySelectorAll('#wb-roas .roas-presets button').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2198,6 +2252,7 @@
         btn.setAttribute('aria-pressed', 'true');
         const p = ROAS_PRESETS[btn.dataset.preset];
         if (!p) return;
+        baselineContrib = null;
         $('in-brand').value = p.brand;
         $('in-spend').value = p.spend;
         $('in-roas').value = p.roas;
@@ -2311,10 +2366,19 @@
       y += 34;
       ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(rightX, y); ctx.stroke();
 
+      const hasDelta = Math.abs(d.delta) >= 1;
+      if (hasDelta) {
+        y += 34;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = d.delta < 0 ? '#D9381E' : '#1546E8';
+        ctx.font = '700 22px ' + mono;
+        ctx.fillText((fmtMoney(d.delta) + (d.delta < 0 ? ' LESS THAN LAST TIME' : ' MORE THAN LAST TIME')).toUpperCase(), 540, y);
+      }
+
       line('CLAIMED VS REAL MER', d.roas.toFixed(1) + 'x -> ' + d.realMer.toFixed(2) + 'x', '#121315', true);
       line('CONTRIBUTION MARGIN', d.cmPct.toFixed(1) + '%', '#121315', false);
 
-      y += 126;
+      y += hasDelta ? 96 : 126;
       ctx.save(); ctx.translate(540, y); ctx.rotate(-0.12);
       ctx.strokeStyle = d.stampHex; ctx.lineWidth = 7;
       ctx.strokeRect(-185, -42, 370, 84);
