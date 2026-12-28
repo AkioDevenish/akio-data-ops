@@ -52,6 +52,12 @@
       overflow-x: hidden;
     }
     a { color: inherit; text-decoration: none; }
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
 
     /* Compact single-line header */
     header {
@@ -451,6 +457,55 @@
       color: var(--muted);
       min-height: 20px;
     }
+    .verdict-cta {
+      margin-top: 14px;
+      width: 100%;
+      max-width: 404px;
+      padding: 16px 18px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--amber-ink);
+      border-radius: 6px;
+      text-align: left;
+    }
+    .verdict-cta.bleed {
+      border-top-color: var(--vermilion);
+    }
+    .verdict-cta strong {
+      display: block;
+      font-size: var(--t-sm);
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .verdict-cta p {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .verdict-cta-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 10px 14px;
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 5px;
+      font-size: var(--t-sm);
+      font-weight: 600;
+      transition: background-color 160ms var(--ease);
+    }
+    .verdict-cta-btn:hover { background: var(--cobalt); }
+    .verdict-cta-sub {
+      display: block;
+      text-align: center;
+      margin-top: 9px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .verdict-cta-sub:hover { color: var(--ink); }
 
     @media (max-width: 860px) {
       .nav {
@@ -495,8 +550,8 @@
         <nav class="nav-links" aria-label="Main navigation">
           <a href="index.html">Home</a>
           <a href="index.html#workbench-etl">Pipeline simulator</a>
+          <a href="index.html#workbench-3pl">3PL estimator</a>
           <a href="roas-receipt.html" class="active">ROAS receipt</a>
-          <a href="https://github.com/AkioDevenish/akio-data-ops/tree/main/templates" target="_blank" rel="noopener">GitHub</a>
         </nav>
         <div class="curr-switch" role="group" aria-label="Display currency">
           <button type="button" data-curr="USD" aria-pressed="true">USD</button>
@@ -576,7 +631,7 @@
       </div>
 
       <p class="helper-note">
-        Everything runs locally in your browser with zero tracking or uploads. Want this reconciliation posted to Slack automatically every Monday from your real CSVs? Test the <a href="index.html#workbench-etl">pipeline simulator</a> or email <a href="mailto:akiodevenish1@gmail.com">akiodevenish1@gmail.com</a> for a 3-day working sample.
+        Everything runs locally in your browser with zero tracking or uploads. Want this reconciliation posted to Slack automatically every Monday from your real CSVs? Test the <a href="index.html#workbench-etl">pipeline simulator</a> or <a href="index.html#start">request a 48-hour audit or custom build</a>.
       </p>
     </section>
 
@@ -631,6 +686,12 @@
 
       <button type="button" class="btn-download" id="btn-download">Download Receipt PNG</button>
       <div class="dl-status" id="dl-status" role="status" aria-live="polite"></div>
+      <div class="verdict-cta" id="roas-verdict-cta" hidden>
+        <strong id="verdict-title">Margin leak flagged</strong>
+        <p id="verdict-copy">Run a 48-hour Python Profit Leak Audit on your real 90-day exports (100% credited to any full build).</p>
+        <a id="verdict-btn" class="verdict-cta-btn" href="index.html#start">Book 48-Hour Audit ($490)</a>
+        <a class="verdict-cta-sub" href="https://contra.com/s/72MbqXN6-48-hour-profit-leak-audit" target="_blank" rel="noopener">Or book directly on Contra</a>
+      </div>
     </aside>
   </main>
 
@@ -649,8 +710,13 @@
         localStorage.setItem("akio_currency", q);
         return q;
       }
-      const saved = (localStorage.getItem("akio_currency") || "USD").toUpperCase();
-      return saved === "EUR" ? "EUR" : "USD";
+      const saved = (localStorage.getItem("akio_currency") || "").toUpperCase();
+      if (saved === "EUR" || saved === "USD") return saved;
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        if (tz.startsWith("Europe/")) return "EUR";
+      } catch (e) {}
+      return "USD";
     }
     let activeCurrency = detectInitialCurrency();
     const fmtMoney = (n) => (activeCurrency === "EUR" ? "€" : "$") + Math.round(Math.abs(n)).toLocaleString("en-US");
@@ -729,6 +795,23 @@
       const st = $("r-stamp");
       st.textContent = stampText;
       st.className = stampClass;
+
+      const vCta = $("roas-verdict-cta");
+      if (vCta) {
+        const showCta = contrib < 0 || cmPct < 18;
+        vCta.hidden = !showCta;
+        vCta.classList.toggle("bleed", contrib < 0);
+        if (showCta) {
+          const auditFee = activeCurrency === "EUR" ? "€450" : "$490";
+          $("verdict-title").textContent = contrib < 0
+            ? "Bleeding " + fmtMoney(contrib) + "/mo after true costs"
+            : "Thin " + cmPct.toFixed(1) + "% margin with " + fmtMoney(overlapAmt) + "/mo overlap drag";
+          $("verdict-copy").textContent = "Run a 48-hour Python Profit Leak Audit on your real 90-day exports (" + auditFee + ", 100% credited to any full build).";
+          const btn = $("verdict-btn");
+          btn.textContent = "Book 48-Hour Audit (" + auditFee + ")";
+          btn.href = "index.html?currency=" + activeCurrency.toLowerCase() + "#start";
+        }
+      }
 
       return { brand, spend, roas, overlapPct, refundPct, cogsPct, feesPct, claimedRev, overlapAmt, refundAmt, netRev, cogsAmt, feesAmt, contrib, realMer, cmPct, stampText, stampHex };
     }
