@@ -2132,11 +2132,12 @@
     ['in-brand','in-spend','in-roas','in-overlap','in-refunds','in-cogs','in-fees'].forEach((id) => {
       $(id).addEventListener('input', computeRoas);
     });
-    document.querySelectorAll('.roas-presets button').forEach((btn) => {
+    document.querySelectorAll('#wb-roas .roas-presets button').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.roas-presets button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        document.querySelectorAll('#wb-roas .roas-presets button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
         btn.setAttribute('aria-pressed', 'true');
         const p = ROAS_PRESETS[btn.dataset.preset];
+        if (!p) return;
         $('in-brand').value = p.brand;
         $('in-spend').value = p.spend;
         $('in-roas').value = p.roas;
