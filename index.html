@@ -301,7 +301,7 @@
     .wb-head p { margin-top: 8px; }
     .wb-tabs {
       display: inline-grid;
-      grid-template-columns: repeat(3, minmax(0, auto));
+      grid-template-columns: repeat(4, minmax(0, auto));
       background: var(--surface);
       border: 1px solid var(--line-strong);
       border-radius: 8px;
@@ -540,6 +540,110 @@
       font-size: 0.8125rem;
       color: var(--sage);
       min-height: 20px;
+    }
+    .roas-verdict-cta {
+      margin-top: 14px;
+      width: 100%;
+      max-width: 378px;
+      padding: 16px 18px;
+      border-radius: 8px;
+      background: rgba(16, 18, 22, 0.96);
+      border: 1px solid rgba(229, 138, 58, 0.42);
+      border-top: 2px solid var(--amber);
+      text-align: left;
+    }
+    .roas-verdict-cta.bleed {
+      border-color: rgba(217, 56, 30, 0.48);
+      border-top-color: var(--vermilion);
+    }
+    .roas-verdict-cta strong {
+      display: block;
+      font-size: var(--t-sm);
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .roas-verdict-cta p {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      max-width: none;
+    }
+    .roas-verdict-cta .btn-primary {
+      width: 100%;
+      padding: 10px 14px;
+    }
+
+    /* Mode 4: 3PL Carrier Dispute Slip */
+    .tpl-slip {
+      width: 100%;
+      max-width: 378px;
+      background: var(--paper);
+      color: var(--paper-ink);
+      font-family: var(--font-mono);
+      padding: 22px 22px;
+      border-top: 4px solid var(--paper-ink);
+      border-bottom: 4px solid var(--paper-ink);
+      box-shadow: 0 22px 36px rgba(0, 0, 0, 0.55);
+    }
+    .tpl-head {
+      text-align: center;
+      border-bottom: 1px dashed #B9B6AE;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+    .tpl-head strong { display: block; font-size: 0.9rem; color: var(--paper-ink); }
+    .tpl-head span { font-size: 0.78rem; color: #5A5B58; }
+    .tpl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 0.79rem;
+      padding: 5px 0;
+      color: #26272B;
+    }
+    .tpl-row.red span:last-child { color: var(--vermilion); font-weight: 700; }
+    .tpl-tot {
+      border-top: 2px solid var(--paper-ink);
+      border-bottom: 2px solid var(--paper-ink);
+      margin: 10px 0;
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--paper-ink);
+    }
+    .tpl-tot span:last-child { color: var(--cobalt); }
+    .spend-fallback {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      background: rgba(8, 9, 11, 0.75);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .spend-fallback input {
+      width: 72px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--line-strong);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-align: right;
+      outline: none;
+    }
+    .spend-fallback input:focus { border-bottom-color: var(--amber); }
+    .calc-cta-wrap {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
     }
 
     /* Mode 2 & 3: Embedded Obsidian ETL + Lead Triage Console */
@@ -832,8 +936,8 @@
     }
     .addon-row {
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) auto auto;
-      gap: 16px 28px;
+      grid-template-columns: minmax(0, 1.35fr) auto auto auto;
+      gap: 16px 26px;
       align-items: baseline;
       padding: 16px 0;
       border-bottom: 1px solid var(--line);
@@ -964,6 +1068,102 @@
     }
     .faq-item h3 { margin-bottom: 8px; }
 
+    /* Inline Intake & Direct Booking Console */
+    .intake-section {
+      background: radial-gradient(64% 48% at 50% 0%, rgba(229, 138, 58, 0.08) 0%, transparent 72%);
+    }
+    .intake-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 28px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+    .intake-head p { margin-top: 8px; }
+    .intake-box {
+      background: linear-gradient(180deg, rgba(19, 22, 28, 0.96) 0%, rgba(11, 12, 16, 0.99) 100%);
+      border: 1px solid var(--line-strong);
+      border-top: 1px solid rgba(229, 138, 58, 0.45);
+      border-radius: 12px;
+      padding: 34px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.48);
+    }
+    .intake-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 38px;
+      align-items: start;
+    }
+    .intake-field { margin-bottom: 20px; }
+    .intake-field:last-child { margin-bottom: 0; }
+    .intake-field label.field-lbl {
+      display: block;
+      font-size: var(--t-sm);
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .intake-box select,
+    .intake-box input[type="text"] {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      outline: none;
+      transition: border-color 160ms var(--ease);
+    }
+    .intake-box select:focus,
+    .intake-box input[type="text"]:focus {
+      border-color: var(--amber);
+    }
+    .intake-checks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .intake-chk {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--bg);
+      font-size: 0.84rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .intake-preview {
+      background: #060709;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 18px;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      line-height: 1.6;
+      color: #D9DBD7;
+      white-space: pre-wrap;
+      min-height: 186px;
+      margin-bottom: 18px;
+    }
+    .intake-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .intake-status {
+      font-size: 0.8125rem;
+      color: var(--sage);
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
     /* Footer */
     footer { padding: 56px 0 72px; }
     .foot-row {
@@ -1031,13 +1231,15 @@
       }
       section { padding: 54px 0; }
       .wb-shell { padding: 20px 16px; }
-      .wb-tabs { width: 100%; grid-template-columns: 1fr; }
-      .wb-tab { text-align: center; padding: 9px 12px; }
-      .roas-grid, .stage-track, .kpi-band, .etl-split,
+      .wb-tabs { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wb-tab { text-align: center; padding: 9px 10px; font-size: 0.8125rem; }
+      .roas-grid, .stage-track, .kpi-band, .etl-split, .intake-grid,
       .spread, .spread.reverse, .calc-grid, .pkg-grid, .kit-grid, .proof-inner, .process-grid, .faq-grid {
         grid-template-columns: 1fr;
         gap: 32px;
       }
+      .intake-box { padding: 22px 16px; }
+      .intake-checks { grid-template-columns: 1fr; }
       .audit-bar { padding: 20px 18px; gap: 18px; }
       .addon-row { grid-template-columns: 1fr; gap: 6px; }
       .kit-col { padding: 28px 0; }
@@ -1071,7 +1273,7 @@
           <button type="button" data-curr="USD" aria-pressed="true">USD</button>
           <button type="button" data-curr="EUR" aria-pressed="false">EUR</button>
         </div>
-        <a href="mailto:akiodevenish1@gmail.com?subject=15-minute%20automation%20audit" class="nav-cta">Book audit</a>
+        <a href="#start" data-intake-offer="audit" class="nav-cta">Book audit</a>
       </div>
     </div>
   </header>
@@ -1098,6 +1300,7 @@
             <button type="button" class="wb-tab" role="tab" aria-selected="true" data-wb="wb-roas">ROAS Reality Receipt</button>
             <button type="button" class="wb-tab" role="tab" aria-selected="false" data-wb="wb-etl">Revenue and Margin ETL</button>
             <button type="button" class="wb-tab" role="tab" aria-selected="false" data-wb="wb-leads">AI Lead Triage</button>
+            <button type="button" class="wb-tab" role="tab" aria-selected="false" data-wb="wb-3pl">3PL Overcharge</button>
           </div>
         </div>
 
@@ -1200,6 +1403,11 @@
                 </div>
                 <button type="button" class="btn-primary btn-dl" id="btn-download">Download Receipt PNG (1080x1350)</button>
                 <div class="dl-status" id="dl-status" role="status" aria-live="polite"></div>
+                <div id="roas-verdict-cta" class="roas-verdict-cta" hidden>
+                  <strong id="roas-verdict-title">Margin leak flagged</strong>
+                  <p id="roas-verdict-copy">Overlap and refunds are pulling real bank profit below healthy scale territory. Get a 48-hour Python audit on your real 90-day CSVs.</p>
+                  <a href="#start" data-intake-offer="audit" class="btn-primary" id="roas-verdict-btn">Book 48-Hour Profit Leak Audit</a>
+                </div>
               </aside>
             </div>
           </div>
@@ -1212,6 +1420,10 @@
                 <p id="revStatus">Pre-loaded with 6 weeks of messy exports containing duplicates, mixed dates, currency strings, blanks, and refunds.</p>
               </div>
               <div class="console-actions">
+                <label class="spend-fallback" title="Used for custom CSV weeks not found in sample ad-spend data">
+                  <span id="fallbackSpendLbl">Weekly ad spend ($)</span>
+                  <input type="number" id="fallbackSpend" value="850" min="0" step="50" />
+                </label>
                 <label class="btn-secondary" style="cursor:pointer;">
                   Upload CSV
                   <input type="file" id="csvUpload" accept=".csv" style="display:none;" />
@@ -1295,6 +1507,70 @@
                   <tbody id="leadsTableBody"></tbody>
                 </table>
               </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: 3PL & CARRIER OVERCHARGE ESTIMATOR -->
+          <div id="wb-3pl" class="wb-panel" role="tabpanel">
+            <div class="roas-grid">
+              <div>
+                <h3>Estimate monthly 3PL and carrier overcharges</h3>
+                <p style="font-size:var(--t-sm);margin-top:4px;">Pick a European or North American carrier profile or slide your own monthly parcel volume to estimate recoverable dim-weight surcharges and late or lost SLA claims.</p>
+                <div class="roas-presets" id="tpl-presets" role="group" aria-label="Carrier presets">
+                  <button type="button" data-tpl="dhl" aria-pressed="true">DHL / DPD (EU)</button>
+                  <button type="button" data-tpl="postnl" aria-pressed="false">PostNL (Benelux)</button>
+                  <button type="button" data-tpl="ups" aria-pressed="false">UPS / FedEx</button>
+                </div>
+
+                <div class="roas-ledger">
+                  <div class="roas-row">
+                    <div class="roas-top">
+                      <label for="tpl-parcels">Monthly parcels shipped</label>
+                      <span class="roas-val tabular" id="val-tpl-parcels">4,000</span>
+                    </div>
+                    <input id="tpl-parcels" type="range" min="500" max="25000" step="500" value="4000" />
+                  </div>
+                  <div class="roas-row">
+                    <div class="roas-top">
+                      <label for="tpl-avg">Average carrier rate per parcel</label>
+                      <span class="roas-val tabular" id="val-tpl-avg">$6.50</span>
+                    </div>
+                    <input id="tpl-avg" type="range" min="3" max="25" step="0.5" value="6.5" />
+                  </div>
+                  <div class="roas-row">
+                    <div class="roas-top">
+                      <label for="tpl-dim">Dim-weight and surcharge error rate</label>
+                      <span class="roas-val tabular" id="val-tpl-dim">4.5%</span>
+                    </div>
+                    <input id="tpl-dim" type="range" min="1" max="15" step="0.5" value="4.5" />
+                  </div>
+                  <div class="roas-row">
+                    <div class="roas-top">
+                      <label for="tpl-lost">Late or lost SLA claim rate</label>
+                      <span class="roas-val tabular" id="val-tpl-lost">1.5%</span>
+                    </div>
+                    <input id="tpl-lost" type="range" min="0.5" max="6" step="0.5" value="1.5" />
+                  </div>
+                </div>
+                <p class="roas-foot-note">Want this reconciled automatically against Shopify shipments each week? <a href="#start" data-intake-offer="3pl">Request the 3PL checker build</a>.</p>
+              </div>
+
+              <aside class="receipt-col" aria-label="Carrier dispute estimate slip">
+                <div class="tpl-slip">
+                  <div class="tpl-head">
+                    <strong>CARRIER DISPUTE ESTIMATE SLIP</strong>
+                    <span id="tpl-carrier">DHL / DPD (EU)</span>
+                  </div>
+                  <div class="tpl-row"><span>MONTHLY SHIPPING SPEND</span><span id="tpl-spend">$26,000</span></div>
+                  <div class="tpl-row red"><span>DIM-WEIGHT &amp; SURCHARGES</span><span id="tpl-dim-amt">+$1,170</span></div>
+                  <div class="tpl-row red"><span>LATE / LOST SLA CLAIMS</span><span id="tpl-lost-amt">+$390</span></div>
+                  <div class="tpl-tot"><span>MONTHLY RECOVERABLE</span><span id="tpl-mo">$1,560</span></div>
+                  <div class="tpl-row"><span>ANNUAL RECOVERABLE</span><strong id="tpl-yr">$18,720</strong></div>
+                  <div class="tpl-row"><span>PAYBACK ON 3PL BUILD</span><strong id="tpl-pay">1.5 months</strong></div>
+                </div>
+                <button type="button" class="btn-primary btn-dl" id="btn-tpl-csv">Download Sample Carrier Dispute CSV</button>
+                <div class="dl-status" id="tpl-status" role="status" aria-live="polite"></div>
+              </aside>
             </div>
           </div>
         </div>
@@ -1386,6 +1662,9 @@
                 <strong class="tabular" id="payback">5.7 wks</strong>
               </div>
             </div>
+            <div class="calc-cta-wrap">
+              <a id="calcCta" href="#start" data-intake-offer="lead" class="btn-primary">Start lead pipeline ($2,500)</a>
+            </div>
           </div>
         </div>
       </div>
@@ -1406,12 +1685,12 @@
           </div>
           <div class="audit-right">
             <div class="audit-price tabular" id="auditPrice">$490</div>
-            <a id="auditCta" href="mailto:akiodevenish1@gmail.com?subject=48-Hour%20Profit%20Leak%20Audit%20(USD)" class="btn-primary">Book 48-hour audit</a>
+            <a id="auditCta" href="#start" data-intake-offer="audit" class="btn-primary">Book 48-hour audit</a>
           </div>
         </div>
 
         <div class="pkg-grid">
-          <div class="pkg-col">
+          <div class="pkg-col featured">
             <div>
               <div class="pkg-name">Reporting pipeline</div>
               <div class="pkg-price tabular" id="pkg1Price">$1,500</div>
@@ -1425,10 +1704,10 @@
                 <li>Recorded walkthrough for your team</li>
               </ul>
             </div>
-            <div><a id="pkg1Cta" href="mailto:akiodevenish1@gmail.com?subject=Reporting%20pipeline%20(USD)" class="btn-ghost">Start reporting build</a></div>
+            <div><a id="pkg1Cta" href="#start" data-intake-offer="reporting" class="btn-primary">Start reporting build</a></div>
           </div>
 
-          <div class="pkg-col featured">
+          <div class="pkg-col">
             <div>
               <div class="pkg-name">Lead operations</div>
               <div class="pkg-price tabular" id="pkg2Price">$2,500</div>
@@ -1442,7 +1721,7 @@
                 <li>Duplicate-free CRM upsert plus instant Slack alerts for hot leads</li>
               </ul>
             </div>
-            <div><a id="pkg2Cta" href="mailto:akiodevenish1@gmail.com?subject=AI%20lead%20pipeline%20(USD)" class="btn-primary">Start lead pipeline</a></div>
+            <div><a id="pkg2Cta" href="#start" data-intake-offer="lead" class="btn-ghost">Start lead pipeline</a></div>
           </div>
 
           <div class="pkg-col">
@@ -1459,7 +1738,7 @@
                 <li>Optional monthly care for monitoring and workflow updates</li>
               </ul>
             </div>
-            <div><a id="pkg3Cta" href="mailto:akiodevenish1@gmail.com?subject=Complete%20data%20ops%20system%20(USD)" class="btn-ghost">Start complete system</a></div>
+            <div><a id="pkg3Cta" href="#start" data-intake-offer="complete" class="btn-ghost">Start complete system</a></div>
           </div>
         </div>
 
@@ -1473,6 +1752,7 @@
               </div>
               <span class="addon-time">7 days</span>
               <span class="addon-price tabular" id="addon1Price">$2,000</span>
+              <a href="#start" data-intake-offer="gateway" class="btn-ghost">Request scope</a>
             </div>
             <div class="addon-row">
               <div>
@@ -1481,6 +1761,7 @@
               </div>
               <span class="addon-time">10 days</span>
               <span class="addon-price tabular" id="addon2Price">$2,300</span>
+              <a href="#start" data-intake-offer="3pl" class="btn-ghost">Request scope</a>
             </div>
             <div class="addon-row">
               <div>
@@ -1489,6 +1770,7 @@
               </div>
               <span class="addon-time">10 days</span>
               <span class="addon-price tabular" id="addon3Price">$2,400</span>
+              <a href="#start" data-intake-offer="migration" class="btn-ghost">Request scope</a>
             </div>
             <div class="addon-row">
               <div>
@@ -1497,6 +1779,7 @@
               </div>
               <span class="addon-time">10 days</span>
               <span class="addon-price tabular" id="addon4Price">$2,500</span>
+              <a href="#start" data-intake-offer="support" class="btn-ghost">Request scope</a>
             </div>
           </div>
         </div>
@@ -1518,7 +1801,7 @@
                 <li>Offline ROAS Reality Receipt tool plus 15-minute setup SOPs</li>
               </ul>
             </div>
-            <div><a id="kitCta" href="mailto:akiodevenish1@gmail.com?subject=Order%20Agency%20Monday%20P%26L%20Kit%20(USD)" class="btn-primary">Order P&amp;L Kit</a></div>
+            <div><a id="kitCta" href="#start" data-intake-offer="kit" class="btn-primary">Order P&amp;L Kit</a></div>
           </div>
 
           <div class="kit-col">
@@ -1532,7 +1815,7 @@
                 <li>Daily afternoon overlap with CET, GMT, and US Eastern hours</li>
               </ul>
             </div>
-            <div><a id="wlCta" href="mailto:akiodevenish1@gmail.com?subject=White-label%20agency%20partner%20rates%20(USD)" class="btn-ghost">Request agency partner rates</a></div>
+            <div><a id="wlCta" href="#start" data-intake-offer="whitelabel" class="btn-ghost">Request agency partner rates</a></div>
           </div>
         </div>
       </div>
@@ -1542,11 +1825,11 @@
     <section class="proof-band">
       <div class="wrap proof-inner reveal">
         <div>
-          <h2>See it work on your own data before you pay</h2>
-          <p>Send one anonymized sample CSV or outline a messy weekly workflow. Within 72 hours you receive a short video of a working mini-prototype running on your actual schema, with zero deposit required.</p>
+          <h2>See it work on your own schema before you pay</h2>
+          <p id="proofCopy">Available for $2,500+ custom builds. Send one anonymized sample CSV or outline a messy weekly workflow, and within 72 hours you receive a short video of a working mini-prototype running on your actual schema.</p>
         </div>
         <div class="proof-action">
-          <a href="mailto:akiodevenish1@gmail.com?subject=72-hour%20sample%20prototype" class="btn-primary">Send sample file</a>
+          <a href="#start" data-intake-offer="sample" class="btn-primary">Request 72-hour sample</a>
         </div>
       </div>
     </section>
@@ -1599,6 +1882,65 @@
         </div>
       </div>
     </section>
+
+    <!-- INLINE INTAKE & DIRECT BOOKING CONSOLE -->
+    <section id="start" class="intake-section">
+      <div class="wrap reveal">
+        <div class="intake-head">
+          <div>
+            <h2>Start a build, audit, or self-install kit</h2>
+            <p>Select your scope and current stack. Copy a ready-to-send brief in one click, open it in Gmail web, or book directly on Contra with zero freelancer fee.</p>
+          </div>
+        </div>
+        <div class="intake-box">
+          <div class="intake-grid">
+            <div>
+              <div class="intake-field">
+                <label class="field-lbl" for="intake-offer">What are you looking to test or build?</label>
+                <select id="intake-offer">
+                  <option value="audit">48-Hour Profit Leak Audit (EUR 450 / USD 490)</option>
+                  <option value="reporting">Reporting Pipeline Build (EUR 1,450 / USD 1,500)</option>
+                  <option value="lead">AI Lead Operations Build (EUR 2,400 / USD 2,500)</option>
+                  <option value="complete">Complete Operations System (EUR 3,300 / USD 3,500)</option>
+                  <option value="kit">Agency Monday P&amp;L Kit v1.0 (EUR 190 / USD 199)</option>
+                  <option value="whitelabel">White-Label Agency Partner Rates (From EUR 1,250)</option>
+                  <option value="gateway">EU Multi-Gateway Reconciliation Build (EUR 1,900 / USD 2,000)</option>
+                  <option value="3pl">3PL and Carrier Overcharge Checker (EUR 2,200 / USD 2,300)</option>
+                  <option value="migration">Shopify and HubSpot Cleanup and Migration</option>
+                  <option value="support">AI Refund and Support Root-Cause Pipeline</option>
+                  <option value="sample">72-Hour Working Sample (Custom Builds Only)</option>
+                </select>
+              </div>
+              <div class="intake-field">
+                <label class="field-lbl" for="intake-company">Company or agency name</label>
+                <input id="intake-company" type="text" placeholder="e.g. Harbor Goods GmbH" />
+              </div>
+              <div class="intake-field">
+                <label class="field-lbl">Current data stack</label>
+                <div class="intake-checks">
+                  <label class="intake-chk"><input type="checkbox" value="Shopify / Shopify Plus" checked /> Shopify / Shopify Plus</label>
+                  <label class="intake-chk"><input type="checkbox" value="Meta + Google Ads" checked /> Meta + Google Ads</label>
+                  <label class="intake-chk"><input type="checkbox" value="Klarna / Mollie / Stripe" /> Klarna / Mollie / Stripe</label>
+                  <label class="intake-chk"><input type="checkbox" value="DHL / DPD / PostNL 3PL" /> DHL / DPD / PostNL 3PL</label>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="intake-field">
+                <label class="field-lbl">Ready-to-send brief</label>
+                <div class="intake-preview" id="intake-brief"></div>
+              </div>
+              <div class="intake-actions">
+                <button type="button" class="btn-primary" id="btn-intake-copy">Copy brief + email</button>
+                <a class="btn-secondary" id="intake-gmail" target="_blank" rel="noopener" href="#">Open in Gmail Web</a>
+                <a class="btn-secondary" id="intake-contra" target="_blank" rel="noopener" href="https://contra.com/s/72MbqXN6-48-hour-profit-leak-audit">Book directly on Contra</a>
+              </div>
+              <div class="intake-status" id="intake-status" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -1607,10 +1949,11 @@
       <div class="foot-meta">
         <a href="#workbench-roas" data-wb-jump="wb-roas">ROAS receipt</a> &middot;
         <a href="#workbench-etl" data-wb-jump="wb-etl">Pipeline simulator</a> &middot;
+        <a href="#workbench-3pl" data-wb-jump="wb-3pl">3PL estimator</a> &middot;
         <a href="https://github.com/AkioDevenish/akio-data-ops/tree/main/templates" target="_blank" rel="noopener">GitHub templates</a> &middot;
         <a href="https://contra.com/akio_devenish_qkislake" target="_blank" rel="noopener">Contra</a> &middot;
         <a href="https://x.com/movingpaperz" target="_blank" rel="noopener">X</a> &middot;
-        <a href="mailto:akiodevenish1@gmail.com">akiodevenish1@gmail.com</a>
+        <a href="#start" data-intake-offer="audit">akiodevenish1@gmail.com</a>
       </div>
     </div>
   </footer>
@@ -1638,8 +1981,13 @@
         localStorage.setItem('akio_currency', q);
         return q;
       }
-      const saved = (localStorage.getItem('akio_currency') || 'USD').toUpperCase();
-      return saved === 'EUR' ? 'EUR' : 'USD';
+      const saved = (localStorage.getItem('akio_currency') || '').toUpperCase();
+      if (saved === 'EUR' || saved === 'USD') return saved;
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        if (tz.startsWith('Europe/')) return 'EUR';
+      } catch (e) {}
+      return 'USD';
     }
     let activeCurrency = detectInitialCurrency();
     const sym = () => (activeCurrency === 'EUR' ? '€' : '$');
@@ -1682,6 +2030,8 @@
         activateWorkbench('wb-leads', true);
       } else if (h === '#workbench-etl' || h === '#tab-rev') {
         activateWorkbench('wb-etl', true);
+      } else if (h === '#workbench-3pl' || h === '#tab-3pl') {
+        activateWorkbench('wb-3pl', true);
       } else if (h === '#workbench-roas' || h === '#roas-receipt') {
         activateWorkbench('wb-roas', true);
       }
@@ -1760,6 +2110,21 @@
       const st = $('r-stamp');
       st.textContent = stampText;
       st.className = stampClass;
+
+      const vCta = $('roas-verdict-cta');
+      if (vCta) {
+        const showCta = contrib < 0 || cmPct < 18;
+        vCta.hidden = !showCta;
+        vCta.classList.toggle('bleed', contrib < 0);
+        if (showCta) {
+          const auditFee = CURR_CFG[activeCurrency].sym + CURR_CFG[activeCurrency].audit.toLocaleString();
+          $('roas-verdict-title').textContent = contrib < 0
+            ? 'Bleeding ' + fmtMoney(contrib) + '/mo after true costs'
+            : 'Thin ' + cmPct.toFixed(1) + '% margin with ' + fmtMoney(overlapAmt) + '/mo overlap drag';
+          $('roas-verdict-copy').textContent = 'Run a 48-hour Python Profit Leak Audit on your real 90-day exports (' + auditFee + ', 100% credited to any full build).';
+          $('roas-verdict-btn').textContent = 'Book 48-Hour Audit (' + auditFee + ')';
+        }
+      }
 
       return { brand, spend, roas, overlapPct, refundPct, cogsPct, feesPct, claimedRev, overlapAmt, refundAmt, netRev, cogsAmt, feesAmt, contrib, realMer, cmPct, stampText, stampHex };
     }
@@ -1984,7 +2349,9 @@
         if (seen.has(oid)) { dupes++; continue; } seen.add(oid);
         const wk = toMonday(r.date); const ch = String(r.ch||'').trim() || 'Unattributed';
         if (!String(r.ch||'').trim()) blanks++;
-        byWk[wk] = byWk[wk] || { wk, paid:0, refCnt:0, rev:0, refAmt:0, cogs:0, spend:AD_SPEND[wk]||0, chs:{} };
+        const fallbackSp = Math.max(0, Number($('fallbackSpend')?.value) || 0);
+        const wkSpend = Object.prototype.hasOwnProperty.call(AD_SPEND, wk) ? AD_SPEND[wk] : fallbackSp;
+        byWk[wk] = byWk[wk] || { wk, paid:0, refCnt:0, rev:0, refAmt:0, cogs:0, spend:wkSpend, chs:{} };
         const net = parseMoney(r.gross) - parseMoney(r.disc);
         if (String(r.st||'').toLowerCase()==='refunded') { refunds++; byWk[wk].refCnt++; byWk[wk].refAmt+=net; }
         else { byWk[wk].paid++; byWk[wk].rev+=net; byWk[wk].cogs+=parseMoney(r.cogs); byWk[wk].chs[ch]=(byWk[wk].chs[ch]||0)+net; }
@@ -2057,6 +2424,7 @@
       navigator.clipboard?.writeText($('digestBox').textContent);
       const b=$('copyDigestBtn'); b.textContent='Copied'; setTimeout(()=>b.textContent='Copy',1400);
     });
+    $('fallbackSpend').addEventListener('input', runETL);
 
     /* ============================================================
        MODE 3: AI LEAD TRIAGE SIMULATOR
@@ -2094,13 +2462,138 @@
     });
 
     /* ============================================================
+       MODE 4: 3PL & CARRIER OVERCHARGE ESTIMATOR
+       ============================================================ */
+    const TPL_PRESETS = {
+      dhl: { name: 'DHL / DPD (EU)', parcels: 4000, avg: 6.5, dim: 4.5, lost: 1.5 },
+      postnl: { name: 'PostNL (Benelux)', parcels: 6500, avg: 5.5, dim: 4.0, lost: 1.5 },
+      ups: { name: 'UPS / FedEx', parcels: 5000, avg: 9.5, dim: 5.5, lost: 2.0 }
+    };
+    let activeCarrier = TPL_PRESETS.dhl.name;
+    function compute3PL() {
+      const p = Number($('tpl-parcels').value);
+      const a = Number($('tpl-avg').value);
+      const d = Number($('tpl-dim').value);
+      const l = Number($('tpl-lost').value);
+      const spend = p * a;
+      const dimAmt = spend * (d / 100);
+      const lostAmt = spend * (l / 100);
+      const mo = dimAmt + lostAmt;
+      const yr = mo * 12;
+      const buildCost = CURR_CFG[activeCurrency].addons[1];
+      const payback = mo > 0 ? buildCost / mo : 0;
+
+      $('val-tpl-parcels').textContent = p.toLocaleString('en-US');
+      $('val-tpl-avg').textContent = sym() + a.toFixed(2);
+      $('val-tpl-dim').textContent = d.toFixed(1) + '%';
+      $('val-tpl-lost').textContent = l.toFixed(1) + '%';
+      $('tpl-carrier').textContent = activeCarrier;
+      $('tpl-spend').textContent = fmtMoney(spend);
+      $('tpl-dim-amt').textContent = '+' + fmtMoney(dimAmt);
+      $('tpl-lost-amt').textContent = '+' + fmtMoney(lostAmt);
+      $('tpl-mo').textContent = fmtMoney(mo);
+      $('tpl-yr').textContent = fmtMoney(yr);
+      $('tpl-pay').textContent = payback.toFixed(1) + ' months';
+    }
+    ['tpl-parcels', 'tpl-avg', 'tpl-dim', 'tpl-lost'].forEach((id) => {
+      $(id).addEventListener('input', compute3PL);
+    });
+    document.querySelectorAll('#tpl-presets button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#tpl-presets button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        const pr = TPL_PRESETS[btn.dataset.tpl];
+        activeCarrier = pr.name;
+        $('tpl-parcels').value = pr.parcels;
+        $('tpl-avg').value = pr.avg;
+        $('tpl-dim').value = pr.dim;
+        $('tpl-lost').value = pr.lost;
+        compute3PL();
+      });
+    });
+    $('btn-tpl-csv').addEventListener('click', () => {
+      const csv = 'tracking_number,carrier,issue,expected_cost,billed_cost,claim_amount\nDHL-9001,DHL Paket,Dim-weight overcharge,6.50,11.40,4.90\nDPD-9002,DPD,Invalid remote surcharge,0.00,4.50,4.50\nPNL-9003,PostNL,Carrier SLA breach (lost),0.00,7.80,7.80\n';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'sample_carrier_dispute_claim.csv';
+      a.click();
+      $('tpl-status').textContent = 'Saved sample_carrier_dispute_claim.csv';
+    });
+
+    /* ============================================================
+       INLINE INTAKE & DIRECT BOOKING CONSOLE
+       ============================================================ */
+    const INTAKE_LABELS = {
+      audit: () => `48-Hour Profit Leak Audit (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].audit.toLocaleString()})`,
+      reporting: () => `Reporting Pipeline Build (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].pkgs[0].toLocaleString()})`,
+      lead: () => `AI Lead Operations Build (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].pkgs[1].toLocaleString()})`,
+      complete: () => `Complete Operations System (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].pkgs[2].toLocaleString()})`,
+      kit: () => `Agency Monday P&L Kit v1.0 (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].kit.toLocaleString()})`,
+      whitelabel: () => `White-Label Agency Partner Rates (From ${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].wl.toLocaleString()})`,
+      gateway: () => `EU Multi-Gateway Reconciliation (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].addons[0].toLocaleString()})`,
+      '3pl': () => `3PL and Carrier Overcharge Checker (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].addons[1].toLocaleString()})`,
+      migration: () => `Shopify and HubSpot Cleanup and Migration (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].addons[2].toLocaleString()})`,
+      support: () => `AI Refund and Support Root-Cause Pipeline (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].addons[3].toLocaleString()})`,
+      sample: () => `72-Hour Working Sample (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].pkgs[1].toLocaleString()}+ Custom Build)`
+    };
+    function buildIntakeBrief() {
+      const key = $('intake-offer').value || 'audit';
+      const label = (INTAKE_LABELS[key] || INTAKE_LABELS.audit)();
+      const company = ($('intake-company').value || '[Your Company]').trim();
+      const stack = Array.from(document.querySelectorAll('.intake-chk input:checked')).map((c) => c.value).join(', ') || 'Custom stack';
+      const text = `Hi Akio,\n\nWe want to explore: ${label}\nCompany: ${company}\nCurrency: ${activeCurrency}\nStack: ${stack}\n\nHappy to share a scrubbed sample CSV or jump on a quick 15-minute call.\n`;
+      $('intake-brief').textContent = text;
+      const subj = encodeURIComponent(`${label} - ${company}`);
+      const body = encodeURIComponent(text);
+      $('intake-gmail').href = `https://mail.google.com/mail/?view=cm&fs=1&to=akiodevenish1@gmail.com&su=${subj}&body=${body}`;
+      const contraBtn = $('intake-contra');
+      if (key === 'kit') {
+        contraBtn.href = 'https://contra.com/s/BlMFv7vg-agency-monday-pandl-kit-setup-guide';
+        contraBtn.textContent = 'Buy Kit on Contra';
+      } else if (key === 'audit') {
+        contraBtn.href = 'https://contra.com/s/72MbqXN6-48-hour-profit-leak-audit';
+        contraBtn.textContent = 'Book Audit on Contra';
+      } else {
+        contraBtn.href = 'https://contra.com/akio_devenish_qkislake';
+        contraBtn.textContent = 'Book directly on Contra';
+      }
+      return text;
+    }
+    function selectIntakeOffer(key) {
+      const sel = $('intake-offer');
+      if (sel && Array.from(sel.options).some((o) => o.value === key)) sel.value = key;
+      buildIntakeBrief();
+      const target = $('start');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    document.querySelectorAll('[data-intake-offer]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        selectIntakeOffer(el.dataset.intakeOffer);
+      });
+    });
+    $('btn-intake-copy').addEventListener('click', () => {
+      const text = buildIntakeBrief();
+      navigator.clipboard?.writeText('To: akiodevenish1@gmail.com\n\n' + text);
+      $('intake-status').textContent = 'Copied brief and akiodevenish1@gmail.com to clipboard.';
+    });
+    ['intake-offer', 'intake-company'].forEach((id) => $(id).addEventListener('input', buildIntakeBrief));
+    document.querySelectorAll('.intake-chk input').forEach((c) => c.addEventListener('change', buildIntakeBrief));
+
+    /* ============================================================
        ROI CALCULATOR + PACKAGES SYNC
        ============================================================ */
     const hrs = $('hrs'), rate = $('rate'), pkg = $('pkg');
+    const PKG_META = [
+      { key: 'reporting', cta: 'Start reporting build' },
+      { key: 'lead', cta: 'Start lead pipeline' },
+      { key: 'complete', cta: 'Start complete system' }
+    ];
     function updateCalc() {
       const cfg = CURR_CFG[activeCurrency];
+      const idx = Number(pkg.value);
       const h = Number(hrs.value), r = Number(rate.value);
-      const p = cfg.pkgs[Number(pkg.value)] || cfg.pkgs[1];
+      const p = cfg.pkgs[idx] || cfg.pkgs[1];
       const wkSave = h * r;
       $('hrsOut').textContent = `${h} hrs/wk`;
       $('rateOut').textContent = `${cfg.sym}${r}/hr`;
@@ -2108,6 +2601,12 @@
       $('annualSave').textContent = `${cfg.sym}${(wkSave * 52).toLocaleString()}`;
       $('annualHrs').textContent = `${(h * 52).toLocaleString()} hrs`;
       $('payback').textContent = `${(p / wkSave).toFixed(1)} wks`;
+      const meta = PKG_META[idx] || PKG_META[1];
+      const calcCta = $('calcCta');
+      if (calcCta) {
+        calcCta.dataset.intakeOffer = meta.key;
+        calcCta.textContent = `${meta.cta} (${cfg.sym}${p.toLocaleString()})`;
+      }
     }
 
     function applyCurrency(curr, resetRate) {
@@ -2119,29 +2618,27 @@
         btn.setAttribute('aria-pressed', String(btn.dataset.curr === activeCurrency));
       });
       $('rateLbl').textContent = `Average team hourly cost (${activeCurrency})`;
+      $('fallbackSpendLbl').textContent = `Weekly ad spend (${cfg.sym})`;
       $('pkg1Price').textContent = `${cfg.sym}${cfg.pkgs[0].toLocaleString()}`;
       $('pkg2Price').textContent = `${cfg.sym}${cfg.pkgs[1].toLocaleString()}`;
       $('pkg3Price').textContent = `${cfg.sym}${cfg.pkgs[2].toLocaleString()}`;
       $('pkg3Note').textContent = `Optional ${cfg.sym}${cfg.care}/mo care plan`;
       $('auditPrice').textContent = `${cfg.sym}${cfg.audit.toLocaleString()}`;
-      $('auditCta').href = `mailto:akiodevenish1@gmail.com?subject=48-Hour%20Profit%20Leak%20Audit%20(${activeCurrency})`;
       $('addon1Price').textContent = `${cfg.sym}${cfg.addons[0].toLocaleString()}`;
       $('addon2Price').textContent = `${cfg.sym}${cfg.addons[1].toLocaleString()}`;
       $('addon3Price').textContent = `${cfg.sym}${cfg.addons[2].toLocaleString()}`;
       $('addon4Price').textContent = `${cfg.sym}${cfg.addons[3].toLocaleString()}`;
       $('kitPrice').textContent = `${cfg.sym}${cfg.kit.toLocaleString()} one-time`;
-      $('kitCta').href = `mailto:akiodevenish1@gmail.com?subject=Order%20Agency%20Monday%20P%26L%20Kit%20(${activeCurrency})`;
       $('wlPrice').textContent = `From ${cfg.sym}${cfg.wl.toLocaleString()} wholesale`;
-      $('wlCta').href = `mailto:akiodevenish1@gmail.com?subject=White-label%20agency%20partner%20rates%20(${activeCurrency})`;
-      $('pkg1Cta').href = `mailto:akiodevenish1@gmail.com?subject=Reporting%20pipeline%20(${activeCurrency})`;
-      $('pkg2Cta').href = `mailto:akiodevenish1@gmail.com?subject=AI%20lead%20pipeline%20(${activeCurrency})`;
-      $('pkg3Cta').href = `mailto:akiodevenish1@gmail.com?subject=Complete%20data%20ops%20system%20(${activeCurrency})`;
+      $('proofCopy').textContent = `Available for ${cfg.sym}${cfg.pkgs[1].toLocaleString()}+ custom builds. Send one anonymized sample CSV or outline a messy weekly workflow, and within 72 hours you receive a short video of a working mini-prototype running on your actual schema.`;
       $('faqHosting').textContent = `Most teams self-host n8n on a ${cfg.hosting} monthly VPS or use n8n Cloud, plus a few dollars in LLM API usage. You avoid heavy enterprise middleware bills.`;
 
       if (resetRate) rate.value = cfg.rateDefault;
       updateCalc();
       computeRoas();
       runETL();
+      compute3PL();
+      buildIntakeBrief();
     }
 
     document.querySelectorAll('.curr-switch button').forEach((btn) => {
