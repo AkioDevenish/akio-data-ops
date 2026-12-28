@@ -1856,7 +1856,7 @@
             <div class="addon-row">
               <div>
                 <strong>EU and multi-gateway reconciliation</strong>
-                <small>Shopify, Stripe, Klarna, Mollie, and PayPal payouts matched cleanly for Xero, Exact, or Datev</small>
+                <small>Shopify, Stripe, Klarna, Mollie, and PayPal payouts matched cleanly for Xero, Exact, or Datev. <a href="gateway-fee-audit.html" style="color:var(--ink);border-bottom:1px solid var(--line-strong);">Try live estimator</a></small>
               </div>
               <span class="addon-time">7 days</span>
               <span class="addon-price tabular" id="addon1Price">$2,000</span>
@@ -2058,6 +2058,7 @@
         <a href="#workbench-roas" data-wb-jump="wb-roas">ROAS receipt</a> &middot;
         <a href="#workbench-etl" data-wb-jump="wb-etl">Pipeline simulator</a> &middot;
         <a href="#workbench-3pl" data-wb-jump="wb-3pl">3PL estimator</a> &middot;
+        <a href="gateway-fee-audit.html">Gateway fee tool</a> &middot;
         <a href="https://github.com/AkioDevenish/akio-data-ops/tree/main/templates" target="_blank" rel="noopener">GitHub templates</a> &middot;
         <a href="https://contra.com/akio_devenish_qkislake" target="_blank" rel="noopener">Contra</a> &middot;
         <a href="https://x.com/movingpaperz" target="_blank" rel="noopener">X</a> &middot;
@@ -2728,6 +2729,12 @@
       } else if (key === 'audit') {
         contraBtn.href = 'https://contra.com/s/72MbqXN6-48-hour-profit-leak-audit';
         contraBtn.textContent = 'Book Audit on Contra';
+      } else if (key === 'reporting') {
+        contraBtn.href = 'https://contra.com/s/olemFOmg-7-day-automated-monday-pandl-pipeline';
+        contraBtn.textContent = 'Book Reporting Build on Contra';
+      } else if (key === '3pl') {
+        contraBtn.href = 'https://contra.com/s/ZqgNAFLO-3-pl-and-carrier-overcharge-checker';
+        contraBtn.textContent = 'Book 3PL Checker on Contra';
       } else {
         contraBtn.href = 'https://contra.com/akio_devenish_qkislake';
         contraBtn.textContent = 'Book directly on Contra';

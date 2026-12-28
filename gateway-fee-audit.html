@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EU Multi-Gateway Fee and Payout Leak Checker | Akio Devenish</title>
+  <meta name="description" content="Estimate monthly hidden FX markups, Klarna, Mollie, Stripe, and PayPal fee drag, and unbooked reconciliation discrepancies for Xero, Exact, or Datev. Export a PNG slip and sample journal CSV locally." />
+  <link rel="canonical" href="https://akio-data-ops.vercel.app/gateway-fee-audit.html" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308090B'/%3E%3Crect x='3' y='3' width='58' height='58' rx='9' fill='none' stroke='%23E58A3A' stroke-opacity='0.55' stroke-width='2'/%3E%3Cpath d='M18 46L30 18h4l12 28h-6.2l-2.6-6.6H26.8L24.2 46H18zm11.1-12h5.8L32 26.2 29.1 34z' fill='%23F3F2EE'/%3E%3Crect x='25' y='49' width='14' height='3' rx='1.5' fill='%23E58A3A'/%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://akio-data-ops.vercel.app/gateway-fee-audit.html" />
+  <meta property="og:title" content="EU Multi-Gateway Fee and Payout Leak Checker | Akio Devenish" />
+  <meta property="og:description" content="Estimate hidden FX markups and Stripe, Klarna, Mollie, and PayPal reconciliation leaks for European Shopify brands." />
+  <meta property="og:image" content="https://akio-data-ops.vercel.app/assets/og_social_card.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EU Multi-Gateway Fee and Payout Leak Checker | Akio Devenish" />
+  <meta name="twitter:description" content="Estimate hidden FX markups and Klarna, Mollie, Stripe, and PayPal payout discrepancies in your browser." />
+  <meta name="twitter:image" content="https://akio-data-ops.vercel.app/assets/og_social_card.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ECEAE4;
+      --paper: #FDFCFA;
+      --ink: #121315;
+      --muted: #5A5B58;
+      --rule: #D4D1C8;
+      --rule-strong: #121315;
+      --cobalt: #1546E8;
+      --vermilion: #D9381E;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+      --t-body: 1rem;
+      --t-sm: 0.875rem;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color: var(--ink); overflow-x: hidden; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      font-size: var(--t-body);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    header { border-bottom: 1px solid var(--rule); background: var(--bg); }
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .wordmark { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; white-space: nowrap; }
+    .nav-right { display: flex; align-items: center; gap: 22px; }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: var(--t-sm); color: var(--muted); }
+    .nav-links a { transition: color 160ms var(--ease); white-space: nowrap; }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); font-weight: 600; }
+
+    .curr-switch {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--rule-strong);
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--paper);
+      flex-shrink: 0;
+    }
+    .curr-switch button {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--rule-strong);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .curr-switch button:last-child { border-right: none; }
+    .curr-switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 44px 28px 80px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: 60px;
+      align-items: start;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 3.6vw, 2.9rem);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .intro { color: var(--muted); max-width: 52ch; margin-bottom: 28px; }
+    .preset-label { display: block; font-size: var(--t-sm); font-weight: 600; margin-bottom: 10px; }
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      max-width: 520px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--paper);
+      margin-bottom: 28px;
+    }
+    .segmented button {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--rule);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 10px 8px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .segmented button:last-child { border-right: none; }
+    .segmented button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+    .ledger { max-width: 520px; border-top: 1px solid var(--rule); }
+    .ledger-row { padding: 15px 0; border-bottom: 1px solid var(--rule); }
+    .ledger-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 9px; }
+    .ledger-top label { font-size: var(--t-sm); font-weight: 600; }
+    .ledger-val { font-size: var(--t-sm); font-weight: 700; color: var(--cobalt); }
+    .text-input {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: var(--t-body);
+      color: var(--ink);
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--rule-strong);
+      padding: 6px 0;
+      outline: none;
+    }
+    .text-input:focus { border-bottom-color: var(--cobalt); }
+
+    input[type="range"] {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      height: 2px;
+      background: #B9B6AE;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid var(--bg);
+      transition: transform 150ms var(--ease);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.18); }
+
+    .helper-note { margin-top: 22px; font-size: var(--t-sm); color: var(--muted); max-width: 54ch; }
+    .helper-note a { color: var(--ink); font-weight: 600; border-bottom: 1px solid var(--rule-strong); }
+    .helper-note a:hover { color: var(--cobalt); border-bottom-color: var(--cobalt); }
+
+    .receipt-col { position: sticky; top: 28px; display: flex; flex-direction: column; align-items: center; }
+    .receipt-slot {
+      width: 100%;
+      max-width: 432px;
+      height: 14px;
+      background: linear-gradient(180deg, #27292F 0%, #121315 100%);
+      border-radius: 7px 7px 2px 2px;
+      position: relative;
+      z-index: 3;
+      box-shadow: 0 8px 18px rgba(18, 19, 21, 0.22);
+    }
+    .receipt-wrap {
+      width: 100%;
+      max-width: 404px;
+      margin-top: -3px;
+      filter: drop-shadow(0 20px 30px rgba(18, 19, 21, 0.14));
+      position: relative;
+      z-index: 2;
+    }
+    .tooth-edge { display: block; width: 100%; height: 12px; }
+    .paper-body { background: var(--paper); color: var(--ink); font-family: var(--font-mono); padding: 22px 24px 24px; }
+    .r-brand-head { text-align: center; padding-bottom: 14px; border-bottom: 1px dashed #B9B6AE; margin-bottom: 14px; }
+    .r-title { font-size: 0.94rem; font-weight: 700; letter-spacing: 0.03em; }
+    .r-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .r-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 0.81rem; padding: 5px 0; }
+    .r-row .lbl { color: #26272B; }
+    .r-row .num { font-weight: 600; white-space: nowrap; }
+    .r-row.red .num { color: var(--vermilion); font-weight: 700; }
+    .r-total {
+      border-top: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      margin: 12px 0;
+      padding: 11px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .r-total .num { color: var(--vermilion); }
+    .r-barcode { display: flex; justify-content: center; gap: 2px; margin: 14px 0 8px; height: 26px; opacity: 0.85; }
+    .r-barcode span { display: block; height: 100%; background: var(--ink); }
+    .r-foot { text-align: center; font-size: 0.71rem; color: var(--muted); }
+
+    .btn-download {
+      margin-top: 20px;
+      width: 100%;
+      max-width: 404px;
+      padding: 14px 20px;
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: var(--t-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 180ms var(--ease), transform 160ms var(--ease);
+    }
+    .btn-download:hover { background: var(--cobalt); transform: translateY(-1px); }
+    .btn-csv {
+      margin-top: 10px;
+      width: 100%;
+      max-width: 404px;
+      padding: 11px 16px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--rule-strong);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: var(--t-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+    .btn-csv:hover { background: var(--ink); color: var(--paper); }
+    .dl-status { margin-top: 8px; font-size: 0.8125rem; color: var(--muted); min-height: 20px; }
+
+    .handoff-card {
+      margin-top: 12px;
+      width: 100%;
+      max-width: 404px;
+      padding: 16px 18px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--cobalt);
+      border-radius: 6px;
+      text-align: left;
+    }
+    .handoff-card strong { display: block; font-size: var(--t-sm); margin-bottom: 4px; }
+    .handoff-card p { font-size: 0.8125rem; color: var(--muted); margin-bottom: 12px; }
+    .handoff-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 10px 14px;
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 5px;
+      font-size: var(--t-sm);
+      font-weight: 600;
+      transition: background-color 160ms var(--ease);
+    }
+    .handoff-btn:hover { background: var(--cobalt); }
+
+    @media (max-width: 860px) {
+      .nav { height: auto; min-height: 60px; padding: 12px 18px; gap: 8px 14px; flex-wrap: wrap; }
+      .nav-right { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 10px 14px; }
+      .nav-links { gap: 10px 14px; font-size: 0.8125rem; flex-wrap: wrap; }
+      .r-foot { font-size: 0.63rem; }
+      main { grid-template-columns: 1fr; padding: 28px 18px 60px; gap: 40px; }
+      .receipt-col { position: static; }
+      .segmented, .ledger { max-width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="wordmark" href="index.html">Akio Devenish</a>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="roas-receipt.html">ROAS receipt</a>
+          <a href="3pl-checker.html">3PL estimator</a>
+          <a href="gateway-fee-audit.html" class="active">Gateway fees</a>
+        </nav>
+        <div class="curr-switch" role="group" aria-label="Display currency">
+          <button type="button" data-curr="USD" aria-pressed="false">USD</button>
+          <button type="button" data-curr="EUR" aria-pressed="true">EUR</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="tool-title">
+      <h1 id="tool-title">EU Gateway Fee Checker</h1>
+      <p class="intro">Estimate monthly Stripe, Klarna, Mollie, and PayPal fee drag, cross-border FX markups, and unbooked settlement discrepancies before month-end close in Xero, Exact, or Datev.</p>
+
+      <span class="preset-label" id="preset-lbl">Load a European payment stack</span>
+      <div class="segmented" role="group" aria-labelledby="preset-lbl">
+        <button type="button" data-preset="dach" aria-pressed="true">DACH Klarna</button>
+        <button type="button" data-preset="benelux" aria-pressed="false">Benelux Mollie</button>
+        <button type="button" data-preset="fx" aria-pressed="false">EU Cross-Border</button>
+      </div>
+
+      <div class="ledger">
+        <div class="ledger-row">
+          <div class="ledger-top"><label for="in-store">Store or finance team</label></div>
+          <input id="in-store" class="text-input" type="text" maxlength="32" value="Alpen Goods GmbH" />
+        </div>
+        <div class="ledger-row">
+          <div class="ledger-top">
+            <label for="in-gmv">Monthly gross GMV</label>
+            <span class="ledger-val" id="val-gmv">€180,000</span>
+          </div>
+          <input id="in-gmv" type="range" min="20000" max="1000000" step="10000" value="180000" />
+        </div>
+        <div class="ledger-row">
+          <div class="ledger-top">
+            <label for="in-fxshare">Cross-border or FX order share</label>
+            <span class="ledger-val" id="val-fxshare">32%</span>
+          </div>
+          <input id="in-fxshare" type="range" min="5" max="80" step="1" value="32" />
+        </div>
+        <div class="ledger-row">
+          <div class="ledger-top">
+            <label for="in-fxrate">Hidden FX and gateway markup</label>
+            <span class="ledger-val" id="val-fxrate">2.4%</span>
+          </div>
+          <input id="in-fxrate" type="range" min="0.5" max="5.0" step="0.1" value="2.4" />
+        </div>
+        <div class="ledger-row">
+          <div class="ledger-top">
+            <label for="in-unrec">Unreconciled payout discrepancy rate</label>
+            <span class="ledger-val" id="val-unrec">0.6%</span>
+          </div>
+          <input id="in-unrec" type="range" min="0.1" max="2.5" step="0.1" value="0.6" />
+        </div>
+      </div>
+
+      <p class="helper-note">
+        Runs 100% locally in your browser with zero uploads. Need Shopify, Stripe, Klarna, Mollie, and PayPal payouts reconciled automatically into clean Xero, Exact, or Datev journals every week? See our <a href="index.html#packages">EU multi-gateway build</a> or <a href="index.html#start">request scope directly</a>.
+      </p>
+    </section>
+
+    <aside class="receipt-col" aria-label="Gateway payout audit slip">
+      <div class="receipt-slot" aria-hidden="true"></div>
+      <div class="receipt-wrap">
+        <svg class="tooth-edge" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">
+          <polygon fill="#FDFCFA" points="0,12 10,0 20,12 30,0 40,12 50,0 60,12 70,0 80,12 90,0 100,12 110,0 120,12 130,0 140,12 150,0 160,12 170,0 180,12 190,0 200,12 210,0 220,12 230,0 240,12 250,0 260,12 270,0 280,12 290,0 300,12 310,0 320,12 330,0 340,12 350,0 360,12 370,0 380,12 390,0 400,12" />
+        </svg>
+        <div class="paper-body">
+          <div class="r-brand-head">
+            <div class="r-title">GATEWAY PAYOUT AUDIT SLIP</div>
+            <div class="r-meta" id="s-store">ALPEN GOODS GMBH</div>
+            <div class="r-meta" id="s-stack">DACH KLARNA + STRIPE</div>
+          </div>
+
+          <div class="r-row"><span class="lbl">MONTHLY GROSS GMV</span><span class="num" id="s-gmv">€180,000</span></div>
+          <div class="r-row red"><span class="lbl" id="lbl-fx">HIDDEN FX MARKUP (32% @ 2.4%)</span><span class="num" id="s-fx">-€1,382</span></div>
+          <div class="r-row red"><span class="lbl" id="lbl-unrec">UNRECONCILED PAYOUTS (0.6%)</span><span class="num" id="s-unrec">-€1,080</span></div>
+
+          <div class="r-total">
+            <span>MONTHLY FEE + FX LEAK</span>
+            <span class="num" id="s-mo">€2,462</span>
+          </div>
+
+          <div class="r-row"><span class="lbl">ANNUALIZED LEAK</span><strong id="s-yr">€29,549</strong></div>
+          <div class="r-row"><span class="lbl">PAYBACK ON EU BUILD</span><strong id="s-pay">0.8 months</strong></div>
+
+          <div class="r-barcode" id="s-barcode" aria-hidden="true"></div>
+          <div class="r-foot">akio-data-ops.vercel.app/gateway-fee-audit.html</div>
+        </div>
+        <svg class="tooth-edge" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">
+          <polygon fill="#FDFCFA" points="0,0 10,12 20,0 30,12 40,0 50,12 60,0 70,12 80,0 90,12 100,0 110,12 120,0 130,12 140,0 150,12 160,0 170,12 180,0 190,12 200,0 210,12 220,0 230,12 240,0 250,12 260,0 270,12 280,0 290,12 300,0 310,12 320,0 330,12 340,0 350,12 360,0 370,12 380,0 390,12 400,0" />
+        </svg>
+      </div>
+
+      <button type="button" class="btn-download" id="btn-png">Download Payout Slip PNG (1080x1350)</button>
+      <button type="button" class="btn-csv" id="btn-csv">Download Sample Xero / Datev Journal CSV</button>
+      <div class="dl-status" id="dl-status" role="status" aria-live="polite"></div>
+
+      <div class="handoff-card">
+        <strong>Automate EU multi-gateway close</strong>
+        <p id="handoff-copy">Fixed-scope Python build (€1,900 one-time, delivered in 7 days) matching Shopify, Stripe, Klarna, Mollie, and PayPal payouts into clean Xero, Exact, or Datev journals.</p>
+        <a id="handoff-btn" class="handoff-btn" href="index.html?currency=eur#start">Request EU reconciliation scope (€1,900)</a>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const PRESETS = {
+      dach: { name: "DACH Klarna + Stripe", gmv: 180000, fxshare: 32, fxrate: 2.4, unrec: 0.6 },
+      benelux: { name: "Benelux Mollie + iDEAL", gmv: 220000, fxshare: 24, fxrate: 2.0, unrec: 0.5 },
+      fx: { name: "Cross-Border EU FX", gmv: 320000, fxshare: 58, fxrate: 2.9, unrec: 0.8 }
+    };
+    const $ = (id) => document.getElementById(id);
+
+    function detectInitialCurrency() {
+      const params = new URLSearchParams(window.location.search);
+      const q = (params.get("currency") || "").toUpperCase();
+      if (q === "EUR" || q === "USD") {
+        localStorage.setItem("akio_currency", q);
+        return q;
+      }
+      const saved = (localStorage.getItem("akio_currency") || "").toUpperCase();
+      if (saved === "EUR" || saved === "USD") return saved;
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        if (tz.startsWith("Europe/")) return "EUR";
+      } catch (e) {}
+      return "EUR";
+    }
+
+    let activeCurrency = detectInitialCurrency();
+    let stackName = PRESETS.dach.name;
+    const sym = () => (activeCurrency === "EUR" ? "€" : "$");
+    const fmt = (n) => sym() + Math.round(Math.abs(n)).toLocaleString("en-US");
+    const todayStr = new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }).toUpperCase();
+
+    const barPattern = [2,1,3,1,1,2,4,1,2,1,1,3,2,1,2,2,1,4,1,2,1,3,1,1,2,2,1,3,2,1,1,2,4,1,2,1,3,1];
+    const barWrap = $("s-barcode");
+    barPattern.forEach((w, i) => {
+      const s = document.createElement("span");
+      s.style.width = w + "px";
+      s.style.opacity = i % 2 === 0 ? "1" : "0";
+      barWrap.appendChild(s);
+    });
+
+    function compute() {
+      const store = ($("in-store").value || "Sample Finance Team").trim();
+      const gmv = Number($("in-gmv").value);
+      const fxShare = Number($("in-fxshare").value);
+      const fxRate = Number($("in-fxrate").value);
+      const unrecPct = Number($("in-unrec").value);
+
+      const fxAmt = gmv * (fxShare / 100) * (fxRate / 100);
+      const unrecAmt = gmv * (unrecPct / 100);
+      const mo = fxAmt + unrecAmt;
+      const yr = mo * 12;
+      const buildCost = activeCurrency === "EUR" ? 1900 : 2000;
+      const payback = mo > 0 ? buildCost / mo : 0;
+
+      $("val-gmv").textContent = fmt(gmv);
+      $("val-fxshare").textContent = fxShare + "%";
+      $("val-fxrate").textContent = fxRate.toFixed(1) + "%";
+      $("val-unrec").textContent = unrecPct.toFixed(1) + "%";
+
+      $("s-store").textContent = store.toUpperCase();
+      $("s-stack").textContent = stackName.toUpperCase() + " | " + todayStr;
+      $("s-gmv").textContent = fmt(gmv);
+      $("lbl-fx").textContent = "HIDDEN FX MARKUP (" + fxShare + "% @ " + fxRate.toFixed(1) + "%)";
+      $("s-fx").textContent = "-" + fmt(fxAmt);
+      $("lbl-unrec").textContent = "UNRECONCILED PAYOUTS (" + unrecPct.toFixed(1) + "%)";
+      $("s-unrec").textContent = "-" + fmt(unrecAmt);
+      $("s-mo").textContent = fmt(mo);
+      $("s-yr").textContent = fmt(yr);
+      $("s-pay").textContent = payback.toFixed(1) + " months";
+
+      const priceStr = fmt(buildCost);
+      $("handoff-copy").textContent = "Fixed-scope Python build (" + priceStr + " one-time, delivered in 7 days) matching Shopify, Stripe, Klarna, Mollie, and PayPal payouts into clean Xero, Exact, or Datev journals.";
+      const hb = $("handoff-btn");
+      hb.textContent = "Request EU reconciliation scope (" + priceStr + ")";
+      hb.href = "index.html?currency=" + activeCurrency.toLowerCase() + "#start";
+
+      return { store, gmv, fxShare, fxRate, unrecPct, fxAmt, unrecAmt, mo, yr, payback };
+    }
+
+    function drawSerratedEdge(ctx, x, y, width, toothH, teeth, flipDown) {
+      const step = width / teeth;
+      ctx.beginPath();
+      if (!flipDown) {
+        ctx.moveTo(x, y + toothH);
+        for (let i = 0; i < teeth; i++) {
+          ctx.lineTo(x + step * i + step / 2, y);
+          ctx.lineTo(x + step * (i + 1), y + toothH);
+        }
+      } else {
+        ctx.moveTo(x, y);
+        for (let i = 0; i < teeth; i++) {
+          ctx.lineTo(x + step * i + step / 2, y + toothH);
+          ctx.lineTo(x + step * (i + 1), y);
+        }
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function downloadPng() {
+      const d = compute();
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ECEAE4";
+      ctx.fillRect(0, 0, 1080, 1350);
+      ctx.fillStyle = "#181A1F";
+      ctx.fillRect(140, 88, 800, 26);
+
+      const rx = 180, ry = 108, rw = 720, toothH = 18, bodyH = 1070;
+      ctx.save();
+      ctx.shadowColor = "rgba(18, 19, 21, 0.16)";
+      ctx.shadowBlur = 42;
+      ctx.shadowOffsetY = 22;
+      ctx.fillStyle = "#FDFCFA";
+      ctx.fillRect(rx, ry + toothH, rw, bodyH);
+      drawSerratedEdge(ctx, rx, ry, rw, toothH, 36, false);
+      drawSerratedEdge(ctx, rx, ry + toothH + bodyH, rw, toothH, 36, true);
+      ctx.restore();
+
+      const mono = '"IBM Plex Mono", ui-monospace, Consolas, monospace';
+      const padX = rx + 62, rightX = rx + rw - 62;
+      let y = ry + 110;
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#121315";
+      ctx.font = "700 30px " + mono;
+      ctx.fillText("GATEWAY PAYOUT AUDIT SLIP", 540, y);
+      y += 42;
+      ctx.fillStyle = "#5A5B58";
+      ctx.font = "500 22px " + mono;
+      ctx.fillText(d.store.toUpperCase(), 540, y);
+      y += 34;
+      ctx.fillText(stackName.toUpperCase() + " | " + todayStr, 540, y);
+
+      y += 42;
+      ctx.strokeStyle = "#B9B6AE";
+      ctx.setLineDash([8, 8]);
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(rightX, y); ctx.stroke();
+      ctx.setLineDash([]);
+
+      function line(lbl, val, color, bold) {
+        y += 70;
+        ctx.textAlign = "left";
+        ctx.fillStyle = bold ? "#121315" : "#26272B";
+        ctx.font = (bold ? "700" : "500") + " 24px " + mono;
+        ctx.fillText(lbl, padX, y);
+        ctx.textAlign = "right";
+        ctx.fillStyle = color;
+        ctx.font = "700 26px " + mono;
+        ctx.fillText(val, rightX, y);
+      }
+
+      line("MONTHLY GROSS GMV", fmt(d.gmv), "#121315", false);
+      line("CROSS-BORDER SHARE", d.fxShare + "%", "#121315", false);
+      line("HIDDEN FX MARKUP (" + d.fxRate.toFixed(1) + "%)", "-" + fmt(d.fxAmt), "#D9381E", false);
+      line("UNRECONCILED PAYOUTS (" + d.unrecPct.toFixed(1) + "%)", "-" + fmt(d.unrecAmt), "#D9381E", false);
+
+      y += 46;
+      ctx.strokeStyle = "#121315";
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(rightX, y); ctx.stroke();
+
+      y += 66;
+      ctx.textAlign = "left"; ctx.fillStyle = "#121315"; ctx.font = "700 29px " + mono;
+      ctx.fillText("MONTHLY FEE + FX LEAK", padX, y);
+      ctx.textAlign = "right"; ctx.fillStyle = "#D9381E"; ctx.font = "700 34px " + mono;
+      ctx.fillText(fmt(d.mo), rightX, y);
+
+      y += 38;
+      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(rightX, y); ctx.stroke();
+
+      line("ANNUALIZED LEAK", fmt(d.yr), "#121315", true);
+      line("PAYBACK ON EU BUILD", d.payback.toFixed(1) + " months", "#121315", false);
+
+      y += 88;
+      const totalBarW = barPattern.reduce((a, b) => a + b * 4, 0);
+      let bx = 540 - totalBarW / 2;
+      ctx.fillStyle = "#121315";
+      barPattern.forEach((w, i) => { if (i % 2 === 0) ctx.fillRect(bx, y, w * 4, 48); bx += w * 4; });
+
+      y += 82;
+      ctx.textAlign = "center"; ctx.fillStyle = "#5A5B58"; ctx.font = "500 20px " + mono;
+      ctx.fillText("akio-data-ops.vercel.app/gateway-fee-audit.html", 540, y);
+
+      const link = document.createElement("a");
+      const slug = d.store.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "gateway";
+      link.download = "gateway-payout-slip-" + slug + "-" + activeCurrency.toLowerCase() + ".png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      $("dl-status").textContent = "Saved " + link.download;
+    }
+
+    function applyCurrency(curr) {
+      activeCurrency = curr === "EUR" ? "EUR" : "USD";
+      localStorage.setItem("akio_currency", activeCurrency);
+      document.querySelectorAll(".curr-switch button").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.curr === activeCurrency));
+      });
+      compute();
+    }
+
+    document.querySelectorAll(".curr-switch button").forEach((btn) => {
+      btn.addEventListener("click", () => applyCurrency(btn.dataset.curr));
+    });
+    document.querySelectorAll(".segmented button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".segmented button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+        const pr = PRESETS[btn.dataset.preset];
+        stackName = pr.name;
+        $("in-gmv").value = pr.gmv;
+        $("in-fxshare").value = pr.fxshare;
+        $("in-fxrate").value = pr.fxrate;
+        $("in-unrec").value = pr.unrec;
+        compute();
+      });
+    });
+    ["in-store", "in-gmv", "in-fxshare", "in-fxrate", "in-unrec"].forEach((id) => $(id).addEventListener("input", compute));
+    $("btn-png").addEventListener("click", downloadPng);
+    $("btn-csv").addEventListener("click", () => {
+      const csv = "date,gateway,account_code,description,debit_eur,credit_eur\n2026-12-28,Klarna DE,1200,Net bank settlement,14210.50,0.00\n2026-12-28,Klarna DE,6140,Gateway and FX fees,419.50,0.00\n2026-12-28,Klarna DE,4000,Shopify gross order clearing,0.00,14630.00\n";
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "sample_xero_datev_gateway_journal.csv";
+      a.click();
+      $("dl-status").textContent = "Saved sample_xero_datev_gateway_journal.csv";
+    });
+
+    applyCurrency(activeCurrency);
+  </script>
+</body>
+</html>
