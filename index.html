@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Akio Devenish | Data and AI Automation</title>
   <meta name="description" content="Fixed-scope Python, n8n, and AI reporting and lead operations built on your own stack in 7 to 14 days. Test the live ROAS receipt and pipeline simulator in your browser." />
+  <link rel="canonical" href="https://akio-data-ops.vercel.app/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308090B'/%3E%3Crect x='3' y='3' width='58' height='58' rx='9' fill='none' stroke='%23E58A3A' stroke-opacity='0.55' stroke-width='2'/%3E%3Cpath d='M18 46L30 18h4l12 28h-6.2l-2.6-6.6H26.8L24.2 46H18zm11.1-12h5.8L32 26.2 29.1 34z' fill='%23F3F2EE'/%3E%3Crect x='25' y='49' width='14' height='3' rx='1.5' fill='%23E58A3A'/%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://akio-data-ops.vercel.app/" />
+  <meta property="og:title" content="Akio Devenish | Data and AI Automation" />
+  <meta property="og:description" content="Fixed-scope Python, n8n, and AI reporting and lead operations built on your own stack in 7 to 14 days. Test the live ROAS receipt, ETL simulator, and 3PL overcharge estimator." />
+  <meta property="og:image" content="https://akio-data-ops.vercel.app/assets/og_social_card.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Akio Devenish | Data and AI Automation" />
+  <meta name="twitter:description" content="Fixed-scope Python, n8n, and AI reporting and lead operations built on your own stack in 7 to 14 days." />
+  <meta name="twitter:image" content="https://akio-data-ops.vercel.app/assets/og_social_card.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -47,6 +60,13 @@
     }
     a { color: inherit; text-decoration: none; }
     img { display: block; width: 100%; height: auto; }
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 3px;
+    }
     .tabular { font-variant-numeric: tabular-nums; }
     .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
 
@@ -76,6 +96,20 @@
       -webkit-backdrop-filter: blur(16px);
       border-bottom-color: var(--line);
     }
+    .scroll-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--amber) 0%, var(--amber-hover) 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease);
+    }
+    header.scrolled .scroll-progress { opacity: 0.92; }
     .nav {
       height: 76px;
       display: flex;
@@ -908,6 +942,11 @@
       background: linear-gradient(90deg, rgba(229, 138, 58, 0.08) 0%, var(--surface) 52%);
       border: 1px solid rgba(229, 138, 58, 0.34);
       border-radius: 8px;
+      transition: border-color 220ms var(--ease), box-shadow 220ms var(--ease);
+    }
+    .audit-bar:hover {
+      border-color: rgba(229, 138, 58, 0.56);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
     }
     .audit-copy h3 { margin-bottom: 6px; }
     .audit-copy p { font-size: var(--t-sm); max-width: 62ch; }
@@ -1007,6 +1046,8 @@
     .pkg-col + .pkg-col { border-left: 1px solid var(--line); }
     .pkg-col.featured {
       background: radial-gradient(90% 50% at 50% 0%, rgba(229, 138, 58, 0.1) 0%, var(--surface) 75%);
+      border-top: 2px solid var(--amber);
+      margin-top: -1px;
     }
     .pkg-name { font-size: var(--t-sm); color: var(--amber); font-weight: 600; margin-bottom: 10px; }
     .pkg-price {
@@ -1088,6 +1129,11 @@
       border-radius: 12px;
       padding: 34px;
       box-shadow: 0 24px 56px rgba(0, 0, 0, 0.48);
+      transition: border-color 220ms var(--ease), box-shadow 220ms var(--ease);
+    }
+    .intake-box:hover {
+      border-color: rgba(243, 242, 238, 0.3);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.56);
     }
     .intake-grid {
       display: grid;
@@ -1116,6 +1162,16 @@
       font-size: 0.9375rem;
       outline: none;
       transition: border-color 160ms var(--ease);
+    }
+    .intake-box select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 40px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%23E58A3A' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px 16px;
     }
     .intake-box select:focus,
     .intake-box input[type="text"]:focus {
@@ -1187,6 +1243,7 @@
     @media (prefers-reduced-motion: reduce) {
       .reveal, .reveal.pre { opacity: 1; transform: none; transition: none; }
       .hero-bg { transform: none; }
+      .scroll-progress { display: none; }
       * { scroll-behavior: auto !important; transition: none !important; }
     }
 
@@ -1276,6 +1333,7 @@
         <a href="#start" data-intake-offer="audit" class="nav-cta">Book audit</a>
       </div>
     </div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   </header>
 
   <main id="top">
@@ -1993,9 +2051,18 @@
     const sym = () => (activeCurrency === 'EUR' ? '€' : '$');
     const fmtMoney = (n) => sym() + Math.round(Math.abs(n)).toLocaleString('en-US');
 
-    /* Header scroll state */
+    /* Header scroll state & reading progress hairline */
     const header = $('siteHeader');
-    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 36);
+    const scrollProgress = $('scrollProgress');
+    const onScroll = () => {
+      const y = window.scrollY;
+      header.classList.toggle('scrolled', y > 36);
+      if (scrollProgress) {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = docH > 0 ? Math.min(1, Math.max(0, y / docH)) : 0;
+        scrollProgress.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
