@@ -766,6 +766,28 @@
       padding: 20px;
     }
     .sub-surface .sub { font-size: 0.8125rem; color: var(--muted); margin: 3px 0 14px; }
+    .chart-readout {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: var(--ink);
+      background: rgba(243, 242, 238, 0.04);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 7px 11px;
+      margin-bottom: 10px;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chart-readout strong { color: var(--amber); font-weight: 600; }
+    .wk-group { cursor: pointer; }
+    .wk-group .wk-hl { fill: rgba(229, 138, 58, 0); transition: fill 150ms var(--ease); }
+    .wk-group:hover .wk-hl,
+    .wk-group.active .wk-hl,
+    .wk-group:focus .wk-hl { fill: rgba(229, 138, 58, 0.12); }
     .digest {
       background: #060709;
       border: 1px solid var(--line);
@@ -1536,7 +1558,8 @@
             <div class="etl-split">
               <div class="sub-surface">
                 <h3>Weekly net revenue vs. ad spend</h3>
-                <div class="sub">Computed live after deduplicating orders and excluding refunded totals.</div>
+                <div class="sub">Hover or tap any week to inspect exact revenue, ad spend, MER, and top channel.</div>
+                <div class="chart-readout tabular" id="chartReadout">Select a week bar to inspect</div>
                 <div id="chartWrap" style="width:100%;height:240px;"></div>
               </div>
               <div class="sub-surface">
@@ -1637,7 +1660,7 @@
                     <input id="tpl-lost" type="range" min="0.5" max="6" step="0.5" value="1.5" />
                   </div>
                 </div>
-                <p class="roas-foot-note">Want this reconciled automatically against Shopify shipments each week? <a href="#start" data-intake-offer="3pl">Request the 3PL checker build</a>.</p>
+                <p class="roas-foot-note">Prefer the standalone print-studio slip with PNG export to share with your ops team? Open <a href="3pl-checker.html">3pl-checker.html</a> or <a href="#start" data-intake-offer="3pl">request the 3PL checker build</a>.</p>
               </div>
 
               <aside class="receipt-col" aria-label="Carrier dispute estimate slip">
@@ -2108,8 +2131,16 @@
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
-    document.querySelectorAll('.wb-tab').forEach((btn) => {
+    const wbTabs = Array.from(document.querySelectorAll('.wb-tab'));
+    wbTabs.forEach((btn, idx) => {
       btn.addEventListener('click', () => activateWorkbench(btn.dataset.wb, false));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const next = wbTabs[(idx + (e.key === 'ArrowRight' ? 1 : wbTabs.length - 1)) % wbTabs.length];
+        activateWorkbench(next.dataset.wb, false);
+        next.focus();
+      });
     });
     document.querySelectorAll('[data-wb-jump]').forEach((a) => {
       a.addEventListener('click', (e) => {
@@ -2501,12 +2532,31 @@
         bars+=`<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#9D9F9B" font-family="Plus Jakarta Sans">${c}${(lv/1000).toFixed(1)}k</text>`;
       }
       weeks.forEach((w,i)=>{
-        const x=padL+i*gw+gw*0.18, bw=gw*0.28, rh=(w.rev/maxVal)*plotH, sh=(w.spend/maxVal)*plotH;
+        const gx=padL+i*gw, x=gx+gw*0.18, bw=gw*0.28, rh=(w.rev/maxVal)*plotH, sh=(w.spend/maxVal)*plotH;
+        const wmer=w.spend>0?(w.rev/w.spend).toFixed(2):'0.00';
+        const topCh=Object.entries(w.chs).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Unattributed';
+        bars+=`<g class="wk-group${i===weeks.length-1?' active':''}" tabindex="0" data-wk="${w.wk}" data-rev="${Math.round(w.rev)}" data-spend="${Math.round(w.spend)}" data-mer="${wmer}" data-ch="${topCh}">`;
+        bars+=`<rect class="wk-hl" x="${gx+2}" y="${padT}" width="${gw-4}" height="${plotH}" rx="4" />`;
         bars+=`<rect x="${x}" y="${padT+plotH-rh}" width="${bw}" height="${rh}" rx="3" fill="url(#revG)" />`;
         bars+=`<rect x="${x+bw+6}" y="${padT+plotH-sh}" width="${bw}" height="${sh}" rx="3" fill="url(#spG)" />`;
         bars+=`<text x="${x+bw+3}" y="${svgH-10}" text-anchor="middle" font-size="11" fill="#9D9F9B" font-family="Plus Jakarta Sans">${w.wk.slice(5)}</text>`;
+        bars+=`</g>`;
       });
       $('chartWrap').innerHTML = `<svg viewBox="0 0 ${svgW} ${svgH}" width="100%" height="100%">${bars}<rect x="${svgW-190}" y="4" width="10" height="10" rx="2" fill="#F3F2EE"/><text x="${svgW-174}" y="13" font-size="11" fill="#F3F2EE" font-family="Plus Jakarta Sans">Net revenue</text><rect x="${svgW-90}" y="4" width="10" height="10" rx="2" fill="#E58A3A"/><text x="${svgW-74}" y="13" font-size="11" fill="#F3F2EE" font-family="Plus Jakarta Sans">Ad spend</text></svg>`;
+
+      const readout = $('chartReadout');
+      const setReadout = (g) => {
+        if (!readout || !g) return;
+        $('chartWrap').querySelectorAll('.wk-group').forEach((n) => n.classList.toggle('active', n === g));
+        readout.innerHTML = `<span>Week <strong>${g.dataset.wk}</strong></span><span>Net rev <strong>${c}${Number(g.dataset.rev).toLocaleString()}</strong> | Ad spend <strong>${c}${Number(g.dataset.spend).toLocaleString()}</strong> | MER <strong>${g.dataset.mer}x</strong> | Top: ${g.dataset.ch}</span>`;
+      };
+      const groups = $('chartWrap').querySelectorAll('.wk-group');
+      groups.forEach((g) => {
+        g.addEventListener('mouseenter', () => setReadout(g));
+        g.addEventListener('focus', () => setReadout(g));
+        g.addEventListener('click', () => setReadout(g));
+      });
+      if (groups.length) setReadout(groups[groups.length - 1]);
 
       $('revTableBody').innerHTML = weeks.map(w=>{
         const wm=w.rev>0?((w.rev-w.cogs)/w.rev*100).toFixed(1):'0.0';
