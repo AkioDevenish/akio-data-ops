@@ -790,8 +790,102 @@
       justify-content: space-between;
       align-items: flex-end;
       gap: 32px;
-      margin-bottom: 38px;
+      margin-bottom: 34px;
       flex-wrap: wrap;
+    }
+    .audit-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      padding: 24px 28px;
+      margin-bottom: 32px;
+      background: linear-gradient(90deg, rgba(229, 138, 58, 0.08) 0%, var(--surface) 52%);
+      border: 1px solid rgba(229, 138, 58, 0.34);
+      border-radius: 8px;
+    }
+    .audit-copy h3 { margin-bottom: 6px; }
+    .audit-copy p { font-size: var(--t-sm); max-width: 62ch; }
+    .audit-right {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+    .audit-price {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 3.2vw, 2.8rem);
+      line-height: 1;
+      color: var(--ink);
+    }
+    .addon-wrap {
+      margin-top: 44px;
+    }
+    .addon-wrap h3 {
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .addon-ledger {
+      border-top: 1px solid var(--line);
+    }
+    .addon-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) auto auto;
+      gap: 16px 28px;
+      align-items: baseline;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .addon-row strong { display: block; color: var(--ink); font-weight: 600; }
+    .addon-row small { display: block; color: var(--muted); font-size: var(--t-sm); margin-top: 2px; }
+    .addon-time { font-size: var(--t-sm); color: var(--muted); white-space: nowrap; }
+    .addon-price { font-family: var(--font-display); font-size: 1.75rem; line-height: 1; color: var(--ink); white-space: nowrap; }
+
+    /* Self-install kit + White-label partner 2-col split */
+    .kit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .kit-col {
+      padding: 40px 36px 42px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 26px;
+    }
+    .kit-col + .kit-col {
+      padding-left: 40px;
+      padding-right: 0;
+      border-left: 1px solid var(--line);
+    }
+    .kit-col h2 { margin-bottom: 10px; }
+    .kit-price {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 3.2vw, 2.8rem);
+      line-height: 1.05;
+      color: var(--amber);
+      margin-bottom: 16px;
+    }
+    .kit-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .kit-col ul li {
+      font-size: var(--t-body);
+      color: #C7C9C5;
+      padding-left: 18px;
+      position: relative;
+      max-width: none;
+    }
+    .kit-col ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 6px;
+      height: 1px;
+      background: var(--amber);
     }
     .pkg-grid {
       display: grid;
@@ -940,10 +1034,14 @@
       .wb-tabs { width: 100%; grid-template-columns: 1fr; }
       .wb-tab { text-align: center; padding: 9px 12px; }
       .roas-grid, .stage-track, .kpi-band, .etl-split,
-      .spread, .spread.reverse, .calc-grid, .pkg-grid, .proof-inner, .process-grid, .faq-grid {
+      .spread, .spread.reverse, .calc-grid, .pkg-grid, .kit-grid, .proof-inner, .process-grid, .faq-grid {
         grid-template-columns: 1fr;
         gap: 32px;
       }
+      .audit-bar { padding: 20px 18px; gap: 18px; }
+      .addon-row { grid-template-columns: 1fr; gap: 6px; }
+      .kit-col { padding: 28px 0; }
+      .kit-col + .kit-col { padding-left: 0; border-left: none; border-top: 1px solid var(--line); }
       .pstep + .pstep, .kpi + .kpi { border-left: none; border-top: 1px solid var(--line); }
       .receipt-col { padding: 18px 12px 22px; }
       .paper-body { padding: 16px 14px 18px; }
@@ -1300,6 +1398,18 @@
           <h2>Fixed scope, clear price, full ownership</h2>
           <p>Every system deploys inside your own accounts with clear documentation and zero vendor lock-in. 50% upfront, 50% on verified handoff.</p>
         </div>
+
+        <div class="audit-bar">
+          <div class="audit-copy">
+            <h3>Start small: 48-Hour Profit Leak Audit</h3>
+            <p>Send 90 days of orders, ad spend, and refund CSVs. In 48 hours receive a Python audit pinpointing duplicate conversions, bad-margin SKUs, and refund spikes. 100% credited if you upgrade to a full build.</p>
+          </div>
+          <div class="audit-right">
+            <div class="audit-price tabular" id="auditPrice">$490</div>
+            <a id="auditCta" href="mailto:akiodevenish1@gmail.com?subject=48-Hour%20Profit%20Leak%20Audit%20(USD)" class="btn-primary">Book 48-hour audit</a>
+          </div>
+        </div>
+
         <div class="pkg-grid">
           <div class="pkg-col">
             <div>
@@ -1350,6 +1460,79 @@
               </ul>
             </div>
             <div><a id="pkg3Cta" href="mailto:akiodevenish1@gmail.com?subject=Complete%20data%20ops%20system%20(USD)" class="btn-ghost">Start complete system</a></div>
+          </div>
+        </div>
+
+        <div class="addon-wrap">
+          <h3>Additional fixed-scope one-time builds</h3>
+          <div class="addon-ledger">
+            <div class="addon-row">
+              <div>
+                <strong>EU and multi-gateway reconciliation</strong>
+                <small>Shopify, Stripe, Klarna, Mollie, and PayPal payouts matched cleanly for Xero, Exact, or Datev</small>
+              </div>
+              <span class="addon-time">7 days</span>
+              <span class="addon-price tabular" id="addon1Price">$2,000</span>
+            </div>
+            <div class="addon-row">
+              <div>
+                <strong>3PL and shipping overcharge checker</strong>
+                <small>DHL, DPD, PostNL, or UPS carrier invoices reconciled against Shopify shipments to flag overcharges</small>
+              </div>
+              <span class="addon-time">10 days</span>
+              <span class="addon-price tabular" id="addon2Price">$2,300</span>
+            </div>
+            <div class="addon-row">
+              <div>
+                <strong>Shopify and HubSpot data cleanup and migration</strong>
+                <small>Duplicate removal, SKU repair, and clean legacy order or CRM migration with zero ongoing lock-in</small>
+              </div>
+              <span class="addon-time">10 days</span>
+              <span class="addon-price tabular" id="addon3Price">$2,400</span>
+            </div>
+            <div class="addon-row">
+              <div>
+                <strong>AI refund and support root-cause pipeline</strong>
+                <small>Gorgias or Zendesk tickets plus return logs classified weekly by exact SKU, defect, and courier</small>
+              </div>
+              <span class="addon-time">10 days</span>
+              <span class="addon-price tabular" id="addon4Price">$2,500</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SELF-INSTALL KIT + WHITE-LABEL AGENCY PARTNER -->
+    <section id="kits">
+      <div class="wrap reveal">
+        <div class="kit-grid">
+          <div class="kit-col">
+            <div>
+              <h2>Agency Monday P&amp;L Kit</h2>
+              <div class="kit-price tabular" id="kitPrice">$199 one-time</div>
+              <p>Install the proven reporting engine yourself across unlimited agency clients with zero subscriptions.</p>
+              <ul>
+                <li>Zero-dependency Python reconciliation script supporting EUR and USD</li>
+                <li>Import-ready n8n Monday Slack digest workflow JSON</li>
+                <li>Offline ROAS Reality Receipt tool plus 15-minute setup SOPs</li>
+              </ul>
+            </div>
+            <div><a id="kitCta" href="mailto:akiodevenish1@gmail.com?subject=Order%20Agency%20Monday%20P%26L%20Kit%20(USD)" class="btn-primary">Order P&amp;L Kit</a></div>
+          </div>
+
+          <div class="kit-col">
+            <div>
+              <h2>White-label delivery for agencies</h2>
+              <div class="kit-price tabular" id="wlPrice">From $1,300 wholesale</div>
+              <p>Built for Shopify Plus and paid-media agencies in Europe and North America that want to resell automation without hiring full-time data engineers.</p>
+              <ul>
+                <li>Delivered inside your client stack in 7 days under your agency brand</li>
+                <li>Keep the full retail margin with NDA-friendly, GDPR-clean builds</li>
+                <li>Daily afternoon overlap with CET, GMT, and US Eastern hours</li>
+              </ul>
+            </div>
+            <div><a id="wlCta" href="mailto:akiodevenish1@gmail.com?subject=White-label%20agency%20partner%20rates%20(USD)" class="btn-ghost">Request agency partner rates</a></div>
           </div>
         </div>
       </div>
@@ -1439,8 +1622,14 @@
        GLOBAL CURRENCY STATE (USD / EUR)
        ============================================================ */
     const CURR_CFG = {
-      USD: { sym: '$', pkgs: [1500, 2500, 3500], care: 750, rateDefault: 55, hosting: '$5 to $15' },
-      EUR: { sym: '€', pkgs: [1450, 2400, 3300], care: 700, rateDefault: 50, hosting: '€5 to €15' }
+      USD: {
+        sym: '$', pkgs: [1500, 2500, 3500], care: 750, rateDefault: 55, hosting: '$5 to $15',
+        audit: 490, addons: [2000, 2300, 2400, 2500], kit: 199, wl: 1300
+      },
+      EUR: {
+        sym: '€', pkgs: [1450, 2400, 3300], care: 700, rateDefault: 50, hosting: '€5 to €15',
+        audit: 450, addons: [1900, 2200, 2200, 2400], kit: 190, wl: 1250
+      }
     };
     function detectInitialCurrency() {
       const params = new URLSearchParams(window.location.search);
@@ -1934,6 +2123,16 @@
       $('pkg2Price').textContent = `${cfg.sym}${cfg.pkgs[1].toLocaleString()}`;
       $('pkg3Price').textContent = `${cfg.sym}${cfg.pkgs[2].toLocaleString()}`;
       $('pkg3Note').textContent = `Optional ${cfg.sym}${cfg.care}/mo care plan`;
+      $('auditPrice').textContent = `${cfg.sym}${cfg.audit.toLocaleString()}`;
+      $('auditCta').href = `mailto:akiodevenish1@gmail.com?subject=48-Hour%20Profit%20Leak%20Audit%20(${activeCurrency})`;
+      $('addon1Price').textContent = `${cfg.sym}${cfg.addons[0].toLocaleString()}`;
+      $('addon2Price').textContent = `${cfg.sym}${cfg.addons[1].toLocaleString()}`;
+      $('addon3Price').textContent = `${cfg.sym}${cfg.addons[2].toLocaleString()}`;
+      $('addon4Price').textContent = `${cfg.sym}${cfg.addons[3].toLocaleString()}`;
+      $('kitPrice').textContent = `${cfg.sym}${cfg.kit.toLocaleString()} one-time`;
+      $('kitCta').href = `mailto:akiodevenish1@gmail.com?subject=Order%20Agency%20Monday%20P%26L%20Kit%20(${activeCurrency})`;
+      $('wlPrice').textContent = `From ${cfg.sym}${cfg.wl.toLocaleString()} wholesale`;
+      $('wlCta').href = `mailto:akiodevenish1@gmail.com?subject=White-label%20agency%20partner%20rates%20(${activeCurrency})`;
       $('pkg1Cta').href = `mailto:akiodevenish1@gmail.com?subject=Reporting%20pipeline%20(${activeCurrency})`;
       $('pkg2Cta').href = `mailto:akiodevenish1@gmail.com?subject=AI%20lead%20pipeline%20(${activeCurrency})`;
       $('pkg3Cta').href = `mailto:akiodevenish1@gmail.com?subject=Complete%20data%20ops%20system%20(${activeCurrency})`;
