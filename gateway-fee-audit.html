@@ -75,9 +75,9 @@
       top: 0;
       z-index: 50;
       border-bottom: 1px solid var(--line);
-      background: rgba(8, 9, 11, 0.9);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(8, 9, 11, 0.97);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
     }
     .nav {
       max-width: 1200px;
@@ -288,6 +288,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px 14px;
       font-size: 0.75rem;
       color: var(--muted);
     }
@@ -370,6 +371,9 @@
       main { grid-template-columns: 1fr; padding: 28px 18px 60px; gap: 36px; }
       .receipt-col { position: static; }
       .stmt-card { padding: 22px 18px 20px; }
+      .r-foot { flex-direction: column; align-items: flex-start; gap: 3px; }
+      .r-foot span:first-child { white-space: nowrap; }
+      .r-foot span:last-child { overflow-wrap: anywhere; }
       .segmented, .ledger { max-width: 100%; }
     }
     @media (prefers-reduced-motion: reduce) {
