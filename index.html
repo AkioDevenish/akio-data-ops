@@ -2113,7 +2113,9 @@
                   <option value="reporting">Reporting Pipeline Build (EUR 1,450 / USD 1,500)</option>
                   <option value="lead">AI Lead Operations Build (EUR 2,400 / USD 2,500)</option>
                   <option value="complete">Complete Operations System (EUR 3,300 / USD 3,500)</option>
-                  <option value="kit">Agency Monday P&amp;L Kit v1.0 (EUR 190 / USD 199)</option>
+                  <option value="kit">Agency Monday P&amp;L Kit v1.1 (EUR 190 / USD 199)</option>
+                  <option value="kit-datev">EU Gateway &amp; DATEV Kit v2.0 (EUR 190 / USD 199)</option>
+                  <option value="kit-3pl">3PL Overcharge Auditor Kit v1.1 (EUR 190 / USD 199)</option>
                   <option value="whitelabel">White-Label Agency Partner Rates (From EUR 1,250)</option>
                   <option value="gateway">EU Multi-Gateway Reconciliation Build (EUR 1,900 / USD 2,000)</option>
                   <option value="3pl">3PL and Carrier Overcharge Checker (EUR 2,200 / USD 2,300)</option>
@@ -2878,7 +2880,9 @@
       reporting: () => `Reporting Pipeline Build (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].pkgs[0].toLocaleString()})`,
       lead: () => `AI Lead Operations Build (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].pkgs[1].toLocaleString()})`,
       complete: () => `Complete Operations System (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].pkgs[2].toLocaleString()})`,
-      kit: () => `Agency Monday P&L Kit v1.0 (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].kit.toLocaleString()})`,
+      kit: () => `Agency Monday P&L Kit v1.1 (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].kit.toLocaleString()})`,
+      'kit-datev': () => `EU Gateway & DATEV Kit v2.0 (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].kit.toLocaleString()})`,
+      'kit-3pl': () => `3PL Overcharge Auditor Kit v1.1 (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].kit.toLocaleString()})`,
       whitelabel: () => `White-Label Agency Partner Rates (From ${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].wl.toLocaleString()})`,
       gateway: () => `EU Multi-Gateway Reconciliation (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].addons[0].toLocaleString()})`,
       '3pl': () => `3PL and Carrier Overcharge Checker (${CURR_CFG[activeCurrency].sym}${CURR_CFG[activeCurrency].addons[1].toLocaleString()})`,
@@ -2900,9 +2904,15 @@
       if (key === 'kit') {
         contraBtn.href = 'https://contra.com/products/OblnZAzc-agency-monday-pandl-kit-v10-python-n8n-self-install';
         contraBtn.textContent = 'Buy P&L Kit on Contra';
-      } else if (key === 'gateway') {
+      } else if (key === 'kit-datev') {
         contraBtn.href = 'https://contra.com/products/3asl8aYX-eu-gateway-and-datev-reconciliation-kit-v20-python-skr03skr04';
         contraBtn.textContent = 'Buy EU DATEV Kit on Contra';
+      } else if (key === 'kit-3pl') {
+        contraBtn.href = 'https://contra.com/products/fzg6keUU-3-pl-and-carrier-overcharge-auditor-kit-v11-python-dhldpd';
+        contraBtn.textContent = 'Buy 3PL Kit on Contra';
+      } else if (key === 'gateway') {
+        contraBtn.href = 'https://contra.com/akio_devenish_qkislake';
+        contraBtn.textContent = 'Book EU Build on Contra';
       } else if (key === 'audit') {
         contraBtn.href = 'https://contra.com/s/72MbqXN6-48-hour-profit-leak-audit';
         contraBtn.textContent = 'Book Audit on Contra';
@@ -2988,6 +2998,8 @@
       $('addon3Price').textContent = `${cfg.sym}${cfg.addons[2].toLocaleString()}`;
       $('addon4Price').textContent = `${cfg.sym}${cfg.addons[3].toLocaleString()}`;
       $('kitPrice').textContent = `${cfg.sym}${cfg.kit.toLocaleString()} one-time`;
+      const kitCta = $('kitCta');
+      if (kitCta) kitCta.textContent = `Browse ${cfg.sym}${cfg.kit.toLocaleString()} Kits on Contra`;
       $('wlPrice').textContent = `From ${cfg.sym}${cfg.wl.toLocaleString()} wholesale`;
       $('proofCopy').textContent = `Available for ${cfg.sym}${cfg.pkgs[1].toLocaleString()}+ custom builds. Send one anonymized sample CSV or outline a messy weekly workflow, and within 72 hours you receive a short video of a working mini-prototype running on your actual schema.`;
       $('faqHosting').textContent = `Most teams self-host n8n on a ${cfg.hosting} monthly VPS or use n8n Cloud, plus a few dollars in LLM API usage. You avoid heavy enterprise middleware bills.`;

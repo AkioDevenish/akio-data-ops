@@ -683,7 +683,7 @@
       </div>
 
       <p class="helper-note">
-        Everything runs locally in your browser with zero tracking or uploads. Want this reconciliation posted to Slack automatically every Monday from your real CSVs? Test the <a href="index.html#workbench-etl">pipeline simulator</a> or <a href="index.html?offer=audit#start">request a 48-hour audit or custom build</a>.
+        Everything runs locally in your browser with zero tracking or uploads. Want this reconciliation posted to Slack automatically every Monday from your real CSVs? Test the <a href="index.html#workbench-etl">pipeline simulator</a> or <a id="inline-audit-link" href="index.html?currency=eur&offer=audit#start">request a 48-hour audit or custom build</a>.
       </p>
     </section>
 
@@ -739,7 +739,7 @@
       <button type="button" class="btn-download" id="btn-download">Download Statement PNG (1080x1350)</button>
       <div class="dl-status" id="dl-status" role="status" aria-live="polite"></div>
       <div style="margin-top:8px;font-size:0.8125rem;color:var(--muted);text-align:center;">
-        Prefer self-install code? <a href="https://contra.com/products/OblnZAzc-agency-monday-pandl-kit-v10-python-n8n-self-install" target="_blank" rel="noopener" style="color:var(--amber-hi);text-decoration:underline;text-underline-offset:3px;">Buy the Monday P&amp;L Kit ($199) on Contra</a>
+        Prefer self-install code? <a id="kit-link" href="https://contra.com/products/OblnZAzc-agency-monday-pandl-kit-v10-python-n8n-self-install" target="_blank" rel="noopener" style="color:var(--amber-hi);text-decoration:underline;text-underline-offset:3px;">Buy the Monday P&amp;L Kit ($199) on Contra</a>
       </div>
       <div class="verdict-cta" id="roas-verdict-cta" hidden>
         <strong id="verdict-title">Margin leak flagged</strong>
@@ -1048,6 +1048,10 @@
       document.querySelectorAll(".curr-switch button").forEach((btn) => {
         btn.setAttribute("aria-pressed", String(btn.dataset.curr === activeCurrency));
       });
+      const inlineAudit = $("inline-audit-link");
+      if (inlineAudit) inlineAudit.href = "index.html?currency=" + activeCurrency.toLowerCase() + "&offer=audit#start";
+      const kitLink = $("kit-link");
+      if (kitLink) kitLink.textContent = "Buy the Monday P&L Kit (" + (activeCurrency === "EUR" ? "€190" : "$199") + ") on Contra";
       compute();
     }
 

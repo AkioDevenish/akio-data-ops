@@ -460,7 +460,7 @@
       </div>
 
       <p class="helper-note">
-        Runs 100% locally in your browser with zero uploads. Need Shopify, Stripe, Klarna, Mollie, and PayPal payouts reconciled automatically into clean Xero, Exact, or Datev journals every week? See our <a href="index.html#packages">EU multi-gateway build</a> or <a href="index.html?offer=gateway#start">request scope directly</a>.
+        Runs 100% locally in your browser with zero uploads. Need Shopify, Stripe, Klarna, Mollie, and PayPal payouts reconciled automatically into clean Xero, Exact, or Datev journals every week? See our <a href="index.html#packages">EU multi-gateway build</a> or <a id="inline-scope-link" href="index.html?currency=eur&offer=gateway#start">request scope directly</a>.
       </p>
     </section>
 
@@ -511,7 +511,7 @@
         <p id="handoff-copy">Fixed-scope Python build (€1,900 one-time, delivered in 7 days) matching Shopify, Stripe, Klarna, Mollie, and PayPal payouts into clean Xero, Exact, or Datev journals.</p>
         <a id="handoff-btn" class="handoff-btn" href="index.html?currency=eur#start">Request EU reconciliation scope (€1,900)</a>
         <div style="margin-top:10px;font-size:0.8125rem;color:var(--muted);">
-          Prefer self-install code? <a href="https://contra.com/products/3asl8aYX-eu-gateway-and-datev-reconciliation-kit-v20-python-skr03skr04" target="_blank" rel="noopener" style="color:var(--amber-hi);text-decoration:underline;text-underline-offset:3px;">Buy the EU Gateway &amp; DATEV Kit v2.0 ($199) on Contra</a>
+          Prefer self-install code? <a id="kit-link" href="https://contra.com/products/3asl8aYX-eu-gateway-and-datev-reconciliation-kit-v20-python-skr03skr04" target="_blank" rel="noopener" style="color:var(--amber-hi);text-decoration:underline;text-underline-offset:3px;">Buy the EU Gateway &amp; DATEV Kit v2.0 ($199) on Contra</a>
         </div>
       </div>
     </aside>
@@ -582,7 +582,12 @@
       const hb = $("handoff-btn");
       hb.textContent = "Request EU reconciliation scope (" + priceStr + ")";
       const coParam = (store && store !== "Alpen Goods GmbH" && store !== "Sample Finance Team") ? "&company=" + encodeURIComponent(store) : "";
-      hb.href = "index.html?currency=" + activeCurrency.toLowerCase() + "&offer=gateway" + coParam + "#start";
+      const scopeHref = "index.html?currency=" + activeCurrency.toLowerCase() + "&offer=gateway" + coParam + "#start";
+      hb.href = scopeHref;
+      const inlineScope = $("inline-scope-link");
+      if (inlineScope) inlineScope.href = scopeHref;
+      const kitLink = $("kit-link");
+      if (kitLink) kitLink.textContent = "Buy the EU Gateway & DATEV Kit v2.0 (" + (activeCurrency === "EUR" ? "€190" : "$199") + ") on Contra";
 
       return { store, gmv, fxShare, fxRate, unrecPct, fxAmt, unrecAmt, mo, yr, payback };
     }

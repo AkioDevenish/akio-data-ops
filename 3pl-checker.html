@@ -509,7 +509,7 @@
       </div>
 
       <p class="helper-note">
-        Everything runs locally in your browser with zero signups or tracking. Want automated weekly reconciliation between Shopify shipments and carrier invoice CSVs? Check the <a href="index.html#packages">fixed-scope 3PL checker build</a> or <a href="index.html?offer=3pl#start">request scope directly</a>.
+        Everything runs locally in your browser with zero signups or tracking. Want automated weekly reconciliation between Shopify shipments and carrier invoice CSVs? Check the <a href="index.html#packages">fixed-scope 3PL checker build</a> or <a id="inline-scope-link" href="index.html?currency=eur&offer=3pl#start">request scope directly</a>.
       </p>
     </section>
 
@@ -560,7 +560,7 @@
         <p id="handoff-copy">Fixed-scope Python and n8n build (€2,200 one-time, delivered in 10 days) matching Shopify shipments against DHL, DPD, PostNL, or UPS bills.</p>
         <a id="handoff-btn" class="handoff-btn" href="index.html?currency=eur#start">Request 3PL checker scope (€2,200)</a>
         <div style="margin-top:10px;font-size:0.8125rem;color:var(--muted);">
-          Prefer self-install code? <a href="https://contra.com/products/fzg6keUU-3-pl-and-carrier-overcharge-auditor-kit-v11-python-dhldpd" target="_blank" rel="noopener" style="color:var(--amber-hi);text-decoration:underline;text-underline-offset:3px;">Buy the 3PL Auditor Kit v1.1 ($199) on Contra</a>
+          Prefer self-install code? <a id="kit-link" href="https://contra.com/products/fzg6keUU-3-pl-and-carrier-overcharge-auditor-kit-v11-python-dhldpd" target="_blank" rel="noopener" style="color:var(--amber-hi);text-decoration:underline;text-underline-offset:3px;">Buy the 3PL Auditor Kit v1.1 ($199) on Contra</a>
         </div>
       </div>
     </aside>
@@ -632,7 +632,12 @@
       const hb = $("handoff-btn");
       hb.textContent = "Request 3PL checker scope (" + priceStr + ")";
       const coParam = (store && store !== "Nordic Goods GmbH" && store !== "Sample Operations") ? "&company=" + encodeURIComponent(store) : "";
-      hb.href = "index.html?currency=" + activeCurrency.toLowerCase() + "&offer=3pl" + coParam + "#start";
+      const scopeHref = "index.html?currency=" + activeCurrency.toLowerCase() + "&offer=3pl" + coParam + "#start";
+      hb.href = scopeHref;
+      const inlineScope = $("inline-scope-link");
+      if (inlineScope) inlineScope.href = scopeHref;
+      const kitLink = $("kit-link");
+      if (kitLink) kitLink.textContent = "Buy the 3PL Auditor Kit v1.1 (" + (activeCurrency === "EUR" ? "€190" : "$199") + ") on Contra";
 
       return { store, parcels, avg, dimPct, lostPct, spend, dimAmt, lostAmt, mo, yr, payback };
     }
