@@ -1297,6 +1297,48 @@
       .proof-action { justify-content: flex-start; }
     }
 
+    @media screen and (max-width: 960px) {
+      .tier-bar {
+        display: flex;
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .tier-btn {
+        flex: 1 1 auto;
+        text-align: center;
+        padding: 7px 9px;
+        font-size: 0.78rem;
+      }
+      table.leads-table thead { display: none; }
+      table.leads-table,
+      table.leads-table tbody { display: block; width: 100%; }
+      table.leads-table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 12px;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      table.leads-table tbody tr:first-child { padding-top: 4px; }
+      table.leads-table tbody tr:last-child { border-bottom: none; padding-bottom: 2px; }
+      table.leads-table tbody tr:hover td { background: transparent; }
+      table.leads-table td {
+        display: block;
+        padding: 0;
+        border-bottom: none;
+        min-width: 0;
+      }
+      table.leads-table td:nth-child(1) { grid-column: 1 / 2; grid-row: 1; }
+      table.leads-table td:nth-child(1) div { overflow-wrap: anywhere; }
+      table.leads-table td:nth-child(5) { grid-column: 2 / 3; grid-row: 1; text-align: right; font-size: 0.78rem; padding-top: 2px; }
+      table.leads-table td:nth-child(2) { grid-column: 1 / 3; grid-row: 2; font-size: 0.8125rem; }
+      table.leads-table td:nth-child(3) { grid-column: 1 / 2; grid-row: 3; font-size: 0.8125rem; color: var(--muted); padding-top: 4px; }
+      table.leads-table td:nth-child(4) { grid-column: 2 / 3; grid-row: 3; justify-self: end; padding-top: 4px; }
+      table.leads-table td:nth-child(4) .score-meter { min-width: 0; justify-content: flex-end; }
+      table.leads-table td:nth-child(6) { grid-column: 1 / 3; grid-row: 4; max-width: none !important; font-size: 0.84rem; line-height: 1.5; padding-top: 6px; }
+    }
+
     @page { margin: 14mm; }
     @media print {
       html, body {
@@ -1644,7 +1686,7 @@
 
             <div class="sub-surface">
               <div style="overflow-x:auto;">
-                <table class="wb-table">
+                <table class="wb-table leads-table">
                   <thead>
                     <tr><th>Lead</th><th>Domain</th><th>Size and niche</th><th>ICP score</th><th>Tier</th><th>Draft first line</th></tr>
                   </thead>
@@ -2645,8 +2687,8 @@
     const LEADS = [
       { name:'Maya Patel', email:'maya@brightoakcreative.com', domain:'brightoakcreative.com', guardrail:'Fresh lookup', size:'18 staff, Paid Media Agency', score:94, tier:'HOT', line:'Saw BrightOak manages 14+ Shopify accounts. Happy to show how I automate Monday client KPI reports.' },
       { name:'Evan Cho', email:'evan@brightoakcreative.com', domain:'brightoakcreative.com', guardrail:'Domain cache hit (14d TTL, 0 credits)', size:'18 staff, Paid Media Agency', score:91, tier:'HOT', line:'Same company as Maya Patel. Reused cached firmographics and merged into one Slack thread.' },
-      { name:'Marcus Lind', email:'marcus.lind.ops@gmail.com', domain:'personal email', guardrail:'Intent rescue gate (Shopify Plus + Klarna)', size:'Stealth Founder, EU DTC', score:88, tier:'HOT', line:'Rescued from free-email filter via message intent keywords and routed straight to Slack.' },
       { name:'Jordan Ellis', email:'jordan@harborlinegoods.co', domain:'harborlinegoods.co', guardrail:'Fresh lookup', size:'11 staff, DTC Apparel', score:89, tier:'HOT', line:'Noticed Harborline runs Meta and Google together. Built a quick MER and refund tracker you can test.' },
+      { name:'Marcus Lind', email:'marcus.lind.ops@gmail.com', domain:'personal email', guardrail:'Intent rescue gate (Shopify Plus + Klarna)', size:'Stealth Founder, EU DTC', score:88, tier:'HOT', line:'Rescued from free-email filter via message intent keywords and routed straight to Slack.' },
       { name:'Claire Diaz', email:'claire@northfieldrecruiting.com', domain:'northfieldrecruiting.com', guardrail:'429 circuit breaker -> cached score', size:'24 staff, B2B Recruiting', score:86, tier:'HOT', line:'Quick note on triaging inbound hiring briefs automatically before recruiters read duplicate requests.' },
       { name:'Devon Brooks', email:'devon@pineandcostudio.us', domain:'pineandcostudio.us', guardrail:'Fresh lookup', size:'7 staff, Design Studio', score:74, tier:'WARM', line:'Sharing a quick live demo of automated client lead scoring for lean creative studios.' },
       { name:'Hannah Kim', email:'hannah@copperfieldhomes.com', domain:'copperfieldhomes.com', guardrail:'Fresh lookup', size:'15 staff, Real Estate Team', score:68, tier:'WARM', line:'We route portal inquiries straight into Sheets or HubSpot with instant Slack pings for serious buyers.' },
