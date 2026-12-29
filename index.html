@@ -1285,6 +1285,9 @@
       }
       .intake-box { padding: 22px 16px; }
       .intake-checks { grid-template-columns: 1fr; }
+      .nav-links a { padding: 10px 4px; }
+      .curr-switch button { min-height: 36px; }
+      .intake-actions a, .intake-actions button { width: 100%; justify-content: center; }
       .audit-bar { padding: 20px 18px; gap: 18px; }
       .addon-row { grid-template-columns: 1fr; gap: 6px; }
       .kit-col { padding: 28px 0; }
@@ -2000,16 +2003,16 @@
         <div class="kit-grid">
           <div class="kit-col">
             <div>
-              <h2>Agency Monday P&amp;L Kit</h2>
+              <h2>Self-install Python &amp; n8n kits</h2>
               <div class="kit-price tabular" id="kitPrice">$199 one-time</div>
-              <p>Install the proven reporting engine yourself across unlimited agency clients with zero subscriptions.</p>
+              <p>Install our verified zero-dependency Python engines yourself across unlimited client accounts with zero subscriptions.</p>
               <ul>
-                <li>Zero-dependency Python reconciliation script supporting EUR and USD</li>
-                <li>Import-ready n8n Monday Slack digest workflow JSON</li>
-                <li>Offline ROAS Reality Receipt tool plus 15-minute setup SOPs</li>
+                <li><a href="https://contra.com/products/OblnZAzc-agency-monday-pandl-kit-v10-python-n8n-self-install" target="_blank" rel="noopener" style="color:var(--amber-hi);text-decoration:underline;text-underline-offset:3px;">Agency Monday P&amp;L Kit v1.1</a> (Python ETL, n8n Slack workflow, offline ROAS slip)</li>
+                <li><a href="https://contra.com/products/3asl8aYX-eu-gateway-and-datev-reconciliation-kit-v20-python-skr03skr04" target="_blank" rel="noopener" style="color:var(--amber-hi);text-decoration:underline;text-underline-offset:3px;">EU Gateway &amp; DATEV Kit v2.0</a> (Decimal cents, VAT/fee_vat split, SKR03/SKR04 clearing)</li>
+                <li><a href="https://contra.com/products/fzg6keUU-3-pl-and-carrier-overcharge-auditor-kit-v11-python-dhldpd" target="_blank" rel="noopener" style="color:var(--amber-hi);text-decoration:underline;text-underline-offset:3px;">3PL Overcharge Auditor Kit v1.1</a> (DHL/DPD/PostNL dispute CSV with per-parcel claim cap)</li>
               </ul>
             </div>
-            <div><a id="kitCta" href="#start" data-intake-offer="kit" class="btn-primary">Order P&amp;L Kit</a></div>
+            <div><a id="kitCta" href="https://contra.com/products/OblnZAzc-agency-monday-pandl-kit-v10-python-n8n-self-install" target="_blank" rel="noopener" class="btn-primary">Browse $199 Kits on Contra</a></div>
           </div>
 
           <div class="kit-col">
@@ -2895,8 +2898,11 @@
       $('intake-gmail').href = `https://mail.google.com/mail/?view=cm&fs=1&to=akiodevenish1@gmail.com&su=${subj}&body=${body}`;
       const contraBtn = $('intake-contra');
       if (key === 'kit') {
-        contraBtn.href = 'https://contra.com/s/BlMFv7vg-agency-monday-pandl-kit-setup-guide';
-        contraBtn.textContent = 'Buy Kit on Contra';
+        contraBtn.href = 'https://contra.com/products/OblnZAzc-agency-monday-pandl-kit-v10-python-n8n-self-install';
+        contraBtn.textContent = 'Buy P&L Kit on Contra';
+      } else if (key === 'gateway') {
+        contraBtn.href = 'https://contra.com/products/3asl8aYX-eu-gateway-and-datev-reconciliation-kit-v20-python-skr03skr04';
+        contraBtn.textContent = 'Buy EU DATEV Kit on Contra';
       } else if (key === 'audit') {
         contraBtn.href = 'https://contra.com/s/72MbqXN6-48-hour-profit-leak-audit';
         contraBtn.textContent = 'Book Audit on Contra';
