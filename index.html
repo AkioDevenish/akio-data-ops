@@ -222,7 +222,7 @@
       font-size: clamp(3.4rem, 7vw, 6.6rem);
       line-height: 0.93;
       letter-spacing: -0.028em;
-      max-width: 16ch;
+      max-width: 18ch;
       color: var(--ink);
       margin-bottom: 26px;
     }
@@ -1259,6 +1259,11 @@
       flex-wrap: wrap;
       align-items: center;
     }
+    .intake-actions .btn-primary,
+    .intake-actions .btn-secondary {
+      padding: 12px 18px;
+      line-height: 1.25;
+    }
     .intake-status {
       font-size: 0.8125rem;
       color: var(--sage);
@@ -1956,7 +1961,7 @@
             <div class="addon-row">
               <div>
                 <strong>3PL and shipping overcharge checker</strong>
-                <small>DHL, DPD, PostNL, or UPS carrier invoices reconciled against Shopify shipments to flag overcharges</small>
+                <small>DHL, DPD, PostNL, or UPS carrier invoices reconciled against Shopify shipments to flag overcharges. <a href="3pl-checker.html" style="color:var(--ink);border-bottom:1px solid var(--line-strong);">Try live estimator</a></small>
               </div>
               <span class="addon-time">10 days</span>
               <span class="addon-price tabular" id="addon2Price">$2,300</span>
