@@ -1627,7 +1627,7 @@
             <div class="console-bar">
               <div>
                 <h3>Inbound lead enrichment and ICP scoring</h3>
-                <p id="leadStatus">8 sample inquiries waiting for domain validation, enrichment, 0 to 100 fit scoring, and draft openers.</p>
+                <p id="leadStatus">10 sample inquiries waiting for domain cache checks, stealth-founder intent rescue, 0 to 100 fit scoring, and draft openers.</p>
               </div>
               <div class="console-actions">
                 <button type="button" class="btn-secondary" id="exportLeadsBtn">Export CRM CSV</button>
@@ -1636,7 +1636,7 @@
             </div>
 
             <div class="tier-bar" role="tablist" aria-label="Filter lead tier">
-              <button type="button" class="tier-btn active" data-tier="ALL">All (8)</button>
+              <button type="button" class="tier-btn active" data-tier="ALL">All (10)</button>
               <button type="button" class="tier-btn" data-tier="HOT">Hot 85+</button>
               <button type="button" class="tier-btn" data-tier="WARM">Warm 60 to 84</button>
               <button type="button" class="tier-btn" data-tier="NURTURE">Nurture</button>
@@ -2643,14 +2643,16 @@
        MODE 3: AI LEAD TRIAGE SIMULATOR
        ============================================================ */
     const LEADS = [
-      { name:'Maya Patel', email:'maya@brightoakcreative.com', domain:'brightoakcreative.com', size:'18 staff, Paid Media Agency', score:94, tier:'HOT', line:'Saw BrightOak manages 14+ Shopify accounts. Happy to show how I automate Monday client KPI reports.' },
-      { name:'Jordan Ellis', email:'jordan@harborlinegoods.co', domain:'harborlinegoods.co', size:'11 staff, DTC Apparel', score:89, tier:'HOT', line:'Noticed Harborline runs Meta and Google together. Built a quick MER and refund tracker you can test.' },
-      { name:'Claire Diaz', email:'claire@northfieldrecruiting.com', domain:'northfieldrecruiting.com', size:'24 staff, B2B Recruiting', score:86, tier:'HOT', line:'Quick note on triaging inbound hiring briefs automatically before recruiters read duplicate requests.' },
-      { name:'Devon Brooks', email:'devon@pineandcostudio.us', domain:'pineandcostudio.us', size:'7 staff, Design Studio', score:74, tier:'WARM', line:'Sharing a quick live demo of automated client lead scoring for lean creative studios.' },
-      { name:'Hannah Kim', email:'hannah@copperfieldhomes.com', domain:'copperfieldhomes.com', size:'15 staff, Real Estate Team', score:68, tier:'WARM', line:'We route portal inquiries straight into Sheets or HubSpot with instant Slack pings for serious buyers.' },
-      { name:'Sam Torres', email:'sam@oakridgeconsulting.io', domain:'oakridgeconsulting.io', size:'4 staff, Advisory', score:62, tier:'WARM', line:'Happy to send over a lightweight weekly cashflow and pipeline report workflow built in Python.' },
-      { name:'Liam OConnor', email:'liam.oc99@gmail.com', domain:'personal email', size:'Solo', score:34, tier:'NURTURE', line:'Sent our free reporting checklist PDF for future reference when inquiry volume grows.' },
-      { name:'Nina Rao', email:'hello@studentproject.org', domain:'studentproject.org', size:'Non-commercial', score:19, tier:'NURTURE', line:'Marked as non-commercial inquiry and moved to the monthly list.' }
+      { name:'Maya Patel', email:'maya@brightoakcreative.com', domain:'brightoakcreative.com', guardrail:'Fresh lookup', size:'18 staff, Paid Media Agency', score:94, tier:'HOT', line:'Saw BrightOak manages 14+ Shopify accounts. Happy to show how I automate Monday client KPI reports.' },
+      { name:'Evan Cho', email:'evan@brightoakcreative.com', domain:'brightoakcreative.com', guardrail:'Domain cache hit (14d TTL, 0 credits)', size:'18 staff, Paid Media Agency', score:91, tier:'HOT', line:'Same company as Maya Patel. Reused cached firmographics and merged into one Slack thread.' },
+      { name:'Marcus Lind', email:'marcus.lind.ops@gmail.com', domain:'personal email', guardrail:'Intent rescue gate (Shopify Plus + Klarna)', size:'Stealth Founder, EU DTC', score:88, tier:'HOT', line:'Rescued from free-email filter via message intent keywords and routed straight to Slack.' },
+      { name:'Jordan Ellis', email:'jordan@harborlinegoods.co', domain:'harborlinegoods.co', guardrail:'Fresh lookup', size:'11 staff, DTC Apparel', score:89, tier:'HOT', line:'Noticed Harborline runs Meta and Google together. Built a quick MER and refund tracker you can test.' },
+      { name:'Claire Diaz', email:'claire@northfieldrecruiting.com', domain:'northfieldrecruiting.com', guardrail:'429 circuit breaker -> cached score', size:'24 staff, B2B Recruiting', score:86, tier:'HOT', line:'Quick note on triaging inbound hiring briefs automatically before recruiters read duplicate requests.' },
+      { name:'Devon Brooks', email:'devon@pineandcostudio.us', domain:'pineandcostudio.us', guardrail:'Fresh lookup', size:'7 staff, Design Studio', score:74, tier:'WARM', line:'Sharing a quick live demo of automated client lead scoring for lean creative studios.' },
+      { name:'Hannah Kim', email:'hannah@copperfieldhomes.com', domain:'copperfieldhomes.com', guardrail:'Fresh lookup', size:'15 staff, Real Estate Team', score:68, tier:'WARM', line:'We route portal inquiries straight into Sheets or HubSpot with instant Slack pings for serious buyers.' },
+      { name:'Sam Torres', email:'sam@oakridgeconsulting.io', domain:'oakridgeconsulting.io', guardrail:'Fresh lookup', size:'4 staff, Advisory', score:62, tier:'WARM', line:'Happy to send over a lightweight weekly cashflow and pipeline report workflow built in Python.' },
+      { name:'Liam OConnor', email:'liam.oc99@gmail.com', domain:'personal email', guardrail:'Free-email drop (0 intent signals)', size:'Solo', score:34, tier:'NURTURE', line:'Sent our free reporting checklist PDF for future reference when inquiry volume grows.' },
+      { name:'Nina Rao', email:'hello@studentproject.org', domain:'studentproject.org', guardrail:'Non-commercial filter', size:'Non-commercial', score:19, tier:'NURTURE', line:'Marked as non-commercial inquiry and moved to the monthly list.' }
     ];
     let currentTier='ALL';
     function renderLeads(){
@@ -2658,11 +2660,12 @@
       $('leadsTableBody').innerHTML=rows.map(l=>{
         const cls=l.tier==='HOT'?'status-hot':(l.tier==='WARM'?'status-warm':'status-low');
         const fillCls=l.tier==='HOT'?'':(l.tier==='WARM'?' warm':' low');
-        return `<tr><td><strong>${l.name}</strong><div style="font-size:0.8125rem;color:var(--muted);">${l.email}</div></td><td style="color:var(--muted);">${l.domain}</td><td>${l.size}</td><td class="tabular"><div class="score-meter"><strong>${l.score}</strong><div class="score-track"><div class="score-fill${fillCls}" style="width:${l.score}%"></div></div></div></td><td><span class="${cls}">${l.tier}</span></td><td style="max-width:320px;color:#C9CBC7;">${l.line}</td></tr>`;
+        const gColor=l.guardrail.includes('rescue')||l.guardrail.includes('cache')||l.guardrail.includes('429')?'var(--amber)':'var(--muted)';
+        return `<tr><td><strong>${l.name}</strong><div style="font-size:0.8125rem;color:var(--muted);">${l.email}</div></td><td style="color:var(--muted);">${l.domain}<div style="font-size:0.75rem;color:${gColor};margin-top:2px;">${l.guardrail}</div></td><td>${l.size}</td><td class="tabular"><div class="score-meter"><strong>${l.score}</strong><div class="score-track"><div class="score-fill${fillCls}" style="width:${l.score}%"></div></div></div></td><td><span class="${cls}">${l.tier}</span></td><td style="max-width:320px;color:#C9CBC7;">${l.line}</td></tr>`;
       }).join('');
     }
     $('runLeadsBtn').addEventListener('click',()=>{
-      $('leadStatus').textContent='Completed: 3 Hot leads routed to Slack alert, 3 Warm queued in CRM, 2 Nurture tagged low-priority.';
+      $('leadStatus').textContent='Completed: 5 Hot routed to Slack (1 stealth Gmail founder rescued, 1 domain-cache hit saving API credit, 1 429 circuit-breaker fallback), 3 Warm queued in CRM, 2 Nurture filtered.';
       renderLeads();
     });
     document.querySelectorAll('.tier-btn').forEach(b=>b.addEventListener('click',()=>{
@@ -2670,7 +2673,7 @@
       b.classList.add('active'); currentTier=b.dataset.tier; renderLeads();
     }));
     $('exportLeadsBtn').addEventListener('click',()=>{
-      const csv=['name,email,domain,size,icp_score,tier,first_line'].concat(LEADS.map(l=>`"${l.name}","${l.email}","${l.domain}","${l.size}",${l.score},${l.tier},"${l.line.replace(/"/g,'""')}"`)).join('\n');
+      const csv=['name,email,domain,guardrail,size,icp_score,tier,first_line'].concat(LEADS.map(l=>`"${l.name}","${l.email}","${l.domain}","${l.guardrail}","${l.size}",${l.score},${l.tier},"${l.line.replace(/"/g,'""')}"`)).join('\n');
       const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='akio_enriched_leads.csv'; a.click();
     });
 
@@ -2896,5 +2899,6 @@
     renderLeads();
     routeHash();
   </script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
