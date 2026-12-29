@@ -744,6 +744,31 @@
     table.wb-table th { font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
     table.wb-table tbody tr:last-child td { border-bottom: none; }
     table.wb-table tbody tr:hover td { background: rgba(243, 242, 238, 0.028); }
+    .table-scroll-hint {
+      display: none;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: -4px 0 10px;
+    }
+    .table-scroll-shell { position: relative; }
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .table-scroll-shell::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 36px;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(11, 12, 15, 0) 0%, rgba(11, 12, 15, 0.96) 100%);
+      opacity: 0;
+      transition: opacity 180ms var(--ease);
+    }
+    table.etl-table th,
+    table.etl-table td { white-space: nowrap; }
     .status-hot { color: var(--amber); font-weight: 600; }
     .status-warm { color: #D7C284; font-weight: 600; }
     .status-low { color: var(--muted); }
@@ -1305,6 +1330,17 @@
     }
 
     @media screen and (max-width: 960px) {
+      .table-scroll-hint { display: block; }
+      .table-scroll-shell.has-overflow-right::after { opacity: 1; }
+      table.etl-table th:first-child,
+      table.etl-table td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background: #0B0C0F;
+        box-shadow: inset -1px 0 0 var(--line);
+      }
+      table.etl-table tbody tr:hover td:first-child { background: #13161B; }
       .tier-bar {
         display: grid;
         width: 100%;
@@ -1430,6 +1466,14 @@
       table.wb-table th,
       table.wb-table td {
         color: #121315 !important;
+      }
+      .table-scroll-hint,
+      .table-scroll-shell::after { display: none !important; }
+      table.etl-table th:first-child,
+      table.etl-table td:first-child {
+        position: static !important;
+        background: transparent !important;
+        box-shadow: none !important;
       }
       .reveal,
       .reveal.pre {
@@ -1663,13 +1707,16 @@
             <div class="sub-surface">
               <h3>Weekly clean KPI table</h3>
               <div class="sub">Matches the Python ETL export bundled in our public GitHub templates.</div>
-              <div style="overflow-x:auto;">
-                <table class="wb-table">
-                  <thead>
-                    <tr><th>Week start</th><th>Paid</th><th>Refunds</th><th>Net revenue</th><th>Margin</th><th>Ad spend</th><th>MER</th><th>Top channel</th><th>Status</th></tr>
-                  </thead>
-                  <tbody id="revTableBody"></tbody>
-                </table>
+              <div class="table-scroll-hint">Swipe sideways for Margin, Ad spend, MER, Top channel, and Status &rarr;</div>
+              <div class="table-scroll-shell" id="etlScrollShell">
+                <div class="table-scroll" id="etlTableScroll">
+                  <table class="wb-table etl-table">
+                    <thead>
+                      <tr><th>Week start</th><th>Paid</th><th>Refunds</th><th>Net revenue</th><th>Margin</th><th>Ad spend</th><th>MER</th><th>Top channel</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="revTableBody"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
@@ -1777,6 +1824,10 @@
                     <div class="r-row"><span class="lbl">Monthly shipping spend</span><span class="num" id="tpl-spend">$26,000</span></div>
                     <div class="r-row neg"><span class="lbl">Dim-weight and surcharges</span><span class="num" id="tpl-dim-amt">+$1,170</span></div>
                     <div class="r-row neg"><span class="lbl">Late or lost SLA claims</span><span class="num" id="tpl-lost-amt">+$390</span></div>
+                  </div>
+                  <div class="r-foot">
+                    <span>Akio Devenish</span>
+                    <span>akio-data-ops.vercel.app/3pl-checker.html</span>
                   </div>
                 </div>
                 <button type="button" class="btn-primary btn-dl" id="btn-tpl-csv">Download Sample Carrier Dispute CSV</button>
@@ -2232,6 +2283,9 @@
       document.querySelectorAll('.wb-panel').forEach((p) => {
         p.classList.toggle('active', p.id === tabId);
       });
+      if (tabId === 'wb-etl' && typeof syncEtlScrollHint === 'function') {
+        requestAnimationFrame(syncEtlScrollHint);
+      }
       if (shouldScroll) {
         const el = $('workbench');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2723,7 +2777,18 @@
       const latest=weeks[weeks.length-1], prev=weeks[weeks.length-2]||latest, wow=prev.rev>0?((latest.rev-prev.rev)/prev.rev*100):0, lTop=Object.entries(latest.chs).sort((a,b)=>b[1]-a[1])[0]?.[0]||'N/A';
       $('digestBox').textContent = `Monday KPI Digest (${latest.wk})\n------------------------------\nNet revenue:   ${c}${Math.round(latest.rev).toLocaleString()} (${wow>=0?'+':''}${wow.toFixed(1)}% WoW)\nGross margin:  ${(latest.rev>0?(latest.rev-latest.cogs)/latest.rev*100:0).toFixed(1)}%\nAd spend:      ${c}${latest.spend.toLocaleString()}\nBlended MER:   ${latest.spend>0?(latest.rev/latest.spend).toFixed(2):'0.00'}x\nTop channel:   ${lTop}\n\nData hygiene\n- ${activeOrders.length} raw rows -> ${seen.size} unique\n- ${dupes} duplicates removed\n- ${blanks} blank channels flagged\n- ${refunds} refunds excluded\n\nNext check\nReview 2026-12-07 refund spike before raising Meta budget.`;
       $('revStatus').textContent = `Cleaned ${activeOrders.length} raw rows into ${seen.size} unique orders across ${weeks.length} weeks.`;
+      syncEtlScrollHint();
     }
+    function syncEtlScrollHint() {
+      const sc = $('etlTableScroll');
+      const shell = $('etlScrollShell');
+      if (!sc || !shell) return;
+      const moreRight = sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4;
+      shell.classList.toggle('has-overflow-right', moreRight);
+    }
+    const etlTableScrollEl = $('etlTableScroll');
+    if (etlTableScrollEl) etlTableScrollEl.addEventListener('scroll', syncEtlScrollHint, { passive: true });
+    window.addEventListener('resize', syncEtlScrollHint, { passive: true });
     $('runRevBtn').addEventListener('click', ()=>{
       const steps=document.querySelectorAll('#revSteps .pstep');
       steps.forEach(s=>s.classList.remove('done','running'));
