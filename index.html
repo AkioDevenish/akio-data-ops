@@ -2418,16 +2418,16 @@
       canvas.width = 1080;
       canvas.height = 1350;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ECEAE4';
+      ctx.fillStyle = '#08090B';
       ctx.fillRect(0, 0, 1080, 1350);
-      ctx.fillStyle = '#181A1F';
+      ctx.fillStyle = '#262B36';
       ctx.fillRect(140, 62, 800, 26);
 
       const rx = 180, ry = 82, rw = 720, toothH = 18, bodyH = 1130;
       ctx.save();
-      ctx.shadowColor = 'rgba(18, 19, 21, 0.16)';
-      ctx.shadowBlur = 42;
-      ctx.shadowOffsetY = 22;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
+      ctx.shadowBlur = 46;
+      ctx.shadowOffsetY = 24;
       ctx.fillStyle = '#FDFCFA';
       ctx.fillRect(rx, ry + toothH, rw, bodyH);
       drawSerratedEdge(ctx, rx, ry, rw, toothH, 36, false);
