@@ -2577,12 +2577,59 @@
     ];
     const AD_SPEND = {'2026-11-09':680,'2026-11-16':775,'2026-11-23':785,'2026-11-30':860,'2026-12-07':1045,'2026-12-14':860};
     let activeOrders = SAMPLE_ORDERS.slice();
-    const parseMoney = (v) => Number(String(v||0).replace(/[^0-9.-]/g,'')) || 0;
+    const parseMoney = (v) => {
+      const raw = String(v ?? '').trim();
+      if (!raw) return 0;
+      let neg = raw.startsWith('(') && raw.endsWith(')');
+      let s = raw.replace(/[^0-9,.-]/g, '');
+      if (!s || s === '-' || s === '.' || s === ',') return 0;
+      if (s.startsWith('-')) { neg = true; s = s.slice(1); }
+      s = s.replace(/-/g, '');
+      if (s.includes(',') && s.includes('.')) {
+        s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+      } else if (s.includes(',')) {
+        const parts = s.split(',');
+        s = (parts.length === 2 && parts[1].length >= 1 && parts[1].length <= 2) ? `${parts[0]}.${parts[1]}` : s.replace(/,/g, '');
+      }
+      const n = Number(s);
+      return Number.isFinite(n) ? (neg ? -n : n) : 0;
+    };
     function toMonday(raw) {
-      const s = String(raw||'').trim(); let d = new Date(s);
-      if (isNaN(d.getTime())) { const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (m) d = new Date(`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}T00:00:00Z`); }
-      if (isNaN(d.getTime())) return '2026-12-14';
+      const s = String(raw||'').trim(); let d = null;
+      const iso = s.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+      if (iso) {
+        d = new Date(Date.UTC(Number(iso[1]), Number(iso[2])-1, Number(iso[3])));
+      } else {
+        const sl = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+        if (sl) {
+          const a = Number(sl[1]), b = Number(sl[2]), y = Number(sl[3]);
+          const preferDmy = activeCurrency === 'EUR';
+          let m, day;
+          if (a > 12) { day = a; m = b; } else if (b > 12) { m = a; day = b; } else if (preferDmy) { day = a; m = b; } else { m = a; day = b; }
+          d = new Date(Date.UTC(y, m-1, day));
+        } else {
+          const parsed = new Date(s);
+          if (!isNaN(parsed.getTime())) d = parsed;
+        }
+      }
+      if (!d || isNaN(d.getTime())) return '2026-12-14';
       const day = d.getUTCDay(); d.setUTCDate(d.getUTCDate() + (day===0?-6:1-day)); return d.toISOString().slice(0,10);
+    }
+    function parseCsvLine(line, delim) {
+      const out = []; let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQ && line[i+1] === '"') { cur += '"'; i++; }
+          else { inQ = !inQ; }
+        } else if (ch === delim && !inQ) {
+          out.push(cur.trim()); cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
     }
     function runETL() {
       const c = sym();
@@ -2595,8 +2642,10 @@
         const fallbackSp = Math.max(0, Number($('fallbackSpend')?.value) || 0);
         const wkSpend = Object.prototype.hasOwnProperty.call(AD_SPEND, wk) ? AD_SPEND[wk] : fallbackSp;
         byWk[wk] = byWk[wk] || { wk, paid:0, refCnt:0, rev:0, refAmt:0, cogs:0, spend:wkSpend, chs:{} };
-        const net = parseMoney(r.gross) - parseMoney(r.disc);
-        if (String(r.st||'').toLowerCase()==='refunded') { refunds++; byWk[wk].refCnt++; byWk[wk].refAmt+=net; }
+        const net = Math.max(0, parseMoney(r.gross) - parseMoney(r.disc));
+        const stLower = String(r.st||'paid').toLowerCase();
+        if (stLower.includes('void') || stLower.includes('cancel') || stLower.includes('fail')) { continue; }
+        if (stLower.includes('refund') || stLower.includes('return')) { refunds++; byWk[wk].refCnt++; byWk[wk].refAmt+=net; }
         else { byWk[wk].paid++; byWk[wk].rev+=net; byWk[wk].cogs+=parseMoney(r.cogs); byWk[wk].chs[ch]=(byWk[wk].chs[ch]||0)+net; }
       }
       const weeks = Object.values(byWk).sort((a,b)=>a.wk.localeCompare(b.wk));
@@ -2669,14 +2718,35 @@
       const f=e.target.files[0]; if(!f)return;
       const r=new FileReader();
       r.onload=()=>{
-        const lines=String(r.result).trim().split(/\r?\n/); if(lines.length<2)return;
-        const hdr=lines[0].toLowerCase().split(',').map(h=>h.trim());
-        const idx=(ns)=>hdr.findIndex(h=>ns.some(n=>h.includes(n)));
-        const iId=Math.max(0,idx(['order_id','id'])), iDate=Math.max(1,idx(['date'])), iCh=idx(['channel','source']), iSt=idx(['status']), iGr=idx(['gross','amount','revenue','total']), iCg=idx(['cogs','cost']), iDi=idx(['disc']);
-        activeOrders=lines.slice(1).map((ln,n)=>{
-          const cols=ln.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g)||ln.split(',');
-          const g=(k)=>k>=0&&cols[k]?cols[k].replace(/^"|"$/g,'').trim():'';
-          return {id:g(iId)||`ROW-${n}`,date:g(iDate)||'2026-12-14',ch:g(iCh),st:g(iSt)||'paid',gross:g(iGr)||'0',cogs:g(iCg)||'0',disc:g(iDi)||'0'};
+        const text = String(r.result||'').replace(/^\uFEFF/, '').trim();
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if(lines.length<2)return;
+        const delim = (lines[0].split(';').length > lines[0].split(',').length) ? ';' : ',';
+        const hdr = parseCsvLine(lines[0], delim).map(h => h.toLowerCase().replace(/[\s_-]+/g,'_'));
+        const findCol = (exacts, contains, excludes=[]) => {
+          for (const ex of exacts) { const i = hdr.findIndex(h => h === ex); if (i >= 0) return i; }
+          for (const sub of contains) { const i = hdr.findIndex(h => h.includes(sub) && !excludes.some(e => h.includes(e))); if (i >= 0) return i; }
+          return -1;
+        };
+        const iId = Math.max(0, findCol(['order_id','name','order_number','order','id'], ['order_id']));
+        const iDate = findCol(['order_date','created_at','date','paid_at'], ['date','created']);
+        const iCh = findCol(['channel','source','utm_source'], ['channel','source','utm']);
+        const iSt = findCol(['status','financial_status','order_status'], ['status','financial']);
+        const iGr = findCol(['gross_amount','gross','subtotal','total','revenue','order_total'], ['gross','subtotal','revenue'], ['discount','refund','tax','shipping']);
+        const iCg = findCol(['cogs','cost_of_goods','landed_cogs'], ['cogs'], ['shipping','ad']);
+        const iDi = findCol(['discount_amount','discount_amt','discount','discounts'], ['discount'], ['code','coupon','promo']);
+        activeOrders = lines.slice(1).map((ln, n) => {
+          const cols = parseCsvLine(ln, delim);
+          const g = (k) => k >= 0 && cols[k] !== undefined ? cols[k] : '';
+          return {
+            id: g(iId) || `ROW-${n}`,
+            date: g(iDate) || '2026-12-14',
+            ch: g(iCh),
+            st: g(iSt) || 'paid',
+            gross: g(iGr) || '0',
+            cogs: g(iCg) || '0',
+            disc: g(iDi) || '0'
+          };
         });
         runETL();
       };

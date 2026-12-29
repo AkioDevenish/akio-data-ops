@@ -1,5 +1,5 @@
 {
-  "name": "Calvène Ops - 01 Automated Weekly Revenue & KPI Digest",
+  "name": "Akio Data Ops - 01 Automated Weekly Revenue & KPI Digest",
   "nodes": [
     {
       "parameters": {
@@ -22,6 +22,7 @@
     },
     {
       "parameters": {
+        "operation": "read",
         "documentId": { "__rl": true, "value": "REPLACE_WITH_ORDERS_SHEET_ID", "mode": "id" },
         "sheetName": { "__rl": true, "value": "Orders", "mode": "name" },
         "options": {}
@@ -34,6 +35,7 @@
     },
     {
       "parameters": {
+        "operation": "read",
         "documentId": { "__rl": true, "value": "REPLACE_WITH_ADSPEND_SHEET_ID", "mode": "id" },
         "sheetName": { "__rl": true, "value": "AdSpend", "mode": "name" },
         "options": {}
@@ -56,7 +58,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all().map(i => i.json);\nconst seen = new Set();\nconst weeks = {};\nconst anomalies = [];\n\nconst money = (v) => Number(String(v || 0).replace(/[^0-9.-]/g, '')) || 0;\nconst toMonday = (raw) => {\n  const d = new Date(raw);\n  if (isNaN(d.getTime())) return 'unknown';\n  const day = d.getUTCDay();\n  const diff = day === 0 ? -6 : 1 - day;\n  d.setUTCDate(d.getUTCDate() + diff);\n  return d.toISOString().slice(0, 10);\n};\n\nfor (const row of items) {\n  if (row.order_id) {\n    const oid = String(row.order_id).trim();\n    if (seen.has(oid)) {\n      anomalies.push({ type: 'duplicate_order', order_id: oid });\n      continue;\n    }\n    seen.add(oid);\n    const wk = toMonday(row.order_date);\n    weeks[wk] = weeks[wk] || { week: wk, revenue: 0, cogs: 0, refunds: 0, spend: 0, paid: 0, channels: {} };\n    const net = money(row.gross_amount) - money(row.discount);\n    const ch = String(row.channel || '').trim() || 'Unattributed';\n    if (!row.channel) anomalies.push({ type: 'missing_channel', order_id: oid });\n    if (String(row.status).toLowerCase() === 'refunded') {\n      weeks[wk].refunds += net;\n      anomalies.push({ type: 'refund', order_id: oid, amount: net, channel: ch });\n    } else {\n      weeks[wk].revenue += net;\n      weeks[wk].cogs += money(row.cogs);\n      weeks[wk].paid += 1;\n      weeks[wk].channels[ch] = (weeks[wk].channels[ch] || 0) + net;\n    }\n  } else if (row.week_start && row.ad_spend !== undefined) {\n    const wk = toMonday(row.week_start);\n    weeks[wk] = weeks[wk] || { week: wk, revenue: 0, cogs: 0, refunds: 0, spend: 0, paid: 0, channels: {} };\n    weeks[wk].spend += money(row.ad_spend);\n  }\n}\n\nconst summary = Object.values(weeks).sort((a, b) => a.week.localeCompare(b.week)).map(w => {\n  const gp = w.revenue - w.cogs;\n  const margin = w.revenue > 0 ? +(gp / w.revenue * 100).toFixed(1) : 0;\n  const mer = w.spend > 0 ? +(w.revenue / w.spend).toFixed(2) : 0;\n  const refundRate = (w.revenue + w.refunds) > 0 ? +(w.refunds / (w.revenue + w.refunds) * 100).toFixed(1) : 0;\n  if (refundRate >= 12) anomalies.push({ type: 'refund_spike', week: w.week, refund_rate_pct: refundRate });\n  if (mer > 0 && mer < 2.2) anomalies.push({ type: 'low_mer', week: w.week, mer });\n  return { ...w, gross_profit: +gp.toFixed(2), margin_pct: margin, blended_mer: mer, refund_rate_pct: refundRate };\n});\n\nreturn [{ json: { latest_week: summary[summary.length - 1], all_weeks: summary, anomalies, total_anomalies: anomalies.length } }];"
+        "jsCode": "const items = $input.all().map(i => i.json);\nconst seen = new Set();\nconst weeks = {};\nconst anomalies = [];\n\nconst normKey = (k) => String(k || '').trim().toLowerCase().replace(/[\\s_-]+/g, '_');\nconst pick = (row, exacts, excludes = []) => {\n  const entries = Object.entries(row || {}).map(([k, v]) => [normKey(k), v]);\n  for (const ex of exacts) {\n    const t = normKey(ex);\n    const hit = entries.find(([nk]) => nk === t && !excludes.some(e => nk.includes(e)));\n    if (hit && hit[1] !== undefined && hit[1] !== null && String(hit[1]).trim() !== '') return String(hit[1]).trim();\n  }\n  return '';\n};\n\nconst money = (v) => {\n  const raw = String(v ?? '').trim();\n  if (!raw) return 0;\n  let neg = raw.startsWith('(') && raw.endsWith(')');\n  let s = raw.replace(/[^0-9,.-]/g, '');\n  if (!s || s === '-' || s === '.' || s === ',') return 0;\n  if (s.startsWith('-')) { neg = true; s = s.slice(1); }\n  s = s.replace(/-/g, '');\n  if (s.includes(',') && s.includes('.')) {\n    s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\\./g, '').replace(',', '.') : s.replace(/,/g, '');\n  } else if (s.includes(',')) {\n    const parts = s.split(',');\n    s = (parts.length === 2 && parts[1].length >= 1 && parts[1].length <= 2) ? `${parts[0]}.${parts[1]}` : s.replace(/,/g, '');\n  }\n  const n = Number(s);\n  return Number.isFinite(n) ? (neg ? -n : n) : 0;\n};\n\nconst toMonday = (raw, dmy = true) => {\n  const s = String(raw || '').trim();\n  let d = null;\n  const iso = s.match(/^(\\d{4})[\\/-](\\d{1,2})[\\/-](\\d{1,2})/);\n  if (iso) {\n    d = new Date(Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3])));\n  } else {\n    const sl = s.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})/);\n    if (sl) {\n      const a = Number(sl[1]), b = Number(sl[2]), y = Number(sl[3]);\n      let m, day;\n      if (a > 12) { day = a; m = b; } else if (b > 12) { m = a; day = b; } else if (dmy) { day = a; m = b; } else { m = a; day = b; }\n      d = new Date(Date.UTC(y, m - 1, day));\n    }\n  }\n  if (!d || isNaN(d.getTime())) return 'unknown';\n  const wd = d.getUTCDay();\n  const diff = wd === 0 ? -6 : 1 - wd;\n  d.setUTCDate(d.getUTCDate() + diff);\n  return d.toISOString().slice(0, 10);\n};\n\nconst ensureWeek = (wk) => {\n  weeks[wk] = weeks[wk] || { week: wk, revenue: 0, cogs: 0, refunds: 0, spend: 0, paid: 0, channels: {} };\n  return weeks[wk];\n};\n\nfor (const row of items) {\n  const oid = pick(row, ['order_id', 'name', 'order_number', 'order', 'id']);\n  const spendRaw = pick(row, ['ad_spend', 'amount_spent', 'amount_spent_eur', 'amount_spent_usd', 'spend']);\n  if (oid && !spendRaw) {\n    const grossRaw = pick(row, ['gross_amount', 'gross', 'subtotal', 'total', 'revenue', 'order_total'], ['discount', 'refund']);\n    const statusRaw = pick(row, ['status', 'financial_status', 'order_status']);\n    if (seen.has(oid)) {\n      if (!grossRaw && !statusRaw) continue;\n      anomalies.push({ type: 'duplicate_order', order_id: oid });\n      continue;\n    }\n    seen.add(oid);\n    const wk = toMonday(pick(row, ['order_date', 'created_at', 'date', 'paid_at']));\n    const w = ensureWeek(wk);\n    const gross = money(grossRaw);\n    const disc = money(pick(row, ['discount_amount', 'discount_amt', 'discount'], ['code', 'coupon', 'promo']));\n    const net = Math.max(0, gross - disc);\n    const chRaw = pick(row, ['channel', 'source', 'utm_source']);\n    const ch = chRaw || 'Unattributed';\n    if (!chRaw) anomalies.push({ type: 'missing_channel', order_id: oid });\n    const st = (statusRaw || 'paid').toLowerCase();\n    if (st.includes('void') || st.includes('cancel') || st.includes('fail')) {\n      anomalies.push({ type: 'voided_excluded', order_id: oid, amount: net });\n      continue;\n    }\n    if (st.includes('partial') && st.includes('refund')) {\n      const refAmt = money(pick(row, ['refunded_amount', 'refund_amount']));\n      if (refAmt > 0) {\n        const kept = Math.max(0, net - refAmt);\n        w.revenue += kept;\n        w.cogs += money(pick(row, ['cogs', 'cost_of_goods', 'landed_cogs']));\n        w.refunds += refAmt;\n        w.paid += 1;\n        w.channels[ch] = (w.channels[ch] || 0) + kept;\n        anomalies.push({ type: 'partial_refund', order_id: oid, refunded: refAmt, kept });\n      } else {\n        w.refunds += net;\n        anomalies.push({ type: 'partial_refund_review', order_id: oid, amount: net });\n      }\n    } else if (st.includes('refund') || st.includes('return')) {\n      w.refunds += net;\n      anomalies.push({ type: 'refund', order_id: oid, amount: net, channel: ch });\n    } else {\n      w.revenue += net;\n      w.cogs += money(pick(row, ['cogs', 'cost_of_goods', 'landed_cogs']));\n      w.paid += 1;\n      w.channels[ch] = (w.channels[ch] || 0) + net;\n    }\n  } else if (spendRaw) {\n    const wk = toMonday(pick(row, ['week_start', 'week', 'date', 'day', 'reporting_starts']));\n    const w = ensureWeek(wk);\n    w.spend += money(spendRaw);\n  }\n}\n\nconst summary = Object.values(weeks).sort((a, b) => a.week.localeCompare(b.week)).map(w => {\n  const fees = +(w.revenue * 0.031).toFixed(2);\n  const gp = w.revenue - w.cogs;\n  const contrib = +(w.revenue - w.cogs - fees - w.spend).toFixed(2);\n  const margin = w.revenue > 0 ? +(gp / w.revenue * 100).toFixed(1) : 0;\n  const mer = w.spend > 0 ? +(w.revenue / w.spend).toFixed(2) : 0;\n  const refundRate = (w.revenue + w.refunds) > 0 ? +(w.refunds / (w.revenue + w.refunds) * 100).toFixed(1) : 0;\n  if (refundRate >= 12) anomalies.push({ type: 'refund_spike', week: w.week, refund_rate_pct: refundRate });\n  if (mer > 0 && mer < 2.2) anomalies.push({ type: 'low_mer', week: w.week, mer });\n  return { ...w, gateway_fees: fees, gross_profit: +gp.toFixed(2), true_contribution: contrib, margin_pct: margin, blended_mer: mer, refund_rate_pct: refundRate };\n});\n\nconst latest = summary[summary.length - 1] || null;\nconst slackText = latest\n  ? `Monday P&L Digest (${latest.week})\\nNet Revenue: ${latest.revenue.toFixed(2)} | Gross Margin: ${latest.margin_pct}% | Ad Spend: ${latest.spend.toFixed(2)} | Gateway Fees: ${latest.gateway_fees.toFixed(2)} | True Contribution: ${latest.true_contribution.toFixed(2)} | Blended MER: ${latest.blended_mer}x | Anomalies Flagged: ${anomalies.length}`\n  : 'Monday P&L Digest: No valid order or ad spend rows found.';\n\nreturn [{ json: { latest_week: latest, all_weeks: summary, anomalies, total_anomalies: anomalies.length, slack_text: slackText } }];"
       },
       "id": "node-code-etl",
       "name": "Deduplicate, Compute Margin/ROAS & Flag Anomalies",
@@ -67,46 +69,34 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.openai.com/v1/chat/completions",
+        "url": "https://hooks.slack.com/services/REPLACE/WITH/WEBHOOK",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Authorization", "value": "Bearer REPLACE_WITH_OPENAI_API_KEY" },
             { "name": "Content-Type", "value": "application/json" }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.2, messages: [{ role: 'system', content: 'Write a crisp 5-bullet Monday executive KPI brief in plain English. Include revenue, margin, MER, top anomaly, and one concrete action. No fluff.' }, { role: 'user', content: JSON.stringify($json) }] }) }}"
+        "jsonBody": "={{ JSON.stringify({ text: $json.slack_text }) }}"
       },
-      "id": "node-llm-digest",
-      "name": "HTTP Request (LLM Executive Summary)",
+      "id": "node-slack-webhook",
+      "name": "Post Monday Digest to Slack (Incoming Webhook)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1240, 300]
-    },
-    {
-      "parameters": {
-        "channel": "#executive-metrics",
-        "text": "={{ $json.choices[0].message.content }}"
-      },
-      "id": "node-slack-digest",
-      "name": "Slack Executive Digest",
-      "type": "n8n-nodes-base.slack",
-      "typeVersion": 2.2,
-      "position": [1520, 180]
+      "position": [1260, 180]
     },
     {
       "parameters": {
         "sendTo": "founder@clientcompany.com",
         "subject": "Weekly Revenue & KPI Digest",
-        "message": "={{ $json.choices[0].message.content }}"
+        "message": "={{ $json.slack_text }}"
       },
       "id": "node-gmail-digest",
-      "name": "Gmail Digest",
+      "name": "Optional Gmail Digest",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
-      "position": [1520, 420]
+      "position": [1260, 420]
     }
   ],
   "connections": {
@@ -128,13 +118,10 @@
       "main": [[{ "node": "Deduplicate, Compute Margin/ROAS & Flag Anomalies", "type": "main", "index": 0 }]]
     },
     "Deduplicate, Compute Margin/ROAS & Flag Anomalies": {
-      "main": [[{ "node": "HTTP Request (LLM Executive Summary)", "type": "main", "index": 0 }]]
-    },
-    "HTTP Request (LLM Executive Summary)": {
       "main": [
         [
-          { "node": "Slack Executive Digest", "type": "main", "index": 0 },
-          { "node": "Gmail Digest", "type": "main", "index": 0 }
+          { "node": "Post Monday Digest to Slack (Incoming Webhook)", "type": "main", "index": 0 },
+          { "node": "Optional Gmail Digest", "type": "main", "index": 0 }
         ]
       ]
     }

@@ -1,5 +1,5 @@
 """
-Automated Weekly Revenue, Margin & Marketing Efficiency ETL Pipeline
+Automated Weekly Revenue, Margin & Marketing Efficiency ETL Pipeline (v1.1)
 Author: Akio Devenish | Data & AI Automation (akiodevenish1@gmail.com)
 
 Usage:
@@ -7,6 +7,9 @@ Usage:
     (or: python3 python_etl_reporting_pipeline.py)
 
 Zero external dependencies (Python standard library only).
+Supports comma/semicolon CSVs, US/EU money formats ($1,250.50 and 1.250,50 EUR),
+Shopify Admin CSV headers (Name, Created at, Financial Status, Subtotal, Discount Amount),
+voided/cancelled exclusion, and partial refunds.
 Outputs written to ./output/:
     - clean_weekly_kpis.csv
     - anomalies_report.json
@@ -28,19 +31,97 @@ ADSPEND_CSV = BASE_DIR / "sample_raw_adspend.csv"
 OUT_DIR = BASE_DIR / "output"
 
 
-def parse_date(raw: str) -> dt.date:
+def detect_delimiter(sample: str) -> str:
+    first_line = sample.splitlines()[0] if sample.splitlines() else ""
+    try:
+        dialect = csv.Sniffer().sniff(sample[:4096], delimiters=",;\t")
+        if dialect.delimiter in {",", ";", "\t"}:
+            return dialect.delimiter
+    except csv.Error:
+        pass
+    counts = {d: first_line.count(d) for d in (",", ";", "\t")}
+    best = max(counts, key=lambda k: counts[k])
+    return best if counts[best] > 0 else ","
+
+
+def read_csv_rows(path: Path) -> list[dict[str, str]]:
+    text = path.read_text(encoding="utf-8-sig")
+    if not text.strip():
+        return []
+    return list(csv.DictReader(text.splitlines(), delimiter=detect_delimiter(text)))
+
+
+def parse_date(raw: str, date_order: str = "mdy") -> dt.date:
     s = (raw or "").strip()
-    for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%Y/%m/%d", "%d-%m-%Y"):
-        try:
-            return dt.datetime.strptime(s, fmt).date()
-        except ValueError:
-            continue
+    m_iso = re.match(r"^(\d{4})[/\-](\d{1,2})[/\-](\d{1,2})", s)
+    if m_iso:
+        return dt.date(int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3)))
+    m_sl = re.match(r"^(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})", s)
+    if m_sl:
+        a, b, y = int(m_sl.group(1)), int(m_sl.group(2)), int(m_sl.group(3))
+        candidates = [(y, a, b), (y, b, a)] if date_order == "mdy" else [(y, b, a), (y, a, b)]
+        for yy, mm, dd in candidates:
+            try:
+                return dt.date(yy, mm, dd)
+            except ValueError:
+                continue
     raise ValueError(f"Unrecognized date format: {raw!r}")
 
 
-def parse_money(raw: str) -> float:
-    cleaned = re.sub(r"[^0-9.\-]", "", (raw or "").strip())
-    return float(cleaned) if cleaned else 0.0
+def parse_money(raw: str | None) -> float:
+    if raw is None:
+        return 0.0
+    s = str(raw).strip()
+    if not s:
+        return 0.0
+    neg = s.startswith("(") and s.endswith(")")
+    cleaned = re.sub(r"[^0-9,.\-]", "", s)
+    if not cleaned or cleaned in {"-", ".", ","}:
+        return 0.0
+    if cleaned.startswith("-"):
+        neg = True
+        cleaned = cleaned[1:]
+    cleaned = cleaned.replace("-", "")
+    if not cleaned:
+        return 0.0
+
+    if "," in cleaned and "." in cleaned:
+        if cleaned.rfind(",") > cleaned.rfind("."):
+            cleaned = cleaned.replace(".", "").replace(",", ".")
+        else:
+            cleaned = cleaned.replace(",", "")
+    elif "," in cleaned:
+        parts = cleaned.split(",")
+        if len(parts) == 2 and 1 <= len(parts[1]) <= 2:
+            cleaned = parts[0] + "." + parts[1]
+        else:
+            cleaned = cleaned.replace(",", "")
+    elif cleaned.count(".") > 1:
+        parts = cleaned.split(".")
+        if 1 <= len(parts[-1]) <= 2:
+            cleaned = "".join(parts[:-1]) + "." + parts[-1]
+        else:
+            cleaned = "".join(parts)
+
+    try:
+        out = float(cleaned)
+    except ValueError:
+        return 0.0
+    return -out if neg else out
+
+
+def _norm_key(k: str) -> str:
+    return re.sub(r"[\s_\-]+", "_", k.strip().lower()).strip("_")
+
+
+def pick(row: dict[str, str], exacts: list[str], excludes: list[str] | None = None, default: str = "") -> str:
+    excl = [e.lower() for e in (excludes or [])]
+    items = [(_norm_key(k), (v or "").strip()) for k, v in row.items() if k is not None]
+    for target in [_norm_key(e) for e in exacts]:
+        for nk, val in items:
+            if nk == target and not any(ex in nk for ex in excl):
+                return val
+    return default
 
 
 def week_monday(d: dt.date) -> dt.date:
@@ -52,79 +133,72 @@ def load_and_clean_orders(path: Path) -> tuple[list[dict], list[dict]]:
     clean_rows: list[dict] = []
     anomalies: list[dict] = []
 
-    with path.open("r", encoding="utf-8-sig", newline="") as fh:
-        reader = csv.DictReader(fh)
-        for row_num, row in enumerate(reader, start=2):
-            oid = (row.get("order_id") or "").strip()
-            if not oid:
-                anomalies.append({
-                    "type": "missing_order_id",
-                    "row": row_num,
-                    "detail": "Skipped row with blank order_id.",
-                })
+    for row_num, row in enumerate(read_csv_rows(path), start=2):
+        oid = pick(row, ["order_id", "name", "order_number", "order", "id"])
+        if not oid:
+            anomalies.append({"type": "missing_order_id", "row": row_num, "detail": "Skipped row with blank order_id."})
+            continue
+
+        raw_gross = pick(row, ["gross_amount", "gross", "subtotal", "total", "revenue", "order_total"], ["discount", "refund"])
+        raw_status = pick(row, ["status", "financial_status", "order_status"])
+        if oid in seen_ids:
+            if not raw_gross and not raw_status:
                 continue
+            anomalies.append({"type": "duplicate_order", "order_id": oid, "row": row_num, "detail": f"Removed duplicate order export row for {oid}."})
+            continue
+        seen_ids.add(oid)
 
-            if oid in seen_ids:
-                anomalies.append({
-                    "type": "duplicate_order",
-                    "order_id": oid,
-                    "row": row_num,
-                    "detail": f"Removed duplicate order export row for {oid}.",
-                })
-                continue
-            seen_ids.add(oid)
+        d = parse_date(pick(row, ["order_date", "created_at", "date", "paid_at"]))
+        channel = pick(row, ["channel", "source", "utm_source"])
+        if not channel:
+            channel = "Unattributed"
+            anomalies.append({"type": "missing_channel", "order_id": oid, "row": row_num, "detail": f"Blank channel assigned to 'Unattributed' for {oid}."})
 
-            d = parse_date(row.get("order_date", ""))
-            channel = (row.get("channel") or "").strip()
-            if not channel:
-                channel = "Unattributed"
-                anomalies.append({
-                    "type": "missing_channel",
-                    "order_id": oid,
-                    "row": row_num,
-                    "detail": f"Blank channel assigned to 'Unattributed' for {oid}.",
-                })
+        status = (raw_status or "paid").lower()
+        gross = parse_money(raw_gross)
+        cogs = parse_money(pick(row, ["cogs", "cost_of_goods", "landed_cogs"]))
+        discount = parse_money(pick(row, ["discount_amount", "discount_amt", "discount"], ["code", "coupon", "promo"]))
+        net = round(max(0.0, gross - discount), 2)
 
-            status = (row.get("status") or "").strip().lower()
-            gross = parse_money(row.get("gross_amount", "0"))
-            cogs = parse_money(row.get("cogs", "0"))
-            discount = parse_money(row.get("discount", "0"))
-            net = round(gross - discount, 2)
+        if any(tok in status for tok in ("void", "cancel", "fail")):
+            anomalies.append({"type": "voided_excluded", "order_id": oid, "row": row_num, "detail": f"Excluded {status} order {oid}."})
+            continue
 
-            if status == "refunded":
-                anomalies.append({
-                    "type": "refund",
-                    "order_id": oid,
-                    "week": week_monday(d).isoformat(),
-                    "channel": channel,
-                    "amount": round(net, 2),
-                    "detail": f"Refunded ${net:,.2f} order ({channel}) excluded from net revenue.",
-                })
-
-            clean_rows.append({
+        if "refund" in status or "return" in status:
+            anomalies.append({
+                "type": "refund",
                 "order_id": oid,
-                "date": d,
                 "week": week_monday(d).isoformat(),
                 "channel": channel,
-                "status": status,
-                "gross": gross,
-                "discount": discount,
-                "net_revenue": net if status == "paid" else 0.0,
-                "refund_amount": net if status == "refunded" else 0.0,
-                "cogs": cogs if status == "paid" else 0.0,
+                "amount": round(net, 2),
+                "detail": f"Refunded ${net:,.2f} order ({channel}) excluded from net revenue.",
             })
+            norm_status = "refunded"
+        else:
+            norm_status = "paid"
+
+        clean_rows.append({
+            "order_id": oid,
+            "date": d,
+            "week": week_monday(d).isoformat(),
+            "channel": channel,
+            "status": norm_status,
+            "gross": gross,
+            "discount": discount,
+            "net_revenue": net if norm_status == "paid" else 0.0,
+            "refund_amount": net if norm_status == "refunded" else 0.0,
+            "cogs": cogs if norm_status == "paid" else 0.0,
+        })
 
     return clean_rows, anomalies
 
 
 def load_ad_spend(path: Path) -> dict[str, dict[str, float]]:
     spend_by_week: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
-    with path.open("r", encoding="utf-8-sig", newline="") as fh:
-        reader = csv.DictReader(fh)
-        for row in reader:
-            wk = week_monday(parse_date(row.get("week_start", ""))).isoformat()
-            ch = (row.get("channel") or "Unknown").strip()
-            spend_by_week[wk][ch] += parse_money(row.get("ad_spend", "0"))
+    for row in read_csv_rows(path):
+        wk = week_monday(parse_date(pick(row, ["week_start", "week", "date", "day"]))).isoformat()
+        ch = pick(row, ["channel", "source"], default="Unknown") or "Unknown"
+        spend_by_week[wk][ch] += parse_money(pick(row, ["ad_spend", "amount_spent", "amount_spent_eur", "amount_spent_usd", "spend"]))
     return spend_by_week
 
 
@@ -170,7 +244,6 @@ def build_weekly_kpis(
             else 0.0
         )
 
-        # Channel-level ROAS check for paid channels
         meta_rev = w["channel_rev"].get("Meta Ads", 0.0)
         meta_spend = spend_by_week[wk].get("Meta Ads", 0.0)
         meta_roas = round(meta_rev / meta_spend, 2) if meta_spend > 0 else 0.0
@@ -192,11 +265,7 @@ def build_weekly_kpis(
                 "detail": f"Refund rate hit {refund_rate}% in week {wk} (${w['refund_amount']:,.2f}).",
             })
 
-        top_channel = (
-            max(w["channel_rev"].items(), key=lambda kv: kv[1])[0]
-            if w["channel_rev"]
-            else "None"
-        )
+        top_channel = max(w["channel_rev"].items(), key=lambda kv: kv[1])[0] if w["channel_rev"] else "None"
 
         summary_rows.append({
             "week_start": wk,
@@ -219,15 +288,13 @@ def build_weekly_kpis(
 
 def write_outputs(rows: list[dict], anomalies: list[dict], raw_count: int, clean_count: int) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    # 1. Clean weekly KPIs CSV
     kpi_path = OUT_DIR / "clean_weekly_kpis.csv"
-    with kpi_path.open("w", encoding="utf-8", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
-        writer.writeheader()
-        writer.writerows(rows)
+    if rows:
+        with kpi_path.open("w", encoding="utf-8", newline="") as fh:
+            writer = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
 
-    # 2. Structured anomalies report JSON
     anom_path = OUT_DIR / "anomalies_report.json"
     anom_payload = {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
@@ -238,14 +305,11 @@ def write_outputs(rows: list[dict], anomalies: list[dict], raw_count: int, clean
     }
     anom_path.write_text(json.dumps(anom_payload, indent=2), encoding="utf-8")
 
-    # 3. Slack / Email Monday Executive Digest Markdown
+    if not rows:
+        return
     latest = rows[-1]
     prev = rows[-2] if len(rows) >= 2 else latest
-    rev_delta = (
-        ((latest["net_revenue"] - prev["net_revenue"]) / prev["net_revenue"]) * 100
-        if prev["net_revenue"] > 0
-        else 0.0
-    )
+    rev_delta = (((latest["net_revenue"] - prev["net_revenue"]) / prev["net_revenue"]) * 100) if prev["net_revenue"] > 0 else 0.0
     total_rev = sum(r["net_revenue"] for r in rows)
     total_spend = sum(r["ad_spend"] for r in rows)
     total_mer = round(total_rev / total_spend, 2) if total_spend > 0 else 0.0
@@ -288,9 +352,7 @@ def write_outputs(rows: list[dict], anomalies: list[dict], raw_count: int, clean
 
 
 def main() -> None:
-    with ORDERS_CSV.open("r", encoding="utf-8-sig", newline="") as fh:
-        raw_count = sum(1 for _ in csv.DictReader(fh))
-
+    raw_count = len(read_csv_rows(ORDERS_CSV))
     clean_orders, anomalies = load_and_clean_orders(ORDERS_CSV)
     spend_by_week = load_ad_spend(ADSPEND_CSV)
     weekly_rows, anomalies = build_weekly_kpis(clean_orders, spend_by_week, anomalies)

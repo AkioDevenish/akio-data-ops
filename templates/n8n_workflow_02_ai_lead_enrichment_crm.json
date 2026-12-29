@@ -1,5 +1,5 @@
 {
-  "name": "Calvène Ops - 02 AI Lead Enrichment, ICP Scoring & CRM Routing",
+  "name": "Akio Data Ops - 02 AI Lead Enrichment, ICP Scoring & CRM Routing",
   "nodes": [
     {
       "parameters": {
@@ -15,13 +15,30 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json.body || $input.first().json;\nconst email = String(raw.email || '').trim().toLowerCase();\nconst freeDomains = new Set(['gmail.com','yahoo.com','hotmail.com','outlook.com','icloud.com']);\nconst emailDomain = email.includes('@') ? email.split('@')[1] : '';\nconst isWorkEmail = Boolean(emailDomain && !freeDomains.has(emailDomain));\nconst siteRaw = String(raw.website || '').trim().replace(/^https?:\\/\\//i, '').replace(/\\/.*$/, '').toLowerCase();\nconst domain = siteRaw || (isWorkEmail ? emailDomain : '');\nreturn [{ json: {\n  full_name: String(raw.name || '').trim(),\n  email,\n  is_work_email: isWorkEmail,\n  company_domain: domain,\n  note: String(raw.note || '').trim(),\n  source: String(raw.source || 'web_form'),\n  received_at: new Date().toISOString()\n} }];"
+        "jsCode": "const raw = $input.first().json.body || $input.first().json;\nconst email = String(raw.email || '').trim().toLowerCase();\nconst note = String(raw.note || '').trim();\nconst freeDomains = new Set(['gmail.com','yahoo.com','hotmail.com','outlook.com','icloud.com','protonmail.com','live.com']);\nconst emailDomain = email.includes('@') ? email.split('@')[1] : '';\nconst isWorkEmail = Boolean(emailDomain && !freeDomains.has(emailDomain));\nconst siteRaw = String(raw.website || '').trim().replace(/^https?:\\/\\//i, '').replace(/\\/.*$/, '').toLowerCase();\nconst domain = siteRaw || (isWorkEmail ? emailDomain : '');\nconst intentRegex = /\\b(shopify|agency|klaviyo|mollie|klarna|3pl|xero|datev|timeline|budget|team|pipeline|automation|n8n|erp|netsuite)\\b/i;\nconst intentRescue = !isWorkEmail && intentRegex.test(note);\nconst shouldEnrich = Boolean((isWorkEmail || intentRescue) && domain);\nreturn [{ json: {\n  full_name: String(raw.name || '').trim(),\n  email,\n  is_work_email: isWorkEmail,\n  intent_rescue: intentRescue,\n  should_enrich: shouldEnrich,\n  company_domain: domain,\n  note,\n  source: String(raw.source || 'web_form'),\n  received_at: new Date().toISOString()\n} }];"
       },
       "id": "node-code-normalize",
       "name": "Normalize Domain & Validate Work Email",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.should_enrich }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-if-enrich",
+      "name": "IF Should Enrich (Work Email or Intent Rescue)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [680, 300]
     },
     {
       "parameters": {
@@ -39,7 +56,7 @@
       "name": "HTTP Request (Company Enrichment)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [700, 300]
+      "position": [940, 220]
     },
     {
       "parameters": {
@@ -60,17 +77,17 @@
       "name": "HTTP Request (AI ICP Fit Scoring & First Line)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [980, 300]
+      "position": [1200, 220]
     },
     {
       "parameters": {
-        "jsCode": "const lead = $('Normalize Domain & Validate Work Email').item.json;\nconst parsed = JSON.parse($input.first().json.choices[0].message.content);\nreturn [{ json: { ...lead, icp_score: parsed.icp_score, tier: parsed.tier, reason: parsed.reason, first_line: parsed.first_line } }];"
+        "jsCode": "const lead = $('Normalize Domain & Validate Work Email').item.json;\nconst rawResp = $input.first().json;\nlet parsed = { icp_score: 0, tier: 'NURTURE', reason: 'Enrichment or scoring fallback triggered.', first_line: '' };\ntry {\n  const content = rawResp?.choices?.[0]?.message?.content;\n  if (content) parsed = JSON.parse(content);\n} catch (e) {\n  parsed.reason = 'Fallback score due to non-JSON LLM response or 429 rate limit.';\n}\nreturn [{ json: { ...lead, icp_score: Number(parsed.icp_score) || 0, tier: parsed.tier || 'NURTURE', reason: parsed.reason || '', first_line: parsed.first_line || '' } }];"
       },
       "id": "node-code-parse",
       "name": "Parse Score Output",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1240, 300]
+      "position": [1460, 220]
     },
     {
       "parameters": {
@@ -88,7 +105,7 @@
       "name": "IF Hot Lead (score >= 75)",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [1500, 300]
+      "position": [1700, 220]
     },
     {
       "parameters": {
@@ -104,18 +121,27 @@
       "name": "CRM / Google Sheets Upsert",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [1780, 440]
+      "position": [1960, 420]
     },
     {
       "parameters": {
-        "channel": "#hot-leads",
-        "text": "={{ `HOT LEAD (${$json.icp_score}/100): ${$json.full_name} <${$json.email}> | ${$json.company_domain}\\nReason: ${$json.reason}\\nSuggested opener: ${$json.first_line}` }}"
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE/WITH/HOT_LEADS_WEBHOOK",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `HOT LEAD (${$json.icp_score}/100): ${$json.full_name} <${$json.email}> | ${$json.company_domain}\\nReason: ${$json.reason}\\nSuggested opener: ${$json.first_line}` }) }}"
       },
       "id": "node-slack-hot",
-      "name": "Instant Hot-Lead Slack Alert",
-      "type": "n8n-nodes-base.slack",
-      "typeVersion": 2.2,
-      "position": [1780, 180]
+      "name": "Instant Hot-Lead Slack Alert (Incoming Webhook)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1960, 140]
     }
   ],
   "connections": {
@@ -123,7 +149,13 @@
       "main": [[{ "node": "Normalize Domain & Validate Work Email", "type": "main", "index": 0 }]]
     },
     "Normalize Domain & Validate Work Email": {
-      "main": [[{ "node": "HTTP Request (Company Enrichment)", "type": "main", "index": 0 }]]
+      "main": [[{ "node": "IF Should Enrich (Work Email or Intent Rescue)", "type": "main", "index": 0 }]]
+    },
+    "IF Should Enrich (Work Email or Intent Rescue)": {
+      "main": [
+        [{ "node": "HTTP Request (Company Enrichment)", "type": "main", "index": 0 }],
+        [{ "node": "CRM / Google Sheets Upsert", "type": "main", "index": 0 }]
+      ]
     },
     "HTTP Request (Company Enrichment)": {
       "main": [[{ "node": "HTTP Request (AI ICP Fit Scoring & First Line)", "type": "main", "index": 0 }]]
@@ -137,7 +169,7 @@
     "IF Hot Lead (score >= 75)": {
       "main": [
         [
-          { "node": "Instant Hot-Lead Slack Alert", "type": "main", "index": 0 },
+          { "node": "Instant Hot-Lead Slack Alert (Incoming Webhook)", "type": "main", "index": 0 },
           { "node": "CRM / Google Sheets Upsert", "type": "main", "index": 0 }
         ],
         [
