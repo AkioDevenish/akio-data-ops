@@ -666,7 +666,7 @@
       </div>
 
       <p class="helper-note">
-        Everything runs locally in your browser with zero tracking or uploads. Want this reconciliation posted to Slack automatically every Monday from your real CSVs? Test the <a href="index.html#workbench-etl">pipeline simulator</a> or <a href="index.html#start">request a 48-hour audit or custom build</a>.
+        Everything runs locally in your browser with zero tracking or uploads. Want this reconciliation posted to Slack automatically every Monday from your real CSVs? Test the <a href="index.html#workbench-etl">pipeline simulator</a> or <a href="index.html?offer=audit#start">request a 48-hour audit or custom build</a>.
       </p>
     </section>
 
@@ -864,7 +864,9 @@
           $("verdict-copy").textContent = "Run a 48-hour Python Profit Leak Audit on your real 90-day exports (" + auditFee + ", 100% credited to any full build).";
           const btn = $("verdict-btn");
           btn.textContent = "Book 48-Hour Audit (" + auditFee + ")";
-          btn.href = "index.html?currency=" + activeCurrency.toLowerCase() + "#start";
+          const sampleBrands = ["Harbor Goods Co.", "Northline Client A", "Alder & Stone Home", "Sample Account"];
+          const coParam = (brand && !sampleBrands.includes(brand)) ? "&company=" + encodeURIComponent(brand) : "";
+          btn.href = "index.html?currency=" + activeCurrency.toLowerCase() + "&offer=audit" + coParam + "#start";
         }
       }
 

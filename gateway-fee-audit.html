@@ -390,7 +390,7 @@
       </div>
 
       <p class="helper-note">
-        Runs 100% locally in your browser with zero uploads. Need Shopify, Stripe, Klarna, Mollie, and PayPal payouts reconciled automatically into clean Xero, Exact, or Datev journals every week? See our <a href="index.html#packages">EU multi-gateway build</a> or <a href="index.html#start">request scope directly</a>.
+        Runs 100% locally in your browser with zero uploads. Need Shopify, Stripe, Klarna, Mollie, and PayPal payouts reconciled automatically into clean Xero, Exact, or Datev journals every week? See our <a href="index.html#packages">EU multi-gateway build</a> or <a href="index.html?offer=gateway#start">request scope directly</a>.
       </p>
     </section>
 
@@ -512,7 +512,8 @@
       $("handoff-copy").textContent = "Fixed-scope Python build (" + priceStr + " one-time, delivered in 7 days) matching Shopify, Stripe, Klarna, Mollie, and PayPal payouts into clean Xero, Exact, or Datev journals.";
       const hb = $("handoff-btn");
       hb.textContent = "Request EU reconciliation scope (" + priceStr + ")";
-      hb.href = "index.html?currency=" + activeCurrency.toLowerCase() + "#start";
+      const coParam = (store && store !== "Alpen Goods GmbH" && store !== "Sample Finance Team") ? "&company=" + encodeURIComponent(store) : "";
+      hb.href = "index.html?currency=" + activeCurrency.toLowerCase() + "&offer=gateway" + coParam + "#start";
 
       return { store, gmv, fxShare, fxRate, unrecPct, fxAmt, unrecAmt, mo, yr, payback };
     }

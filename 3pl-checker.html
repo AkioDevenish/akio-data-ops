@@ -467,7 +467,7 @@
       </div>
 
       <p class="helper-note">
-        Everything runs locally in your browser with zero signups or tracking. Want automated weekly reconciliation between Shopify shipments and carrier invoice CSVs? Check the <a href="index.html#packages">fixed-scope 3PL checker build</a> or <a href="index.html#start">request scope directly</a>.
+        Everything runs locally in your browser with zero signups or tracking. Want automated weekly reconciliation between Shopify shipments and carrier invoice CSVs? Check the <a href="index.html#packages">fixed-scope 3PL checker build</a> or <a href="index.html?offer=3pl#start">request scope directly</a>.
       </p>
     </section>
 
@@ -590,7 +590,8 @@
       $("handoff-copy").textContent = "Fixed-scope Python and n8n build (" + priceStr + " one-time, delivered in 10 days) matching Shopify shipments against DHL, DPD, PostNL, or UPS bills.";
       const hb = $("handoff-btn");
       hb.textContent = "Request 3PL checker scope (" + priceStr + ")";
-      hb.href = "index.html?currency=" + activeCurrency.toLowerCase() + "#start";
+      const coParam = (store && store !== "Nordic Goods GmbH" && store !== "Sample Operations") ? "&company=" + encodeURIComponent(store) : "";
+      hb.href = "index.html?currency=" + activeCurrency.toLowerCase() + "&offer=3pl" + coParam + "#start";
 
       return { store, parcels, avg, dimPct, lostPct, spend, dimAmt, lostAmt, mo, yr, payback };
     }

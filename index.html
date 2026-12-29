@@ -2937,6 +2937,20 @@
       });
     }
 
+    function applyQueryIntake() {
+      const params = new URLSearchParams(window.location.search);
+      const offer = (params.get('offer') || '').toLowerCase();
+      const sel = $('intake-offer');
+      if (offer && sel && Array.from(sel.options).some((o) => o.value === offer)) {
+        sel.value = offer;
+      }
+      const company = (params.get('company') || '').trim().slice(0, 80);
+      if (company && $('intake-company')) {
+        $('intake-company').value = company;
+      }
+    }
+
+    applyQueryIntake();
     applyCurrency(activeCurrency, true);
     renderLeads();
     routeHash();
