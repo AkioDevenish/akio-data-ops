@@ -1356,6 +1356,97 @@
       .pkg-col.featured { padding: 32px 18px; margin: 0 -18px; }
       .proof-action { justify-content: flex-start; }
     }
+
+    @page { margin: 14mm; }
+    @media print {
+      html, body {
+        background: #FFFFFF !important;
+        color: #121315 !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .grain,
+      header,
+      .hero,
+      .wb-head,
+      main > section:not(#workbench),
+      footer,
+      .roas-grid > div:first-child,
+      .receipt-slot,
+      .tooth-edge,
+      .btn-dl,
+      .dl-status,
+      .roas-verdict-cta,
+      .r-delta-pin,
+      .console-actions,
+      .stage-track,
+      .tier-bar,
+      #copyDigestBtn {
+        display: none !important;
+      }
+      .wb-section,
+      .wrap,
+      .wb-shell,
+      .roas-grid,
+      .receipt-col {
+        background: #FFFFFF !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
+        max-width: 100% !important;
+      }
+      .roas-grid { display: block !important; }
+      .receipt-col {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding-top: 8px !important;
+      }
+      .receipt-wrap,
+      .tpl-slip {
+        width: 100% !important;
+        max-width: 420px !important;
+        margin: 0 auto !important;
+        filter: none !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .paper-body,
+      .tpl-slip {
+        background: #FDFCFA !important;
+        color: #121315 !important;
+        border: 1.5px solid #121315 !important;
+        border-top: 4px solid #121315 !important;
+        border-bottom: 4px solid #121315 !important;
+        padding: 26px 28px !important;
+      }
+      .r-delta { background: #F4F2EC !important; }
+      .kpi-band,
+      .sub-surface,
+      .digest,
+      .chart-readout {
+        background: #FFFFFF !important;
+        color: #121315 !important;
+        border-color: #C8C4BA !important;
+      }
+      .kpi .val,
+      .kpi .lbl,
+      .sub-surface h3,
+      .console-bar h3,
+      .console-bar p,
+      table.wb-table th,
+      table.wb-table td {
+        color: #121315 !important;
+      }
+      .reveal,
+      .reveal.pre {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1690,7 +1781,7 @@
       <div class="wrap">
         <div class="spread reveal">
           <div class="spread-media">
-            <img src="assets/pipeline_editorial.jpg" alt="Ordered dark titanium and smoked amber glass blocks representing clean data pipelines" />
+            <img src="assets/pipeline_editorial.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Ordered dark titanium and smoked amber glass blocks representing clean data pipelines" />
           </div>
           <div class="spread-copy">
             <h2>Clean Monday numbers without opening a spreadsheet</h2>
@@ -1720,7 +1811,7 @@
             <a href="#workbench-leads" class="btn-ghost" data-wb-jump="wb-leads">Test AI lead triage above</a>
           </div>
           <div class="spread-media">
-            <img src="assets/lead_precision.jpg" alt="Smoked optical glass lens focusing warm amber light on dark stone representing lead qualification clarity" />
+            <img src="assets/lead_precision.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Smoked optical glass lens focusing warm amber light on dark stone representing lead qualification clarity" />
           </div>
         </div>
       </div>
