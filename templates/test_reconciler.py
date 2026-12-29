@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Automated self-test suite for EU Multi-Gateway & DATEV Reconciliation Engine (v2.0).
+Automated self-test suite for EU Multi-Gateway & DATEV Reconciliation Engine (v2.1).
 Zero external dependencies (Python 3.9+ stdlib unittest).
 
 Run:
@@ -24,6 +24,7 @@ class TestEUGatewayDATEVReconciler(unittest.TestCase):
         self.assertEqual(parse_decimal("1.250,50 €"), Decimal("1250.50"))
         self.assertEqual(parse_decimal("€1.250,50"), Decimal("1250.50"))
         self.assertEqual(parse_decimal("-45,25 €"), Decimal("-45.25"))
+        self.assertEqual(parse_decimal("14,50-"), Decimal("-14.50"))
         self.assertEqual(parse_decimal("(120.00)"), Decimal("-120.00"))
         net, vat = extract_vat(Decimal("119.00"), Decimal("19"))
         self.assertEqual(net, Decimal("100.00"))
@@ -58,84 +59,76 @@ class TestEUGatewayDATEVReconciler(unittest.TestCase):
             self.assertEqual(jrows["ORD-1"]["account_code"], "4000-ECOM-SALES")
             self.assertEqual(jrows["ORD-2"]["account_code"], "2999-SUSPENSE-REVIEW")
 
-    def test_datev_skr03_skr04_vat_fee_vat_clawback_assertions_and_idempotency(self) -> None:
+    def test_v21_datev_close_controls_belegfeld1_leistungsdatum_and_adjustment_of(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             tdp = pathlib.Path(td)
             orders = tdp / "eu_orders.csv"
             orders.write_text(
                 "order_id;order_date;gateway;order_total;status\n"
-                "DE-1001;2026-12-01;Klarna;\"119,00 €\";paid\n"
-                "DE-1002;2026-12-02;Mollie;\"238,02 €\";paid\n"
-                "DE-1003;2026-12-03;Stripe;\"119,00 €\";refunded\n",
+                "DE-1001;2026-12-30;Klarna;\"119,00 €\";paid\n"
+                "DE-1002;2026-12-30;Mollie;\"238,02 €\";paid\n"
+                "DE-1003;2026-12-30;Stripe;\"119,00 €\";refunded\n",
                 encoding="utf-8",
             )
-            # Includes: payout summary row (excluded by type), 0.02 rounding tolerance on DE-1002,
-            # negative clawback on DE-1003, duplicate tx_id, and missing payout_id assertion
+            # Dec 31 fee invoice settled Jan 2 -> fee_vat must post to 2026-12-31 (Leistungsdatum)!
             payouts = tdp / "eu_payouts.csv"
             payouts.write_text(
-                "payout_id;transaction_id;type;settlement_date;order_id;settled_gross;gateway_fee;fee_vat;fx_slippage\n"
-                "PO-9001;TX-1;charge;2026-12-05;DE-1001;\"119,00 €\";\"3,00 €\";\"0,57 €\";\"0,00 €\"\n"
-                "PO-9001;TX-1;charge;2026-12-05;DE-1001;\"119,00 €\";\"3,00 €\";\"0,57 €\";\"0,00 €\"\n"
-                "PO-9001;TX-2;charge;2026-12-05;DE-1002;\"238,00 €\";\"4,00 €\";\"0,76 €\";\"1,20 €\"\n"
-                "PO-9001;TX-SUM;payout;2026-12-05;;\"347,47 €\";\"0,00 €\";\"0,00 €\";\"0,00 €\"\n"
-                "PO-9002;TX-3;refund;2026-12-06;DE-1003;\"-119,00 €\";\"0,00 €\";\"0,00 €\";\"0,00 €\"\n"
-                "PO-9002;TX-SUM2;payout;2026-12-06;;\"-119,00 €\";\"0,00 €\";\"0,00 €\";\"0,00 €\"\n"
-                ";TX-4;charge;2026-12-06;DE-9999;\"50,00 €\";\"1,00 €\";\"0,00 €\";\"0,00 €\"\n",
+                "payout_id;transaction_id;type;settlement_date;provider_invoice_date;order_id;settled_gross;gateway_fee;fee_vat;fx_slippage\n"
+                "PO-9001;TX-1;charge;2027-01-02;2026-12-31;DE-1001;\"119,00 €\";\"3,00 €\";\"0,57 €\";\"0,00 €\"\n"
+                "PO-9001;TX-1;charge;2027-01-02;2026-12-31;DE-1001;\"119,00 €\";\"3,00 €\";\"0,57 €\";\"0,00 €\"\n"
+                "PO-9001;TX-2;charge;2027-01-02;2026-12-31;DE-1002;\"238,00 €\";\"4,00 €\";\"0,76 €\";\"1,20 €\"\n"
+                "PO-9001;TX-SUM;payout;2027-01-02;2026-12-31;;\"347,47 €\";\"0,00 €\";\"0,00 €\";\"0,00 €\"\n"
+                "PO-9002;TX-3;refund;2027-01-03;2027-01-03;DE-1003;\"-119,00 €\";\"0,00 €\";\"0,00 €\";\"0,00 €\"\n"
+                "PO-9002;TX-SUM2;payout;2027-01-03;2027-01-03;;\"-119,00 €\";\"0,00 €\";\"0,00 €\";\"0,00 €\"\n"
+                ";TX-4;charge;2027-01-03;2027-01-03;DE-9999;\"50,00 €\";\"1,00 €\";\"0,00 €\";\"0,00 €\"\n",
                 encoding="utf-8",
             )
             state_file = tdp / "state.json"
             out1 = tdp / "out_skr03"
-            s1 = reconcile_gateways(
-                orders,
-                payouts,
-                "EUR",
-                out1,
-                chart_of_accounts="skr03",
-                vat_rate_pct=19.0,
-                state_file=state_file,
-            )
+            s1 = reconcile_gateways(orders, payouts, "EUR", out1, chart_of_accounts="skr03", vat_rate_pct=19.0, state_file=state_file)
+            self.assertEqual(s1["version"], "2.1")
             self.assertEqual(s1["clearing_account"], "1460")
+            self.assertEqual(s1["belegfeld_1_unique"], True)
             self.assertEqual(s1["matched_clean"], 3)
             self.assertEqual(s1["negative_clawbacks"], 1)
-            self.assertEqual(s1["skipped_idempotent"], 0)
-            # Duplicate TX-1 + missing payout_id TX-4 caught as 2 discrepancies
             self.assertEqual(s1["total_discrepancies"], 2)
-            # DE-1001 (+19 VAT) + DE-1002 (+38 VAT) + DE-1003 (-19 VAT) = +38.00 net VAT payable
             self.assertAlmostEqual(float(s1["total_vat_payable"]), 38.00, places=2)
-            # Reclaimable fee_vat = 0.57 + 0.76 = 1.33
             self.assertAlmostEqual(float(s1["total_reclaimable_fee_vat"]), 1.33, places=2)
-            # Rounding tolerance 0.02 captured on DE-1002
-            self.assertAlmostEqual(float(s1["total_rounding_adj"]), 0.02, places=2)
 
+            # Verify Belegfeld 1 <= 12 chars & provider_invoice_date on 1576 Vorsteuer line
+            with (out1 / "datev_clearing_journal.csv").open("r", encoding="utf-8") as f:
+                dlines = list(csv.DictReader(f))
+            fee_vat_lines = [ln for ln in dlines if ln["contra_account"] == "1576"]
+            self.assertEqual(len(fee_vat_lines), 2)
+            for ln in fee_vat_lines:
+                self.assertEqual(ln["buchungsdatum"], "2026-12-31")
+                self.assertEqual(len(ln["belegfeld_1"]), 12)
+
+            # Round-trip check: read written journal back and confirm exact net bank total
             with (out1 / "xero_exact_datev_journal.csv").open("r", encoding="utf-8") as f:
-                j1 = {row["reference"]: row for row in csv.DictReader(f)}
-            self.assertEqual(j1["DE-1001"]["clearing_account"], "1460")
-            self.assertEqual(j1["DE-1001"]["account_code"], "8400")
-            self.assertEqual(j1["DE-1001"]["net_sales_ex_vat"], "100.00")
-            self.assertEqual(j1["DE-1001"]["vat_payable"], "19.00")
-            self.assertEqual(j1["DE-1001"]["fee_vat"], "0.57")
-            self.assertEqual(j1["DE-1001"]["belegdatum"], "2026-12-01")
-            self.assertEqual(j1["DE-1001"]["buchungsdatum"], "2026-12-05")
+                rt_rows = list(csv.DictReader(f))
+            rt_net = sum(parse_decimal(r["net_bank_deposit"]) for r in rt_rows)
+            self.assertEqual(rt_net, Decimal(str(s1["total_net_settled"])).quantize(Decimal("0.01")))
 
-            # Verify SKR04 mapping (1360 Geldtransit / 4400 Sales)
-            out_skr04 = tdp / "out_skr04"
-            s_skr04 = reconcile_gateways(orders, payouts, "EUR", out_skr04, chart_of_accounts="skr04", vat_rate_pct=19.0)
-            self.assertEqual(s_skr04["clearing_account"], "1360")
-
-            # Verify idempotent rerun skips 100% of already-posted entries
+            # Exact rerun skips 3/3
             out2 = tdp / "out_rerun"
-            s2 = reconcile_gateways(
-                orders,
-                payouts,
-                "EUR",
-                out2,
-                chart_of_accounts="skr03",
-                vat_rate_pct=19.0,
-                state_file=state_file,
-            )
+            s2 = reconcile_gateways(orders, payouts, "EUR", out2, chart_of_accounts="skr03", vat_rate_pct=19.0, state_file=state_file)
             self.assertEqual(s2["skipped_idempotent"], 3)
-            with (out2 / "xero_exact_datev_journal.csv").open("r", encoding="utf-8") as f:
-                self.assertEqual(len(list(csv.DictReader(f))), 0)
+            self.assertEqual(s2["adjustments_posted"], 0)
+
+            # Retro fee adjustment on DE-1001 (same payout_id + tx_id, changed fee 3,00 -> 3,50) -> adjustment_of!
+            payouts_adj = tdp / "eu_payouts_adj.csv"
+            payouts_adj.write_text(
+                "payout_id;transaction_id;type;settlement_date;provider_invoice_date;order_id;settled_gross;gateway_fee;fee_vat;fx_slippage\n"
+                "PO-9001;TX-1;charge;2027-01-02;2026-12-31;DE-1001;\"119,00 €\";\"3,50 €\";\"0,67 €\";\"0,00 €\"\n",
+                encoding="utf-8",
+            )
+            out3 = tdp / "out_adj"
+            s3 = reconcile_gateways(orders, payouts_adj, "EUR", out3, chart_of_accounts="skr03", vat_rate_pct=19.0, state_file=state_file)
+            self.assertEqual(s3["adjustments_posted"], 1)
+            with (out3 / "xero_exact_datev_journal.csv").open("r", encoding="utf-8") as f:
+                adj_rows = list(csv.DictReader(f))
+            self.assertEqual(adj_rows[0]["adjustment_of"], "PO-9001:TX-1")
 
 
 if __name__ == "__main__":

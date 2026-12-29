@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
 """
-EU Multi-Gateway & DATEV Reconciliation Engine (v2.0)
+EU Multi-Gateway & DATEV Reconciliation Engine (v2.1)
 Zero external dependencies (Python 3.9+ stdlib only).
 
 Matches Shopify order ledgers against Stripe, Klarna, Mollie, Shopify Payments,
-and PayPal payouts using exact Decimal cent arithmetic. Implements production EU
-FinOps and German DATEV controls:
-  1. Decimal cent-exact math + batch completeness assertions (payout_id, unique transaction_id,
-     type-based payout exclusion, negative clawback & zero-transaction handling)
+and PayPal payouts using exact Decimal cent arithmetic. Production EU FinOps
+and German DATEV controls:
+  1. Decimal cent-exact math + batch completeness assertions (payout_id, unique
+     transaction_id, type-based payout exclusion, negative clawbacks, provider fee sum)
   2. Unified normalized schema across Shopify, Klarna, Mollie, Stripe, and PayPal
-  3. EU VAT (Umsatzsteuer) & reclaimable fee_vat separation
-  4. DATEV Geldtransit / Verrechnungskonto clearing (SKR03 1460 / SKR04 1360),
-     Buchungsdatum vs Belegdatum, separate FX currency loss, and <= 0.05 rounding line
-  5. Idempotent ETL reruns via SHA-256 source hash + payout_id:transaction_id state ledger
+  3. EU VAT (Umsatzsteuer) & reclaimable fee_vat dated by provider_invoice_date (Leistungsdatum)
+  4. DATEV Geldtransit clearing (SKR03 1460 / SKR04 1360), Buchungsdatum vs Belegdatum,
+     12-char base32 Belegfeld 1 + uniqueness assertion, separate FX loss, optional --strict-rounding
+  5. Row-fingerprint idempotency via --state-file (same key + same fingerprint = skip,
+     same key + changed fingerprint = adjustment_of row)
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import hashlib
 import json
@@ -72,6 +74,16 @@ def q2(val: Decimal) -> Decimal:
     return val.quantize(QUANT, rounding=ROUND_HALF_UP)
 
 
+def make_belegfeld_1(full_id: str) -> str:
+    digest = hashlib.sha256(full_id.encode("utf-8")).digest()
+    return base64.b32encode(digest).decode("ascii")[:12]
+
+
+def make_fingerprint(gross: Decimal, fee: Decimal, fee_vat: Decimal, fx: Decimal, currency: str) -> str:
+    raw = f"{gross:.2f}|{fee:.2f}|{fee_vat:.2f}|{fx:.2f}|{currency.upper()}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+
 def detect_delimiter(sample: str) -> str:
     first_line = sample.splitlines()[0] if sample.splitlines() else ""
     try:
@@ -100,7 +112,7 @@ def parse_decimal(val: str | None) -> Decimal:
     raw = str(val).strip()
     if not raw:
         return ZERO
-    neg = raw.startswith("(") and raw.endswith(")")
+    neg = (raw.startswith("(") and raw.endswith(")")) or raw.endswith("-")
     cleaned = re.sub(r"[^0-9,.\-]", "", raw)
     if not cleaned or cleaned in {"-", ".", ","}:
         return ZERO
@@ -174,19 +186,23 @@ def reconcile_gateways(
     vat_rate_pct: float = 0.0,
     fee_vat_pct: float = 0.0,
     state_file: pathlib.Path | None = None,
+    strict_rounding: bool = False,
 ) -> dict[str, object]:
     chart = CHARTS[chart_of_accounts.lower()]
     vat_rate = Decimal(str(vat_rate_pct))
     fee_vat_rate = Decimal(str(fee_vat_pct))
     src_hash = file_sha256([orders_path, payouts_path])
 
-    posted_keys: set[str] = set()
+    posted_fingerprints: dict[str, str] = {}
     if state_file and state_file.exists():
         try:
             loaded = json.loads(state_file.read_text(encoding="utf-8"))
-            posted_keys = set(loaded.get("posted_keys", []))
+            if isinstance(loaded.get("posted_fingerprints"), dict):
+                posted_fingerprints = {str(k): str(v) for k, v in loaded["posted_fingerprints"].items()}
+            for k in loaded.get("posted_keys", []):
+                posted_fingerprints.setdefault(str(k), "")
         except (ValueError, OSError):
-            posted_keys = set()
+            posted_fingerprints = {}
 
     payout_rows, payout_headers = read_csv_rows(payouts_path)
     norm_p_headers = {_norm_key(h) for h in payout_headers}
@@ -195,7 +211,9 @@ def reconcile_gateways(
 
     payouts_by_order: dict[str, dict[str, object]] = {}
     payout_batch_summaries: dict[str, Decimal] = {}
+    payout_reported_fees: dict[str, Decimal] = {}
     payout_batch_tx_sums: dict[str, Decimal] = {}
+    payout_batch_fee_sums: dict[str, Decimal] = {}
     payout_batch_tx_counts: dict[str, int] = {}
     seen_tx_ids: set[str] = set()
     discrepancies: list[dict[str, str]] = []
@@ -207,6 +225,7 @@ def reconcile_gateways(
         tx_id = pick(r, ["transaction_id", "tx_id", "balance_transaction_id"])
         oid = pick(r, ["order_id", "name", "order_number", "reference", "id"]).upper()
         settle_date = pick(r, ["settlement_date", "payout_date", "buchungsdatum", "date"])
+        prov_inv_date = pick(r, ["provider_invoice_date", "fee_invoice_date", "leistungsdatum"])
 
         gross = q2(parse_decimal(pick(r, ["settled_gross", "gross", "amount", "payout_gross"])))
         fee = q2(parse_decimal(pick(r, ["gateway_fee", "fee", "processing_fee"])))
@@ -233,11 +252,13 @@ def reconcile_gateways(
         net_raw = pick(r, ["net", "net_payout", "settled_net"])
         tx_net = q2(parse_decimal(net_raw)) if net_raw else q2(gross - fee - fee_vat - fx_spread)
 
-        # Exclude bank-transfer payout summary lines strictly by type, never by sign
         if tx_type in SUMMARY_TX_TYPES:
             if payout_id:
                 payout_batch_summaries[payout_id] = payout_batch_summaries.get(payout_id, ZERO) + tx_net
                 payout_batch_tx_counts.setdefault(payout_id, 0)
+                rep_fee_raw = pick(r, ["reported_payout_fee", "total_payout_fee"])
+                if rep_fee_raw:
+                    payout_reported_fees[payout_id] = q2(parse_decimal(rep_fee_raw))
             continue
 
         if has_tx_id_col and tx_id:
@@ -268,6 +289,7 @@ def reconcile_gateways(
 
         if payout_id:
             payout_batch_tx_sums[payout_id] = payout_batch_tx_sums.get(payout_id, ZERO) + tx_net
+            payout_batch_fee_sums[payout_id] = payout_batch_fee_sums.get(payout_id, ZERO) + fee + fee_vat
             payout_batch_tx_counts[payout_id] = payout_batch_tx_counts.get(payout_id, 0) + 1
 
         if not oid:
@@ -284,6 +306,7 @@ def reconcile_gateways(
                 "payout_id": payout_id,
                 "tx_ids": [],
                 "settlement_date": settle_date,
+                "provider_invoice_date": prov_inv_date,
                 "rows": 0,
             },
         )
@@ -296,11 +319,12 @@ def reconcile_gateways(
             agg["payout_id"] = payout_id
         if settle_date and not agg["settlement_date"]:
             agg["settlement_date"] = settle_date
+        if prov_inv_date and not agg["provider_invoice_date"]:
+            agg["provider_invoice_date"] = prov_inv_date
         if tx_id:
             agg["tx_ids"].append(tx_id)  # type: ignore[union-attr]
         agg["rows"] = int(agg["rows"]) + 1  # type: ignore[arg-type]
 
-    # Per-payout batch invariant assertion (supports negative clawback & zero-tx payouts explicitly)
     for pid, summary_amt in payout_batch_summaries.items():
         tx_cnt = payout_batch_tx_counts.get(pid, 0)
         tx_sum = q2(payout_batch_tx_sums.get(pid, ZERO))
@@ -325,19 +349,34 @@ def reconcile_gateways(
                 "variance": f"{diff:.2f}",
             })
             variance_total += abs(diff)
+        if pid in payout_reported_fees:
+            fee_diff = q2(payout_reported_fees[pid] - q2(payout_batch_fee_sums.get(pid, ZERO)))
+            if abs(fee_diff) > Decimal("0.01"):
+                discrepancies.append({
+                    "order_id": pid,
+                    "gateway": "BatchControl",
+                    "issue": "Payout fee sum mismatch vs reported fee",
+                    "order_total": f"{q2(payout_batch_fee_sums.get(pid, ZERO)):.2f}",
+                    "settled_gross": f"{payout_reported_fees[pid]:.2f}",
+                    "variance": f"{fee_diff:.2f}",
+                })
+                variance_total += abs(fee_diff)
 
     order_rows, _ = read_csv_rows(orders_path)
     journal: list[dict[str, str]] = []
     datev_lines: list[dict[str, str]] = []
+    seen_belegfeld_1: set[str] = set()
     matched = 0
     missing = 0
     skipped_idempotent = 0
+    adjustments_posted = 0
     negative_clawbacks = 0
     total_net_settled = ZERO
+    total_gross_sales_credited = ZERO
     total_vat_payable = ZERO
     total_fee_vat = ZERO
     total_rounding = ZERO
-    new_posted_keys: set[str] = set()
+    new_fingerprints: dict[str, str] = {}
 
     for r in order_rows:
         oid = pick(r, ["order_id", "name", "order_number", "id"]).upper()
@@ -371,12 +410,26 @@ def reconcile_gateways(
         payout_id = str(pay["payout_id"] or "")
         tx_ids: list[str] = pay["tx_ids"]  # type: ignore[assignment]
         buchungsdatum = str(pay["settlement_date"] or belegdatum)
+        fee_vat_date = str(pay["provider_invoice_date"] or buchungsdatum)
 
         idem_key = f"{payout_id}:{'+'.join(sorted(tx_ids))}" if (payout_id and tx_ids) else f"{oid}:{buchungsdatum}:{src_hash[:10]}"
-        if idem_key in posted_keys:
-            skipped_idempotent += 1
-            continue
-        new_posted_keys.add(idem_key)
+        row_fp = make_fingerprint(settled_gross, gw_fee, fee_vat, fx_fee, currency)
+        adjustment_of = ""
+        if idem_key in posted_fingerprints:
+            prev_fp = posted_fingerprints[idem_key]
+            if not prev_fp or prev_fp == row_fp:
+                skipped_idempotent += 1
+                continue
+            adjustment_of = idem_key
+            adjustments_posted += 1
+        new_fingerprints[idem_key] = row_fp
+
+        full_beleg_id = f"{payout_id}:{oid}:{adjustment_of or 'orig'}"
+        belegfeld_1 = make_belegfeld_1(full_beleg_id)
+        if belegfeld_1 in seen_belegfeld_1:
+            raise ValueError(f"Belegfeld 1 hash collision detected for {full_beleg_id}")
+        seen_belegfeld_1.add(belegfeld_1)
+        belegfeld_2 = payout_id or oid
 
         diff = q2(gross_order - settled_gross)
         rounding_adj = ZERO
@@ -398,6 +451,8 @@ def reconcile_gateways(
                 negative_clawbacks += 1
             account_code = chart["refunds"]
         elif abs(diff) > ROUNDING_TOL:
+            if strict_rounding:
+                raise ValueError(f"Strict rounding batch gate failed on {oid}: diff={diff:.2f} exceeds {ROUNDING_TOL:.2f}")
             variance_total += abs(diff)
             discrepancies.append({
                 "order_id": oid,
@@ -424,6 +479,7 @@ def reconcile_gateways(
             net_sales_ex_vat, vat_payable = extract_vat(settled_gross, vat_rate)
 
         total_net_settled += net_payout
+        total_gross_sales_credited += settled_gross
         total_vat_payable += vat_payable
         total_fee_vat += fee_vat
 
@@ -439,23 +495,28 @@ def reconcile_gateways(
             "account_code": account_code,
             "belegdatum": belegdatum,
             "buchungsdatum": buchungsdatum,
+            "provider_invoice_date": fee_vat_date,
+            "belegfeld_1": belegfeld_1,
+            "belegfeld_2": belegfeld_2,
             "clearing_account": chart["clearing"],
             "net_sales_ex_vat": f"{net_sales_ex_vat:.2f}",
             "vat_payable": f"{vat_payable:.2f}",
             "fee_vat": f"{fee_vat:.2f}",
             "rounding_adj": f"{rounding_adj:.2f}",
             "idempotency_key": idem_key,
+            "adjustment_of": adjustment_of,
         })
 
-        # Double-entry DATEV clearing lines (Geldtransit -> Sales/VAT/Fees/FeeVAT/FX)
-        def add_line(contra: str, amt: Decimal, desc: str) -> None:
+        def add_line(contra: str, amt: Decimal, desc: str, booking_dt: str) -> None:
             if amt == ZERO:
                 return
             debit = f"{amt:.2f}" if amt > ZERO else "0.00"
             credit = f"{abs(amt):.2f}" if amt < ZERO else "0.00"
             datev_lines.append({
-                "buchungsdatum": buchungsdatum,
+                "buchungsdatum": booking_dt,
                 "belegdatum": belegdatum,
+                "belegfeld_1": belegfeld_1,
+                "belegfeld_2": belegfeld_2,
                 "reference": oid,
                 "payout_id": payout_id,
                 "clearing_account": chart["clearing"],
@@ -465,14 +526,15 @@ def reconcile_gateways(
                 "currency": currency.upper(),
                 "description": desc,
                 "idempotency_key": idem_key,
+                "adjustment_of": adjustment_of,
             })
 
-        add_line(account_code, net_sales_ex_vat, f"{gw} net sales ex-VAT")
-        add_line(chart["vat_payable"], vat_payable, f"{gw} EU VAT payable (Umsatzsteuer)")
-        add_line(chart["fee_expense"], -gw_fee, f"{gw} payment processing fee")
-        add_line(chart["fee_input_vat"], -fee_vat, f"{gw} reclaimable input VAT on fees")
-        add_line(chart["fx_loss"], -fx_fee, f"{gw} FX conversion spread loss")
-        add_line(chart["rounding"], rounding_adj, f"{gw} multi-currency rounding residue")
+        add_line(account_code, net_sales_ex_vat, f"{gw} net sales ex-VAT", buchungsdatum)
+        add_line(chart["vat_payable"], vat_payable, f"{gw} EU VAT payable (Umsatzsteuer)", buchungsdatum)
+        add_line(chart["fee_expense"], -gw_fee, f"{gw} payment processing fee", fee_vat_date)
+        add_line(chart["fee_input_vat"], -fee_vat, f"{gw} reclaimable input VAT on fees (Leistungsdatum)", fee_vat_date)
+        add_line(chart["fx_loss"], -fx_fee, f"{gw} FX conversion spread loss", buchungsdatum)
+        add_line(chart["rounding"], rounding_adj, f"{gw} multi-currency rounding residue", buchungsdatum)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     j_path = out_dir / "xero_exact_datev_journal.csv"
@@ -481,8 +543,9 @@ def reconcile_gateways(
             f,
             fieldnames=[
                 "date", "reference", "gateway", "currency", "gross_sales", "gateway_fee", "fx_fee",
-                "net_bank_deposit", "account_code", "belegdatum", "buchungsdatum", "clearing_account",
-                "net_sales_ex_vat", "vat_payable", "fee_vat", "rounding_adj", "idempotency_key",
+                "net_bank_deposit", "account_code", "belegdatum", "buchungsdatum", "provider_invoice_date",
+                "belegfeld_1", "belegfeld_2", "clearing_account", "net_sales_ex_vat", "vat_payable",
+                "fee_vat", "rounding_adj", "idempotency_key", "adjustment_of",
             ],
         )
         w.writeheader()
@@ -493,8 +556,9 @@ def reconcile_gateways(
         w = csv.DictWriter(
             f,
             fieldnames=[
-                "buchungsdatum", "belegdatum", "reference", "payout_id", "clearing_account",
-                "contra_account", "debit", "credit", "currency", "description", "idempotency_key",
+                "buchungsdatum", "belegdatum", "belegfeld_1", "belegfeld_2", "reference", "payout_id",
+                "clearing_account", "contra_account", "debit", "credit", "currency", "description",
+                "idempotency_key", "adjustment_of",
             ],
         )
         w.writeheader()
@@ -508,28 +572,39 @@ def reconcile_gateways(
 
     if state_file:
         state_file.parent.mkdir(parents=True, exist_ok=True)
-        all_keys = sorted(posted_keys | new_posted_keys)
+        merged_fp = dict(posted_fingerprints)
+        merged_fp.update(new_fingerprints)
         state_file.write_text(
-            json.dumps({"source_file_hash": src_hash, "posted_keys": all_keys}, indent=2) + "\n",
+            json.dumps({
+                "source_file_hash": src_hash,
+                "posted_keys": sorted(merged_fp.keys()),
+                "posted_fingerprints": merged_fp,
+            }, indent=2) + "\n",
             encoding="utf-8",
         )
 
     summary = {
-        "version": "2.0",
+        "version": "2.1",
         "currency": currency.upper(),
         "chart_of_accounts": chart_of_accounts.lower(),
         "clearing_account": chart["clearing"],
+        "belegfeld_1_unique": True,
         "source_file_hash": src_hash,
         "matched_clean": matched,
         "missing_payouts": missing,
         "negative_clawbacks": negative_clawbacks,
         "skipped_idempotent": skipped_idempotent,
+        "adjustments_posted": adjustments_posted,
         "total_discrepancies": len(discrepancies),
         "total_variance_flagged": float(q2(variance_total)),
         "total_net_settled": float(q2(total_net_settled)),
         "total_vat_payable": float(q2(total_vat_payable)),
         "total_reclaimable_fee_vat": float(q2(total_fee_vat)),
         "total_rounding_adj": float(q2(total_rounding)),
+        "clearing_check": {
+            "total_geldtransit_net": float(q2(total_net_settled)),
+            "total_gross_sales_credited": float(q2(total_gross_sales_credited)),
+        },
         "journal_csv": str(j_path),
         "datev_clearing_csv": str(datev_path),
         "discrepancies_csv": str(d_path),
@@ -548,6 +623,7 @@ def main() -> None:
     p.add_argument("--vat-rate-pct", default=0.0, type=float, help="Default included B2C VAT rate percent (e.g. 19.0 for DE)")
     p.add_argument("--fee-vat-pct", default=0.0, type=float, help="Default reclaimable VAT percent inside gateway fees")
     p.add_argument("--state-file", default=None, type=pathlib.Path, help="Optional JSON state ledger for idempotent reruns")
+    p.add_argument("--strict-rounding", action="store_true", help="Fail closed without writing files if any matched paid order diff > 0.05")
     args = p.parse_args()
     print(
         json.dumps(
@@ -560,6 +636,7 @@ def main() -> None:
                 vat_rate_pct=args.vat_rate_pct,
                 fee_vat_pct=args.fee_vat_pct,
                 state_file=args.state_file,
+                strict_rounding=args.strict_rounding,
             ),
             indent=2,
         )
