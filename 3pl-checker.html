@@ -33,15 +33,9 @@
       --amber: #E58A3A;
       --amber-hover: #F29B4E;
       --sage: #4FB290;
-      --paper: #FDFCFA;
-      --paper-ink: #121315;
-      --paper-muted: #5A5B58;
-      --cobalt: #1546E8;
-      --vermilion: #D9381E;
-      --amber-ink: #8C4A0B;
+      --coral: #F06449;
       --font-display: "Instrument Serif", Georgia, serif;
       --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --t-body: 1rem;
       --t-sm: 0.875rem;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -267,86 +261,78 @@
       top: 96px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      padding: 26px 24px 28px;
-      border-radius: 12px;
-      background: radial-gradient(circle at 50% 0%, #1C2029 0%, #0A0B0E 100%);
+      align-items: stretch;
+    }
+    .stmt-card {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(21, 24, 31, 0.96) 0%, rgba(12, 14, 19, 0.99) 100%);
       border: 1px solid var(--line-strong);
-      border-top: 1px solid rgba(229, 138, 58, 0.42);
-      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55);
+      border-top: 2px solid var(--amber);
+      border-radius: 10px;
+      padding: 28px 28px 24px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.5);
     }
-    .receipt-slot {
-      width: 100%;
-      max-width: 420px;
-      height: 14px;
-      background: linear-gradient(180deg, #2A2F3A 0%, #090A0D 100%);
-      border-radius: 7px 7px 2px 2px;
-      position: relative;
-      z-index: 3;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.65);
+    .stmt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
     }
-    .receipt-wrap {
-      width: 100%;
-      max-width: 392px;
-      margin-top: -3px;
-      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.58));
-      position: relative;
-      z-index: 2;
+    .stmt-brand { font-size: 1rem; font-weight: 600; color: var(--ink); line-height: 1.3; }
+    .stmt-doc { font-size: 0.75rem; letter-spacing: 0.04em; color: var(--muted); margin-top: 3px; }
+    .stmt-meta { font-size: 0.8125rem; color: var(--muted); text-align: right; white-space: nowrap; }
+    .stmt-hero {
+      padding: 22px 0 20px;
+      border-bottom: 1px solid var(--line);
     }
-    .tooth-edge { display: block; width: 100%; height: 12px; }
-    .paper-body {
-      background: var(--paper);
-      color: var(--paper-ink);
-      font-family: var(--font-mono);
-      padding: 22px 24px 24px;
+    .stmt-hero-lbl { font-size: var(--t-sm); color: var(--muted); }
+    .stmt-figure {
+      font-family: var(--font-display);
+      font-size: clamp(2.9rem, 4.4vw, 3.7rem);
+      font-weight: 400;
+      line-height: 0.96;
+      letter-spacing: -0.025em;
+      color: var(--amber);
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
     }
-    .r-brand-head {
-      text-align: center;
-      padding-bottom: 14px;
-      border-bottom: 1px dashed #B9B6AE;
-      margin-bottom: 14px;
+    .stmt-kpis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
     }
-    .r-title { font-size: 0.94rem; font-weight: 700; letter-spacing: 0.03em; color: var(--paper-ink); }
-    .r-meta { font-size: 0.78rem; color: var(--paper-muted); margin-top: 3px; }
+    .stmt-kpi-lbl { font-size: 0.8125rem; color: var(--muted); margin-bottom: 4px; }
+    .stmt-kpi-val { display: block; font-size: 1.15rem; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .stmt-ledger { padding-top: 12px; }
     .r-row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 10px;
-      font-size: 0.8rem;
-      padding: 5px 0;
+      gap: 12px;
+      font-size: var(--t-sm);
+      padding: 7px 0;
     }
-    .r-row .lbl { color: #26272B; }
-    .r-row .num { font-weight: 600; white-space: nowrap; color: var(--paper-ink); }
-    .r-row.red .num { color: var(--vermilion); font-weight: 700; }
-    .r-total {
-      border-top: 2px solid var(--paper-ink);
-      border-bottom: 2px solid var(--paper-ink);
-      margin: 12px 0;
-      padding: 11px 0;
+    .r-row .lbl { color: #B7B9B4; }
+    .r-row .num { font-weight: 600; white-space: nowrap; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .r-row.red .num { color: var(--coral); }
+    .r-foot {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--paper-ink);
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
     }
-    .r-total .num { color: var(--cobalt); }
-    .r-barcode {
-      display: flex;
-      justify-content: center;
-      gap: 2px;
-      margin: 14px 0 8px;
-      height: 26px;
-      opacity: 0.85;
-    }
-    .r-barcode span { display: block; height: 100%; background: var(--paper-ink); }
-    .r-foot { text-align: center; font-size: 0.7rem; color: var(--paper-muted); }
 
     .btn-download {
-      margin-top: 20px;
+      margin-top: 16px;
       width: 100%;
-      max-width: 392px;
       padding: 14px 20px;
       background: var(--amber);
       color: #0B0C0F;
@@ -363,7 +349,6 @@
     .btn-csv {
       margin-top: 10px;
       width: 100%;
-      max-width: 392px;
       padding: 11px 16px;
       background: rgba(21, 24, 31, 0.85);
       color: var(--ink);
@@ -386,8 +371,7 @@
     .handoff-card {
       margin-top: 12px;
       width: 100%;
-      max-width: 392px;
-      padding: 16px 18px;
+      padding: 18px 20px;
       background: rgba(16, 18, 22, 0.96);
       border: 1px solid rgba(229, 138, 58, 0.42);
       border-top: 2px solid var(--amber);
@@ -432,10 +416,9 @@
         border-top: 1px solid var(--line);
         font-size: 0.8125rem;
       }
-      .r-foot { font-size: 0.64rem; }
       main { grid-template-columns: 1fr; padding: 28px 18px 60px; gap: 36px; }
-      .receipt-col { position: static; padding: 20px 14px 24px; }
-      .paper-body { padding: 18px 16px 20px; }
+      .receipt-col { position: static; }
+      .stmt-card { padding: 22px 18px 20px; }
       .segmented, .ledger { max-width: 100%; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -443,13 +426,16 @@
     }
 
     @media print {
-      @page { size: auto; margin: 12mm; }
-      html, body { background: #FFFFFF !important; color: #121315 !important; }
-      .grain, header, main > section, .receipt-slot, .tooth-edge, .btn-download, .btn-csv, .dl-status, .handoff-card { display: none !important; }
+      @page { size: auto; margin: 14mm; }
+      html, body { background: #FFFFFF !important; color: #121315 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .grain, header, main > section, .btn-download, .btn-csv, .dl-status, .handoff-card { display: none !important; }
       main { display: block !important; padding: 0 !important; }
-      .receipt-col { position: static !important; display: flex !important; justify-content: center !important; background: #FFFFFF !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
-      .receipt-wrap { max-width: 420px !important; margin: 0 auto !important; filter: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .paper-body { border: 1.5px solid #121315 !important; border-top: 4px solid #121315 !important; border-bottom: 4px solid #121315 !important; }
+      .receipt-col { position: static !important; max-width: 520px !important; margin: 0 auto !important; }
+      .stmt-card { background: #FFFFFF !important; border: 1.5px solid #121315 !important; border-top: 4px solid #121315 !important; box-shadow: none !important; }
+      .stmt-brand, .stmt-figure, .stmt-kpi-val, .r-row .num { color: #121315 !important; }
+      .stmt-doc, .stmt-meta, .stmt-hero-lbl, .stmt-kpi-lbl, .r-row .lbl, .r-foot { color: #4A4C49 !important; }
+      .r-row.red .num { color: #B92B14 !important; }
+      .stmt-head, .stmt-hero, .stmt-kpis, .r-foot { border-color: #D4D1C8 !important; }
     }
   </style>
 </head>
@@ -523,40 +509,45 @@
       </p>
     </section>
 
-    <aside class="receipt-col" aria-label="Carrier dispute estimate slip">
-      <div class="receipt-slot" aria-hidden="true"></div>
-      <div class="receipt-wrap">
-        <svg class="tooth-edge" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">
-          <polygon fill="#FDFCFA" points="0,12 10,0 20,12 30,0 40,12 50,0 60,12 70,0 80,12 90,0 100,12 110,0 120,12 130,0 140,12 150,0 160,12 170,0 180,12 190,0 200,12 210,0 220,12 230,0 240,12 250,0 260,12 270,0 280,12 290,0 300,12 310,0 320,12 330,0 340,12 350,0 360,12 370,0 380,12 390,0 400,12" />
-        </svg>
-        <div class="paper-body">
-          <div class="r-brand-head">
-            <div class="r-title">CARRIER DISPUTE ESTIMATE SLIP</div>
-            <div class="r-meta" id="s-store">NORDIC GOODS GMBH</div>
-            <div class="r-meta" id="s-carrier">DHL / DPD (EU)</div>
+    <aside class="receipt-col" aria-label="Carrier dispute estimate statement">
+      <div class="stmt-card">
+        <div class="stmt-head">
+          <div>
+            <div class="stmt-brand" id="s-store">Nordic Goods GmbH</div>
+            <div class="stmt-doc">CARRIER DISPUTE ESTIMATE SLIP</div>
           </div>
-
-          <div class="r-row"><span class="lbl">MONTHLY SHIPPING SPEND</span><span class="num" id="s-spend">€26,000</span></div>
-          <div class="r-row red"><span class="lbl" id="lbl-dim">DIM-WEIGHT &amp; SURCHARGES (4.5%)</span><span class="num" id="s-dim">+€1,170</span></div>
-          <div class="r-row red"><span class="lbl" id="lbl-lost">LATE / LOST SLA CLAIMS (1.5%)</span><span class="num" id="s-lost">+€390</span></div>
-
-          <div class="r-total">
-            <span>MONTHLY RECOVERABLE</span>
-            <span class="num" id="s-mo">€1,560</span>
-          </div>
-
-          <div class="r-row"><span class="lbl">ANNUAL RECOVERABLE</span><strong id="s-yr">€18,720</strong></div>
-          <div class="r-row"><span class="lbl">PAYBACK ON 3PL BUILD</span><strong id="s-pay">1.4 months</strong></div>
-
-          <div class="r-barcode" id="s-barcode" aria-hidden="true"></div>
-          <div class="r-foot">akio-data-ops.vercel.app/3pl-checker.html</div>
+          <div class="stmt-meta" id="s-carrier">DHL / DPD (EU)</div>
         </div>
-        <svg class="tooth-edge" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">
-          <polygon fill="#FDFCFA" points="0,0 10,12 20,0 30,12 40,0 50,12 60,0 70,12 80,0 90,12 100,0 110,12 120,0 130,12 140,0 150,12 160,0 170,12 180,0 190,12 200,0 210,12 220,0 230,12 240,0 250,12 260,0 270,12 280,0 290,12 300,0 310,12 320,0 330,12 340,0 350,12 360,0 370,12 380,0 390,12 400,0" />
-        </svg>
+
+        <div class="stmt-hero">
+          <div class="stmt-hero-lbl">Estimated monthly recoverable</div>
+          <div class="stmt-figure" id="s-mo">€1,560</div>
+        </div>
+
+        <div class="stmt-kpis">
+          <div>
+            <div class="stmt-kpi-lbl">Annual recoverable</div>
+            <strong class="stmt-kpi-val" id="s-yr">€18,720</strong>
+          </div>
+          <div>
+            <div class="stmt-kpi-lbl">Payback on 3PL build</div>
+            <strong class="stmt-kpi-val" id="s-pay">1.4 months</strong>
+          </div>
+        </div>
+
+        <div class="stmt-ledger">
+          <div class="r-row"><span class="lbl">Monthly shipping spend</span><span class="num" id="s-spend">€26,000</span></div>
+          <div class="r-row red"><span class="lbl" id="lbl-dim">Dim-weight and surcharges (4.5%)</span><span class="num" id="s-dim">+€1,170</span></div>
+          <div class="r-row red"><span class="lbl" id="lbl-lost">Late or lost SLA claims (1.5%)</span><span class="num" id="s-lost">+€390</span></div>
+        </div>
+
+        <div class="r-foot">
+          <span>Akio Devenish</span>
+          <span>akio-data-ops.vercel.app/3pl-checker.html</span>
+        </div>
       </div>
 
-      <button type="button" class="btn-download" id="btn-png">Download Dispute Slip PNG (1080x1350)</button>
+      <button type="button" class="btn-download" id="btn-png">Download Statement PNG (1080x1350)</button>
       <button type="button" class="btn-csv" id="btn-csv">Download Sample Carrier Dispute CSV</button>
       <div class="dl-status" id="dl-status" role="status" aria-live="polite"></div>
 
@@ -596,16 +587,7 @@
     let carrierName = PRESETS.dhl.name;
     const sym = () => (activeCurrency === "EUR" ? "€" : "$");
     const fmt = (n) => sym() + Math.round(Math.abs(n)).toLocaleString("en-US");
-    const todayStr = new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }).toUpperCase();
-
-    const barPattern = [2,1,3,1,1,2,4,1,2,1,1,3,2,1,2,2,1,4,1,2,1,3,1,1,2,2,1,3,2,1,1,2,4,1,2,1,3,1];
-    const barWrap = $("s-barcode");
-    barPattern.forEach((w, i) => {
-      const s = document.createElement("span");
-      s.style.width = w + "px";
-      s.style.opacity = i % 2 === 0 ? "1" : "0";
-      barWrap.appendChild(s);
-    });
+    const todayStr = new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
 
     function compute() {
       const store = ($("in-store").value || "Sample Operations").trim();
@@ -627,12 +609,12 @@
       $("val-dim").textContent = dimPct.toFixed(1) + "%";
       $("val-lost").textContent = lostPct.toFixed(1) + "%";
 
-      $("s-store").textContent = store.toUpperCase();
-      $("s-carrier").textContent = carrierName + " | " + todayStr;
+      $("s-store").textContent = store;
+      $("s-carrier").textContent = carrierName;
       $("s-spend").textContent = fmt(spend);
-      $("lbl-dim").textContent = "DIM-WEIGHT & SURCHARGES (" + dimPct.toFixed(1) + "%)";
+      $("lbl-dim").textContent = "Dim-weight and surcharges (" + dimPct.toFixed(1) + "%)";
       $("s-dim").textContent = "+" + fmt(dimAmt);
-      $("lbl-lost").textContent = "LATE / LOST SLA CLAIMS (" + lostPct.toFixed(1) + "%)";
+      $("lbl-lost").textContent = "Late or lost SLA claims (" + lostPct.toFixed(1) + "%)";
       $("s-lost").textContent = "+" + fmt(lostAmt);
       $("s-mo").textContent = fmt(mo);
       $("s-yr").textContent = fmt(yr);
@@ -648,26 +630,6 @@
       return { store, parcels, avg, dimPct, lostPct, spend, dimAmt, lostAmt, mo, yr, payback };
     }
 
-    function drawSerratedEdge(ctx, x, y, width, toothH, teeth, flipDown) {
-      const step = width / teeth;
-      ctx.beginPath();
-      if (!flipDown) {
-        ctx.moveTo(x, y + toothH);
-        for (let i = 0; i < teeth; i++) {
-          ctx.lineTo(x + step * i + step / 2, y);
-          ctx.lineTo(x + step * (i + 1), y + toothH);
-        }
-      } else {
-        ctx.moveTo(x, y);
-        for (let i = 0; i < teeth; i++) {
-          ctx.lineTo(x + step * i + step / 2, y + toothH);
-          ctx.lineTo(x + step * (i + 1), y);
-        }
-      }
-      ctx.closePath();
-      ctx.fill();
-    }
-
     function downloadPng() {
       const d = compute();
       const canvas = document.createElement("canvas");
@@ -677,89 +639,103 @@
 
       ctx.fillStyle = "#08090B";
       ctx.fillRect(0, 0, 1080, 1350);
-      ctx.fillStyle = "#262B36";
-      ctx.fillRect(140, 88, 800, 26);
 
-      const rx = 180, ry = 108, rw = 720, toothH = 18, bodyH = 1070;
-      ctx.save();
-      ctx.shadowColor = "rgba(0, 0, 0, 0.52)";
-      ctx.shadowBlur = 46;
-      ctx.shadowOffsetY = 24;
-      ctx.fillStyle = "#FDFCFA";
-      ctx.fillRect(rx, ry + toothH, rw, bodyH);
-      drawSerratedEdge(ctx, rx, ry, rw, toothH, 36, false);
-      drawSerratedEdge(ctx, rx, ry + toothH + bodyH, rw, toothH, 36, true);
-      ctx.restore();
-
-      const mono = "ui-monospace, Consolas, Menlo, monospace";
-      const padX = rx + 62, rightX = rx + rw - 62;
-      let y = ry + 110;
-
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#121315";
-      ctx.font = "700 30px " + mono;
-      ctx.fillText("CARRIER DISPUTE ESTIMATE SLIP", 540, y);
-      y += 42;
-      ctx.fillStyle = "#5A5B58";
-      ctx.font = "500 22px " + mono;
-      ctx.fillText(d.store.toUpperCase(), 540, y);
-      y += 34;
-      ctx.fillText(carrierName.toUpperCase() + " | " + todayStr, 540, y);
-
-      y += 42;
-      ctx.strokeStyle = "#B9B6AE";
-      ctx.setLineDash([8, 8]);
+      const cx = 84, cy = 110, cw = 912, ch = 1130;
+      const grad = ctx.createLinearGradient(0, cy, 0, cy + ch);
+      grad.addColorStop(0, "#15181F");
+      grad.addColorStop(1, "#0C0E13");
+      ctx.fillStyle = grad;
+      ctx.fillRect(cx, cy, cw, ch);
+      ctx.strokeStyle = "rgba(243, 242, 238, 0.16)";
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(rightX, y); ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.strokeRect(cx, cy, cw, ch);
+      ctx.fillStyle = "#E58A3A";
+      ctx.fillRect(cx, cy, cw, 5);
 
-      function line(lbl, val, color, bold) {
-        y += 70;
+      const serif = '"Instrument Serif", Georgia, serif';
+      const sans = '"Plus Jakarta Sans", -apple-system, sans-serif';
+      const padX = cx + 64, rightX = cx + cw - 64;
+      let y = cy + 82;
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#F3F2EE";
+      ctx.font = "600 30px " + sans;
+      ctx.fillText(d.store, padX, y);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#A1A4A0";
+      ctx.font = "500 22px " + sans;
+      ctx.fillText(todayStr, rightX, y);
+
+      y += 34;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#A1A4A0";
+      ctx.font = "400 22px " + sans;
+      ctx.fillText("Carrier dispute estimate | " + carrierName, padX, y);
+
+      y += 40;
+      ctx.strokeStyle = "rgba(243, 242, 238, 0.12)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(rightX, y); ctx.stroke();
+
+      y += 58;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#A1A4A0";
+      ctx.font = "500 24px " + sans;
+      ctx.fillText("Estimated monthly recoverable", padX, y);
+
+      y += 116;
+      ctx.fillStyle = "#E58A3A";
+      ctx.font = "400 112px " + serif;
+      ctx.fillText(fmt(d.mo), padX, y);
+
+      y += 48;
+      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(rightX, y); ctx.stroke();
+
+      const midX = padX + (rightX - padX) / 2;
+      y += 52;
+      ctx.fillStyle = "#A1A4A0";
+      ctx.font = "400 22px " + sans;
+      ctx.fillText("Annual recoverable", padX, y);
+      ctx.fillText("Payback on 3PL build", midX, y);
+      y += 46;
+      ctx.fillStyle = "#F3F2EE";
+      ctx.font = "600 34px " + sans;
+      ctx.fillText(fmt(d.yr), padX, y);
+      ctx.fillText(d.payback.toFixed(1) + " months", midX, y);
+
+      y += 46;
+      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(rightX, y); ctx.stroke();
+
+      function line(lbl, val, color) {
+        y += 74;
         ctx.textAlign = "left";
-        ctx.fillStyle = bold ? "#121315" : "#26272B";
-        ctx.font = (bold ? "700" : "500") + " 24px " + mono;
+        ctx.fillStyle = "#B7B9B4";
+        ctx.font = "400 25px " + sans;
         ctx.fillText(lbl, padX, y);
         ctx.textAlign = "right";
         ctx.fillStyle = color;
-        ctx.font = "700 26px " + mono;
+        ctx.font = "600 26px " + sans;
         ctx.fillText(val, rightX, y);
       }
 
-      line("MONTHLY PARCELS", d.parcels.toLocaleString("en-US"), "#121315", false);
-      line("MONTHLY SHIPPING SPEND", fmt(d.spend), "#121315", false);
-      line("DIM-WEIGHT & SURCHARGES (" + d.dimPct.toFixed(1) + "%)", "+" + fmt(d.dimAmt), "#D9381E", false);
-      line("LATE / LOST SLA CLAIMS (" + d.lostPct.toFixed(1) + "%)", "+" + fmt(d.lostAmt), "#D9381E", false);
+      line("Monthly parcels shipped", d.parcels.toLocaleString("en-US"), "#F3F2EE");
+      line("Monthly shipping spend", fmt(d.spend), "#F3F2EE");
+      line("Dim-weight and surcharges (" + d.dimPct.toFixed(1) + "%)", "+" + fmt(d.dimAmt), "#F06449");
+      line("Late or lost SLA claims (" + d.lostPct.toFixed(1) + "%)", "+" + fmt(d.lostAmt), "#F06449");
 
-      y += 46;
-      ctx.strokeStyle = "#121315";
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(rightX, y); ctx.stroke();
-
-      y += 66;
-      ctx.textAlign = "left"; ctx.fillStyle = "#121315"; ctx.font = "700 29px " + mono;
-      ctx.fillText("MONTHLY RECOVERABLE", padX, y);
-      ctx.textAlign = "right"; ctx.fillStyle = "#1546E8"; ctx.font = "700 34px " + mono;
-      ctx.fillText(fmt(d.mo), rightX, y);
-
-      y += 38;
-      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(rightX, y); ctx.stroke();
-
-      line("ANNUAL RECOVERABLE", fmt(d.yr), "#121315", true);
-      line("PAYBACK ON 3PL BUILD", d.payback.toFixed(1) + " months", "#121315", false);
-
-      y += 88;
-      const totalBarW = barPattern.reduce((a, b) => a + b * 4, 0);
-      let bx = 540 - totalBarW / 2;
-      ctx.fillStyle = "#121315";
-      barPattern.forEach((w, i) => { if (i % 2 === 0) ctx.fillRect(bx, y, w * 4, 48); bx += w * 4; });
-
-      y += 82;
-      ctx.textAlign = "center"; ctx.fillStyle = "#5A5B58"; ctx.font = "500 20px " + mono;
-      ctx.fillText("akio-data-ops.vercel.app/3pl-checker.html", 540, y);
+      const footY = cy + ch - 46;
+      ctx.strokeStyle = "rgba(243, 242, 238, 0.12)";
+      ctx.beginPath(); ctx.moveTo(padX, footY - 40); ctx.lineTo(rightX, footY - 40); ctx.stroke();
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#A1A4A0";
+      ctx.font = "500 20px " + sans;
+      ctx.fillText("Akio Devenish", padX, footY);
+      ctx.textAlign = "right";
+      ctx.fillText("akio-data-ops.vercel.app/3pl-checker.html", rightX, footY);
 
       const link = document.createElement("a");
       const slug = d.store.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "carrier";
-      link.download = "3pl-dispute-slip-" + slug + "-" + activeCurrency.toLowerCase() + ".png";
+      link.download = "3pl-dispute-statement-" + slug + "-" + activeCurrency.toLowerCase() + ".png";
       link.href = canvas.toDataURL("image/png");
       link.click();
       $("dl-status").textContent = "Saved " + link.download;

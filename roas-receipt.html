@@ -33,15 +33,9 @@
       --amber: #E58A3A;
       --amber-hover: #F29B4E;
       --sage: #4FB290;
-      --paper: #FDFCFA;
-      --paper-ink: #121315;
-      --paper-muted: #5A5B58;
-      --cobalt: #1546E8;
-      --vermilion: #D9381E;
-      --amber-ink: #8C4A0B;
+      --coral: #F06449;
       --font-display: "Instrument Serif", Georgia, serif;
       --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --t-body: 1rem;
       --t-sm: 0.875rem;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -308,191 +302,168 @@
     }
     .helper-note a:hover { color: var(--amber); border-bottom-color: var(--amber); }
 
-    /* Right column: recessed obsidian atelier stage holding tactile thermal paper */
+    /* Right column: Dark Obsidian Financial Statement */
     .receipt-col {
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: stretch;
       position: sticky;
       top: 96px;
-      padding: 26px 24px 28px;
-      border-radius: 12px;
-      background: radial-gradient(circle at 50% 0%, #1C2029 0%, #0A0B0E 100%);
+    }
+    .stmt-card {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(21, 24, 31, 0.96) 0%, rgba(12, 14, 19, 0.99) 100%);
       border: 1px solid var(--line-strong);
-      border-top: 1px solid rgba(229, 138, 58, 0.42);
-      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55);
+      border-top: 2px solid var(--sage);
+      border-radius: 10px;
+      padding: 28px 28px 24px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.5);
+      transition: border-top-color 200ms var(--ease);
     }
-    .receipt-slot {
-      width: 100%;
-      max-width: 420px;
-      height: 14px;
-      background: linear-gradient(180deg, #2A2F3A 0%, #090A0D 100%);
-      border-radius: 8px 8px 2px 2px;
-      position: relative;
-      z-index: 3;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.65);
+    .stmt-card.thin { border-top-color: var(--amber); }
+    .stmt-card.bleed { border-top-color: var(--coral); }
+    .stmt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
     }
-    .receipt-wrap {
-      width: 100%;
-      max-width: 392px;
-      margin-top: -4px;
-      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.58));
-      position: relative;
-      z-index: 2;
+    .stmt-brand {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
     }
-    .tooth-edge {
-      display: block;
-      width: 100%;
-      height: 12px;
+    .stmt-doc {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-top: 2px;
     }
-    .paper-body {
-      background: var(--paper);
-      color: var(--paper-ink);
-      font-family: var(--font-mono);
-      padding: 22px 24px 24px;
-      position: relative;
-      overflow: hidden;
+    .stmt-date {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      white-space: nowrap;
     }
-    .r-brand-head {
-      text-align: center;
-      padding-bottom: 14px;
-      border-bottom: 1px dashed #B9B6AE;
-      margin-bottom: 14px;
+    .stmt-hero {
+      padding: 22px 0 20px;
+      border-bottom: 1px solid var(--line);
     }
-    .r-title {
-      font-size: 0.94rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      color: var(--paper-ink);
-    }
-    .r-meta {
-      font-size: 0.79rem;
-      color: var(--paper-muted);
-      margin-top: 4px;
-    }
-    .r-row {
+    .stmt-hero-top {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 10px;
-      font-size: 0.8rem;
-      padding: 5px 0;
+      gap: 12px;
     }
-    .r-row .lbl { color: #26272B; }
-    .r-row .num { font-weight: 600; white-space: nowrap; color: var(--paper-ink); }
-    .r-row.neg .num { color: var(--vermilion); }
-    .r-row.pos .num { color: var(--cobalt); }
-    .r-row.sub {
-      border-top: 1px dashed #B9B6AE;
-      margin-top: 6px;
-      padding-top: 10px;
-      font-weight: 700;
-    }
-    .r-total {
-      border-top: 2px solid var(--paper-ink);
-      border-bottom: 2px solid var(--paper-ink);
-      margin-top: 12px;
-      padding: 12px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--paper-ink);
-    }
-    .r-total .num.pos { color: var(--cobalt); }
-    .r-total .num.neg { color: var(--vermilion); }
-    .r-compare {
-      margin-top: 12px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.79rem;
-      color: var(--paper-ink);
-      padding-bottom: 11px;
-      border-bottom: 1px dashed #B9B6AE;
-    }
-    .r-stamp-zone {
-      min-height: 74px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px 0 6px;
+    .stmt-hero-lbl {
+      font-size: var(--t-sm);
+      color: var(--muted);
     }
     .stamp {
-      display: inline-block;
-      padding: 6px 16px;
-      border: 3px solid var(--cobalt);
-      color: var(--cobalt);
-      font-family: var(--font-mono);
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      transform: rotate(-7deg);
-      border-radius: 3px;
-      transition: color 180ms var(--ease), border-color 180ms var(--ease), transform 180ms var(--ease);
+      font-size: var(--t-sm);
+      font-weight: 600;
+      color: var(--sage);
+      transition: color 180ms var(--ease);
     }
-    .stamp.thin {
-      color: var(--amber-ink);
-      border-color: var(--amber-ink);
+    .stamp.thin { color: var(--amber); }
+    .stamp.bleed { color: var(--coral); }
+    .stmt-figure {
+      font-family: var(--font-display);
+      font-size: clamp(2.9rem, 4.4vw, 3.7rem);
+      font-weight: 400;
+      line-height: 0.96;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
     }
-    .stamp.bleed {
-      color: var(--vermilion);
-      border-color: var(--vermilion);
-    }
-    .r-barcode {
-      display: flex;
-      justify-content: center;
-      gap: 2px;
-      margin: 10px 0 8px;
-      height: 26px;
-      opacity: 0.85;
-    }
-    .r-barcode span {
-      display: block;
-      height: 100%;
-      background: var(--paper-ink);
-    }
-    .r-foot {
-      text-align: center;
-      font-size: 0.7rem;
-      color: var(--paper-muted);
-    }
+    .stmt-figure.neg { color: var(--coral); }
     .r-delta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-      padding: 5px 8px;
-      border-radius: 3px;
-      background: rgba(18, 19, 21, 0.05);
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--vermilion);
+      gap: 10px;
+      margin-top: 14px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: rgba(243, 242, 238, 0.04);
+      border: 1px solid var(--line);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--coral);
     }
-    .r-delta.pos { color: var(--cobalt); }
+    .r-delta.pos { color: var(--sage); }
     .r-delta[hidden] { display: none; }
     .r-delta-pin {
       appearance: none;
-      border: 1px solid #B9B6AE;
+      border: 1px solid var(--line-strong);
       background: transparent;
-      color: var(--paper-muted);
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
       font-weight: 600;
-      padding: 2px 6px;
-      border-radius: 3px;
+      padding: 3px 9px;
+      border-radius: 4px;
       cursor: pointer;
       white-space: nowrap;
       transition: border-color 150ms var(--ease), color 150ms var(--ease);
     }
-    .r-delta-pin:hover { border-color: var(--paper-ink); color: var(--paper-ink); }
+    .r-delta-pin:hover { border-color: var(--ink); color: var(--ink); }
+    .stmt-kpis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .stmt-kpi-lbl {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stmt-kpi-val {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .stmt-ledger { padding-top: 12px; }
+    .r-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: var(--t-sm);
+      padding: 7px 0;
+    }
+    .r-row .lbl { color: #B7B9B4; }
+    .r-row .num { font-weight: 600; white-space: nowrap; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .r-row.neg .num { color: var(--coral); }
+    .r-row.sub {
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line);
+      margin: 6px 0;
+      padding: 10px 0;
+      font-weight: 600;
+    }
+    .r-row.sub .lbl { color: var(--ink); }
+    .r-foot {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
 
     /* Single primary amber CTA */
     .btn-download {
-      margin-top: 20px;
+      margin-top: 16px;
       width: 100%;
-      max-width: 392px;
       padding: 14px 20px;
       background: var(--amber);
       color: #0B0C0F;
@@ -517,10 +488,9 @@
       min-height: 20px;
     }
     .verdict-cta {
-      margin-top: 14px;
+      margin-top: 12px;
       width: 100%;
-      max-width: 392px;
-      padding: 16px 18px;
+      padding: 18px 20px;
       background: rgba(16, 18, 22, 0.96);
       border: 1px solid rgba(229, 138, 58, 0.42);
       border-top: 2px solid var(--amber);
@@ -528,8 +498,8 @@
       text-align: left;
     }
     .verdict-cta.bleed {
-      border-color: rgba(217, 56, 30, 0.48);
-      border-top-color: var(--vermilion);
+      border-color: rgba(240, 100, 73, 0.48);
+      border-top-color: var(--coral);
     }
     .verdict-cta strong {
       display: block;
@@ -590,14 +560,13 @@
         border-top: 1px solid var(--line);
         font-size: 0.8125rem;
       }
-      .r-foot { font-size: 0.64rem; }
       main {
         grid-template-columns: 1fr;
         padding: 28px 18px 60px;
         gap: 36px;
       }
-      .receipt-col { position: static; padding: 20px 14px 24px; }
-      .paper-body { padding: 18px 16px 20px; }
+      .receipt-col { position: static; }
+      .stmt-card { padding: 22px 18px 20px; }
       .segmented, .ledger { max-width: 100%; }
     }
 
@@ -606,13 +575,19 @@
     }
 
     @media print {
-      @page { size: auto; margin: 12mm; }
-      html, body { background: #FFFFFF !important; color: #121315 !important; }
-      .grain, header, main > section, .receipt-slot, .tooth-edge, .btn-download, .dl-status, .verdict-cta, .r-delta-pin { display: none !important; }
+      @page { size: auto; margin: 14mm; }
+      html, body { background: #FFFFFF !important; color: #121315 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .grain, header, main > section, .btn-download, .dl-status, .verdict-cta, .r-delta-pin { display: none !important; }
       main { display: block !important; padding: 0 !important; }
-      .receipt-col { position: static !important; display: flex !important; justify-content: center !important; background: #FFFFFF !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
-      .receipt-wrap { max-width: 420px !important; margin: 0 auto !important; filter: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .paper-body { border: 1.5px solid #121315 !important; border-top: 4px solid #121315 !important; border-bottom: 4px solid #121315 !important; }
+      .receipt-col { position: static !important; max-width: 520px !important; margin: 0 auto !important; }
+      .stmt-card { background: #FFFFFF !important; border: 1.5px solid #121315 !important; border-top: 4px solid #121315 !important; box-shadow: none !important; }
+      .stmt-brand, .stmt-figure, .stmt-kpi-val, .r-row .num, .r-row.sub .lbl { color: #121315 !important; }
+      .stmt-doc, .stmt-date, .stmt-hero-lbl, .stmt-kpi-lbl, .r-row .lbl, .r-foot { color: #4A4C49 !important; }
+      .r-row.neg .num, .stmt-figure.neg, .stamp.bleed { color: #B92B14 !important; }
+      .stamp { color: #136F52 !important; }
+      .stamp.thin { color: #9A5410 !important; }
+      .stmt-head, .stmt-hero, .stmt-kpis, .r-row.sub, .r-foot, .r-delta { border-color: #D4D1C8 !important; }
+      .r-delta { background: #F5F4F0 !important; }
     }
   </style>
 </head>
@@ -708,60 +683,56 @@
       </p>
     </section>
 
-    <aside class="receipt-col" aria-label="Audit receipt preview">
-      <div class="receipt-slot" aria-hidden="true"></div>
-      <div class="receipt-wrap">
-        <svg class="tooth-edge" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">
-          <polygon fill="#FDFCFA" points="0,12 10,0 20,12 30,0 40,12 50,0 60,12 70,0 80,12 90,0 100,12 110,0 120,12 130,0 140,12 150,0 160,12 170,0 180,12 190,0 200,12 210,0 220,12 230,0 240,12 250,0 260,12 270,0 280,12 290,0 300,12 310,0 320,12 330,0 340,12 350,0 360,12 370,0 380,12 390,0 400,12" />
-        </svg>
-        <div class="paper-body">
-          <div class="r-brand-head">
-            <div class="r-title">MONDAY P&amp;L AUDIT RECEIPT</div>
-            <div class="r-meta" id="r-brand">HARBOR GOODS CO.</div>
-            <div class="r-meta" id="r-date">DEC 27, 2026</div>
+    <aside class="receipt-col" aria-label="Audit statement preview">
+      <div class="stmt-card" id="stmt-card">
+        <div class="stmt-head">
+          <div>
+            <div class="stmt-brand" id="r-brand">Harbor Goods Co.</div>
+            <div class="stmt-doc">Monday P&amp;L audit statement</div>
           </div>
+          <div class="stmt-date" id="r-date">DEC 29, 2026</div>
+        </div>
 
-          <div class="r-row"><span class="lbl">PLATFORM CLAIMED REV</span><span class="num" id="r-claimed">$105,000</span></div>
-          <div class="r-row neg"><span class="lbl" id="lbl-overlap">OVERLAP &amp; DUPES (14%)</span><span class="num" id="r-overlap">-$14,700</span></div>
-          <div class="r-row neg"><span class="lbl" id="lbl-refunds">REFUNDS &amp; RETURNS (11%)</span><span class="num" id="r-refunds">-$9,933</span></div>
-
-          <div class="r-row sub"><span class="lbl">NET BANK REVENUE</span><span class="num" id="r-net">$80,367</span></div>
-
-          <div class="r-row neg"><span class="lbl" id="lbl-cogs">LANDED COGS (34%)</span><span class="num" id="r-cogs">-$27,325</span></div>
-          <div class="r-row neg"><span class="lbl" id="lbl-fees">GATEWAY FEES (3.1%)</span><span class="num" id="r-fees">-$2,491</span></div>
-          <div class="r-row neg"><span class="lbl">MONTHLY AD SPEND</span><span class="num" id="r-spend">-$25,000</span></div>
-
-          <div class="r-total">
-            <span>TRUE CONTRIBUTION</span>
-            <span class="num pos" id="r-contrib">+$25,551</span>
+        <div class="stmt-hero">
+          <div class="stmt-hero-top">
+            <span class="stmt-hero-lbl">True contribution</span>
+            <span class="stamp" id="r-stamp">Scale safe</span>
           </div>
+          <div class="stmt-figure" id="r-contrib">+$25,551</div>
           <div class="r-delta" id="r-delta" hidden>
             <span id="r-delta-txt"></span>
             <button type="button" class="r-delta-pin" id="btn-pin-base" title="Lock current numbers as baseline">Set baseline</button>
           </div>
-
-          <div class="r-compare">
-            <span>CLAIMED VS REAL MER</span>
-            <strong id="r-mer">4.2x -> 3.21x</strong>
-          </div>
-          <div class="r-compare" style="border-bottom: none; padding-bottom: 2px;">
-            <span>CONTRIBUTION MARGIN</span>
-            <strong id="r-cm-pct">31.8%</strong>
-          </div>
-
-          <div class="r-stamp-zone">
-            <div class="stamp" id="r-stamp">SCALE SAFE</div>
-          </div>
-
-          <div class="r-barcode" id="r-barcode" aria-hidden="true"></div>
-          <div class="r-foot">akio-data-ops.vercel.app/roas-receipt.html</div>
         </div>
-        <svg class="tooth-edge" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">
-          <polygon fill="#FDFCFA" points="0,0 10,12 20,0 30,12 40,0 50,12 60,0 70,12 80,0 90,12 100,0 110,12 120,0 130,12 140,0 150,12 160,0 170,12 180,0 190,12 200,0 210,12 220,0 230,12 240,0 250,12 260,0 270,12 280,0 290,12 300,0 310,12 320,0 330,12 340,0 350,12 360,0 370,12 380,0 390,12 400,0" />
-        </svg>
+
+        <div class="stmt-kpis">
+          <div>
+            <div class="stmt-kpi-lbl">Claimed vs real MER</div>
+            <strong class="stmt-kpi-val" id="r-mer">4.2x &rarr; 3.21x</strong>
+          </div>
+          <div>
+            <div class="stmt-kpi-lbl">Contribution margin</div>
+            <strong class="stmt-kpi-val" id="r-cm-pct">31.8%</strong>
+          </div>
+        </div>
+
+        <div class="stmt-ledger">
+          <div class="r-row"><span class="lbl">Platform claimed revenue</span><span class="num" id="r-claimed">$105,000</span></div>
+          <div class="r-row neg"><span class="lbl" id="lbl-overlap">Overlap and duplicates (14%)</span><span class="num" id="r-overlap">-$14,700</span></div>
+          <div class="r-row neg"><span class="lbl" id="lbl-refunds">Refunds and returns (11%)</span><span class="num" id="r-refunds">-$9,933</span></div>
+          <div class="r-row sub"><span class="lbl">Net bank revenue</span><span class="num" id="r-net">$80,367</span></div>
+          <div class="r-row neg"><span class="lbl" id="lbl-cogs">Landed COGS (34%)</span><span class="num" id="r-cogs">-$27,325</span></div>
+          <div class="r-row neg"><span class="lbl" id="lbl-fees">Gateway fees (3.1%)</span><span class="num" id="r-fees">-$2,491</span></div>
+          <div class="r-row neg"><span class="lbl">Monthly ad spend</span><span class="num" id="r-spend">-$25,000</span></div>
+        </div>
+
+        <div class="r-foot">
+          <span>Akio Devenish</span>
+          <span>akio-data-ops.vercel.app/roas-receipt.html</span>
+        </div>
       </div>
 
-      <button type="button" class="btn-download" id="btn-download">Download Receipt PNG</button>
+      <button type="button" class="btn-download" id="btn-download">Download Statement PNG (1080x1350)</button>
       <div class="dl-status" id="dl-status" role="status" aria-live="polite"></div>
       <div class="verdict-cta" id="roas-verdict-cta" hidden>
         <strong id="verdict-title">Margin leak flagged</strong>
@@ -799,17 +770,8 @@
     }
     let activeCurrency = detectInitialCurrency();
     const fmtMoney = (n) => (activeCurrency === "EUR" ? "€" : "$") + Math.round(Math.abs(n)).toLocaleString("en-US");
-    const todayStr = new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }).toUpperCase();
+    const todayStr = new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
     $("r-date").textContent = todayStr;
-
-    const barPattern = [2,1,3,1,1,2,4,1,2,1,1,3,2,1,2,2,1,4,1,2,1,3,1,1,2,2,1,3,2,1,1,2,4,1,2,1,3,1];
-    const barWrap = $("r-barcode");
-    barPattern.forEach((w, i) => {
-      const s = document.createElement("span");
-      s.style.width = w + "px";
-      s.style.opacity = i % 2 === 0 ? "1" : "0";
-      barWrap.appendChild(s);
-    });
 
     function compute() {
       const brand = ($("in-brand").value || "Sample Account").trim();
@@ -831,17 +793,20 @@
       const realMer = spend > 0 ? netRev / spend : 0;
       const cmPct = netRev > 0 ? (contrib / netRev) * 100 : 0;
 
-      let stampText = "SCALE SAFE";
+      let stampText = "Scale safe";
       let stampClass = "stamp";
-      let stampHex = "#1546E8";
+      let cardClass = "stmt-card";
+      let stampHex = "#4FB290";
       if (contrib < 0) {
-        stampText = "BLEEDING CASH";
+        stampText = "Bleeding cash";
         stampClass = "stamp bleed";
-        stampHex = "#D9381E";
+        cardClass = "stmt-card bleed";
+        stampHex = "#F06449";
       } else if (cmPct < 18) {
-        stampText = "THIN MARGIN";
+        stampText = "Thin margin";
         stampClass = "stamp thin";
-        stampHex = "#8C4A0B";
+        cardClass = "stmt-card thin";
+        stampHex = "#E58A3A";
       }
 
       $("val-spend").textContent = fmtMoney(spend);
@@ -851,22 +816,22 @@
       $("val-cogs").textContent = cogsPct + "%";
       $("val-fees").textContent = feesPct.toFixed(1) + "%";
 
-      $("r-brand").textContent = brand.toUpperCase();
+      $("r-brand").textContent = brand;
       $("r-claimed").textContent = fmtMoney(claimedRev);
-      $("lbl-overlap").textContent = "OVERLAP & DUPES (" + overlapPct + "%)";
+      $("lbl-overlap").textContent = "Overlap and duplicates (" + overlapPct + "%)";
       $("r-overlap").textContent = "-" + fmtMoney(overlapAmt);
-      $("lbl-refunds").textContent = "REFUNDS & RETURNS (" + refundPct + "%)";
+      $("lbl-refunds").textContent = "Refunds and returns (" + refundPct + "%)";
       $("r-refunds").textContent = "-" + fmtMoney(refundAmt);
       $("r-net").textContent = fmtMoney(netRev);
-      $("lbl-cogs").textContent = "LANDED COGS (" + cogsPct + "%)";
+      $("lbl-cogs").textContent = "Landed COGS (" + cogsPct + "%)";
       $("r-cogs").textContent = "-" + fmtMoney(cogsAmt);
-      $("lbl-fees").textContent = "GATEWAY FEES (" + feesPct.toFixed(1) + "%)";
+      $("lbl-fees").textContent = "Gateway fees (" + feesPct.toFixed(1) + "%)";
       $("r-fees").textContent = "-" + fmtMoney(feesAmt);
       $("r-spend").textContent = "-" + fmtMoney(spend);
 
       const cEl = $("r-contrib");
       cEl.textContent = (contrib >= 0 ? "+" : "-") + fmtMoney(contrib);
-      cEl.className = "num " + (contrib >= 0 ? "pos" : "neg");
+      cEl.className = "stmt-figure" + (contrib < 0 ? " neg" : "");
 
       if (baselineContrib === null) baselineContrib = contrib;
       lastContrib = contrib;
@@ -882,12 +847,14 @@
         }
       }
 
-      $("r-mer").textContent = roas.toFixed(1) + "x -> " + realMer.toFixed(2) + "x";
+      $("r-mer").textContent = roas.toFixed(1) + "x \u2192 " + realMer.toFixed(2) + "x";
       $("r-cm-pct").textContent = cmPct.toFixed(1) + "%";
 
       const st = $("r-stamp");
       st.textContent = stampText;
       st.className = stampClass;
+      const sc = $("stmt-card");
+      if (sc) sc.className = cardClass;
 
       const vCta = $("roas-verdict-cta");
       if (vCta) {
@@ -934,26 +901,6 @@
       });
     });
 
-    function drawSerratedEdge(ctx, x, y, width, toothH, teeth, flipDown) {
-      const step = width / teeth;
-      ctx.beginPath();
-      if (!flipDown) {
-        ctx.moveTo(x, y + toothH);
-        for (let i = 0; i < teeth; i++) {
-          ctx.lineTo(x + step * i + step / 2, y);
-          ctx.lineTo(x + step * (i + 1), y + toothH);
-        }
-      } else {
-        ctx.moveTo(x, y);
-        for (let i = 0; i < teeth; i++) {
-          ctx.lineTo(x + step * i + step / 2, y + toothH);
-          ctx.lineTo(x + step * (i + 1), y);
-        }
-      }
-      ctx.closePath();
-      ctx.fill();
-    }
-
     function downloadReceipt() {
       const d = compute();
       const canvas = document.createElement("canvas");
@@ -961,159 +908,128 @@
       canvas.height = 1350;
       const ctx = canvas.getContext("2d");
 
-      // Obsidian editorial backdrop matching homepage
       ctx.fillStyle = "#08090B";
       ctx.fillRect(0, 0, 1080, 1350);
 
-      // Subtle top aluminum printer lip
-      ctx.fillStyle = "#262B36";
-      ctx.fillRect(140, 62, 800, 26);
-
-      // Receipt geometry
-      const rx = 180;
-      const ry = 82;
-      const rw = 720;
-      const toothH = 18;
-      const bodyH = 1130;
-
-      ctx.save();
-      ctx.shadowColor = "rgba(0, 0, 0, 0.52)";
-      ctx.shadowBlur = 46;
-      ctx.shadowOffsetY = 24;
-      ctx.fillStyle = "#FDFCFA";
-      ctx.fillRect(rx, ry + toothH, rw, bodyH);
-      drawSerratedEdge(ctx, rx, ry, rw, toothH, 36, false);
-      drawSerratedEdge(ctx, rx, ry + toothH + bodyH, rw, toothH, 36, true);
-      ctx.restore();
-
-      const mono = "ui-monospace, Consolas, Menlo, monospace";
-      const padX = rx + 62;
-      const rightX = rx + rw - 62;
-      let y = ry + 96;
-
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#121315";
-      ctx.font = "700 30px " + mono;
-      ctx.fillText("MONDAY P&L AUDIT RECEIPT", 540, y);
-      y += 40;
-      ctx.fillStyle = "#5A5B58";
-      ctx.font = "500 22px " + mono;
-      ctx.fillText(d.brand.toUpperCase(), 540, y);
-      y += 32;
-      ctx.fillText(todayStr, 540, y);
-
-      y += 34;
-      ctx.strokeStyle = "#B9B6AE";
-      ctx.setLineDash([8, 8]);
+      const cx = 84, cy = 84, cw = 912, ch = 1182;
+      const grad = ctx.createLinearGradient(0, cy, 0, cy + ch);
+      grad.addColorStop(0, "#15181F");
+      grad.addColorStop(1, "#0C0E13");
+      ctx.fillStyle = grad;
+      ctx.fillRect(cx, cy, cw, ch);
+      ctx.strokeStyle = "rgba(243, 242, 238, 0.16)";
       ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(padX, y);
-      ctx.lineTo(rightX, y);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.strokeRect(cx, cy, cw, ch);
+      ctx.fillStyle = d.stampHex;
+      ctx.fillRect(cx, cy, cw, 5);
 
-      function line(lbl, val, color, bold) {
-        y += 58;
-        ctx.textAlign = "left";
-        ctx.fillStyle = bold ? "#121315" : "#26272B";
-        ctx.font = (bold ? "700" : "500") + " 24px " + mono;
-        ctx.fillText(lbl, padX, y);
-        ctx.textAlign = "right";
-        ctx.fillStyle = color;
-        ctx.font = "700 25px " + mono;
-        ctx.fillText(val, rightX, y);
-      }
+      const serif = '"Instrument Serif", Georgia, serif';
+      const sans = '"Plus Jakarta Sans", -apple-system, sans-serif';
+      const padX = cx + 64, rightX = cx + cw - 64;
+      let y = cy + 78;
 
-      line("PLATFORM CLAIMED REV", fmtMoney(d.claimedRev), "#121315", false);
-      line("OVERLAP & DUPES (" + d.overlapPct + "%)", "-" + fmtMoney(d.overlapAmt), "#D9381E", false);
-      line("REFUNDS & RETURNS (" + d.refundPct + "%)", "-" + fmtMoney(d.refundAmt), "#D9381E", false);
-
-      y += 30;
-      ctx.strokeStyle = "#B9B6AE";
-      ctx.setLineDash([8, 8]);
-      ctx.beginPath();
-      ctx.moveTo(padX, y);
-      ctx.lineTo(rightX, y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      line("NET BANK REVENUE", fmtMoney(d.netRev), "#121315", true);
-      line("LANDED COGS (" + d.cogsPct + "%)", "-" + fmtMoney(d.cogsAmt), "#D9381E", false);
-      line("GATEWAY FEES (" + d.feesPct.toFixed(1) + "%)", "-" + fmtMoney(d.feesAmt), "#D9381E", false);
-      line("MONTHLY AD SPEND", "-" + fmtMoney(d.spend), "#D9381E", false);
-
-      y += 40;
-      ctx.strokeStyle = "#121315";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(padX, y);
-      ctx.lineTo(rightX, y);
-      ctx.stroke();
-
-      y += 58;
       ctx.textAlign = "left";
-      ctx.fillStyle = "#121315";
-      ctx.font = "700 29px " + mono;
-      ctx.fillText("TRUE CONTRIBUTION", padX, y);
+      ctx.fillStyle = "#F3F2EE";
+      ctx.font = "600 30px " + sans;
+      ctx.fillText(d.brand, padX, y);
       ctx.textAlign = "right";
-      ctx.fillStyle = d.contrib >= 0 ? "#1546E8" : "#D9381E";
-      ctx.font = "700 32px " + mono;
-      ctx.fillText((d.contrib >= 0 ? "+" : "-") + fmtMoney(d.contrib), rightX, y);
+      ctx.fillStyle = "#A1A4A0";
+      ctx.font = "500 22px " + sans;
+      ctx.fillText(todayStr, rightX, y);
 
       y += 34;
-      ctx.beginPath();
-      ctx.moveTo(padX, y);
-      ctx.lineTo(rightX, y);
-      ctx.stroke();
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#A1A4A0";
+      ctx.font = "400 22px " + sans;
+      ctx.fillText("Monday P&L audit statement", padX, y);
+
+      y += 36;
+      ctx.strokeStyle = "rgba(243, 242, 238, 0.12)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(rightX, y); ctx.stroke();
+
+      y += 54;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#A1A4A0";
+      ctx.font = "500 24px " + sans;
+      ctx.fillText("True contribution", padX, y);
+      ctx.textAlign = "right";
+      ctx.fillStyle = d.stampHex;
+      ctx.font = "600 24px " + sans;
+      ctx.fillText(d.stampText, rightX, y);
+
+      y += 112;
+      ctx.textAlign = "left";
+      ctx.fillStyle = d.contrib < 0 ? "#F06449" : "#F3F2EE";
+      ctx.font = "400 108px " + serif;
+      ctx.fillText((d.contrib >= 0 ? "+" : "-") + fmtMoney(d.contrib), padX, y);
 
       const hasDelta = Math.abs(d.delta) >= 1;
       if (hasDelta) {
-        y += 34;
-        ctx.textAlign = "center";
-        ctx.fillStyle = d.delta < 0 ? "#D9381E" : "#1546E8";
-        ctx.font = "700 22px " + mono;
-        ctx.fillText((fmtMoney(d.delta) + (d.delta < 0 ? " LESS THAN LAST TIME" : " MORE THAN LAST TIME")).toUpperCase(), 540, y);
+        y += 46;
+        ctx.fillStyle = d.delta < 0 ? "#F06449" : "#4FB290";
+        ctx.font = "600 23px " + sans;
+        ctx.fillText(fmtMoney(d.delta) + (d.delta < 0 ? " less than last time" : " more than last time"), padX, y);
       }
 
-      line("CLAIMED VS REAL MER", d.roas.toFixed(1) + "x -> " + d.realMer.toFixed(2) + "x", "#121315", true);
-      line("CONTRIBUTION MARGIN", d.cmPct.toFixed(1) + "%", "#121315", false);
+      y += 44;
+      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(rightX, y); ctx.stroke();
 
-      // Diagonal rubber ink stamp
-      y += hasDelta ? 96 : 126;
-      ctx.save();
-      ctx.translate(540, y);
-      ctx.rotate(-0.12);
-      ctx.strokeStyle = d.stampHex;
-      ctx.lineWidth = 7;
-      ctx.strokeRect(-185, -42, 370, 84);
-      ctx.fillStyle = d.stampHex;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = "700 34px " + mono;
-      ctx.fillText(d.stampText, 0, 2);
-      ctx.restore();
+      const midX = padX + (rightX - padX) / 2;
+      y += 48;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#A1A4A0";
+      ctx.font = "400 22px " + sans;
+      ctx.fillText("Claimed vs real MER", padX, y);
+      ctx.fillText("Contribution margin", midX, y);
+      y += 44;
+      ctx.fillStyle = "#F3F2EE";
+      ctx.font = "600 32px " + sans;
+      ctx.fillText(d.roas.toFixed(1) + "x \u2192 " + d.realMer.toFixed(2) + "x", padX, y);
+      ctx.fillText(d.cmPct.toFixed(1) + "%", midX, y);
 
-      // Barcode
-      y += 88;
-      const totalBarW = barPattern.reduce((a, b) => a + b * 4, 0);
-      let bx = 540 - totalBarW / 2;
-      ctx.fillStyle = "#121315";
-      barPattern.forEach((w, i) => {
-        if (i % 2 === 0) {
-          ctx.fillRect(bx, y, w * 4, 46);
-        }
-        bx += w * 4;
-      });
+      y += 40;
+      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(rightX, y); ctx.stroke();
 
-      y += 78;
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#5A5B58";
-      ctx.font = "500 20px " + mono;
-      ctx.fillText("akio-data-ops.vercel.app/roas-receipt.html", 540, y);
+      function line(lbl, val, color, bold) {
+        y += 62;
+        ctx.textAlign = "left";
+        ctx.fillStyle = bold ? "#F3F2EE" : "#B7B9B4";
+        ctx.font = (bold ? "600" : "400") + " 24px " + sans;
+        ctx.fillText(lbl, padX, y);
+        ctx.textAlign = "right";
+        ctx.fillStyle = color;
+        ctx.font = "600 25px " + sans;
+        ctx.fillText(val, rightX, y);
+      }
+
+      line("Platform claimed revenue", fmtMoney(d.claimedRev), "#F3F2EE", false);
+      line("Overlap and duplicates (" + d.overlapPct + "%)", "-" + fmtMoney(d.overlapAmt), "#F06449", false);
+      line("Refunds and returns (" + d.refundPct + "%)", "-" + fmtMoney(d.refundAmt), "#F06449", false);
+      y += 28;
+      ctx.strokeStyle = "rgba(243, 242, 238, 0.22)";
+      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(rightX, y); ctx.stroke();
+      line("Net bank revenue", fmtMoney(d.netRev), "#F3F2EE", true);
+      y += 24;
+      ctx.strokeStyle = "rgba(243, 242, 238, 0.12)";
+      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(rightX, y); ctx.stroke();
+      line("Landed COGS (" + d.cogsPct + "%)", "-" + fmtMoney(d.cogsAmt), "#F06449", false);
+      line("Gateway fees (" + d.feesPct.toFixed(1) + "%)", "-" + fmtMoney(d.feesAmt), "#F06449", false);
+      line("Monthly ad spend", "-" + fmtMoney(d.spend), "#F06449", false);
+
+      const footY = cy + ch - 44;
+      ctx.strokeStyle = "rgba(243, 242, 238, 0.12)";
+      ctx.beginPath(); ctx.moveTo(padX, footY - 38); ctx.lineTo(rightX, footY - 38); ctx.stroke();
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#A1A4A0";
+      ctx.font = "500 20px " + sans;
+      ctx.fillText("Akio Devenish", padX, footY);
+      ctx.textAlign = "right";
+      ctx.fillText("akio-data-ops.vercel.app/roas-receipt.html", rightX, footY);
 
       const link = document.createElement("a");
       const slug = d.brand.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "audit";
-      link.download = "roas-receipt-" + slug + "-" + activeCurrency.toLowerCase() + ".png";
+      link.download = "roas-statement-" + slug + "-" + activeCurrency.toLowerCase() + ".png";
       link.href = canvas.toDataURL("image/png");
       link.click();
       $("dl-status").textContent = "Saved " + link.download;
