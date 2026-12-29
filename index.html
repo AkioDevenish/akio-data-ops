@@ -2594,7 +2594,18 @@
       const n = Number(s);
       return Number.isFinite(n) ? (neg ? -n : n) : 0;
     };
-    function toMonday(raw) {
+    function inferDateOrder(orders) {
+      for (const r of orders) {
+        const m = String(r.date||'').trim().match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+        if (m) {
+          const a = Number(m[1]), b = Number(m[2]);
+          if (a > 12 && b <= 12) return 'dmy';
+          if (b > 12 && a <= 12) return 'mdy';
+        }
+      }
+      return activeCurrency === 'EUR' ? 'dmy' : 'mdy';
+    }
+    function toMonday(raw, dateOrder) {
       const s = String(raw||'').trim(); let d = null;
       const iso = s.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
       if (iso) {
@@ -2603,7 +2614,7 @@
         const sl = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
         if (sl) {
           const a = Number(sl[1]), b = Number(sl[2]), y = Number(sl[3]);
-          const preferDmy = activeCurrency === 'EUR';
+          const preferDmy = (dateOrder || (activeCurrency === 'EUR' ? 'dmy' : 'mdy')) === 'dmy';
           let m, day;
           if (a > 12) { day = a; m = b; } else if (b > 12) { m = a; day = b; } else if (preferDmy) { day = a; m = b; } else { m = a; day = b; }
           d = new Date(Date.UTC(y, m-1, day));
@@ -2633,11 +2644,12 @@
     }
     function runETL() {
       const c = sym();
+      const dateOrder = inferDateOrder(activeOrders);
       const seen = new Set(); let dupes=0, blanks=0, refunds=0; const byWk={};
       for (const r of activeOrders) {
         const oid = String(r.id||'').trim(); if (!oid) continue;
         if (seen.has(oid)) { dupes++; continue; } seen.add(oid);
-        const wk = toMonday(r.date); const ch = String(r.ch||'').trim() || 'Unattributed';
+        const wk = toMonday(r.date, dateOrder); const ch = String(r.ch||'').trim() || 'Unattributed';
         if (!String(r.ch||'').trim()) blanks++;
         const fallbackSp = Math.max(0, Number($('fallbackSpend')?.value) || 0);
         const wkSpend = Object.prototype.hasOwnProperty.call(AD_SPEND, wk) ? AD_SPEND[wk] : fallbackSp;
