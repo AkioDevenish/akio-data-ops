@@ -3,7 +3,7 @@
 
   // Single-source config: paste your live Whop €2.99/mo checkout link below to activate 1-click Whop checkout site-wide.
   var CONFIG = {
-    whopCheckoutUrl: "",
+    whopCheckoutUrl: "https://whop.com/checkout/plan_7USjSTO7KZslH/",
     fallbackCheckoutUrl: "ops-pass.html#activate",
     priceEur: "€2.99/mo",
     priceUsd: "$3.29/mo",
