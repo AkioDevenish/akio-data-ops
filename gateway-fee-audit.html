@@ -225,6 +225,26 @@
     .helper-note a { color: var(--ink); font-weight: 500; border-bottom: 1px solid var(--line-strong); transition: color 160ms var(--ease), border-color 160ms var(--ease); }
     .helper-note a:hover { color: var(--amber); border-bottom-color: var(--amber); }
 
+    .pro-csv-bar {
+      margin-top: 22px;
+      max-width: 540px;
+      padding: 18px 20px;
+      border-radius: 9px;
+      border: 1px solid rgba(229, 138, 58, 0.38);
+      background: linear-gradient(180deg, rgba(21, 24, 31, 0.96) 0%, rgba(12, 14, 19, 0.98) 100%);
+    }
+    .pro-csv-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+    .pro-csv-title { font-size: 0.9rem; font-weight: 700; color: var(--ink); }
+    .pro-pill { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(229, 138, 58, 0.5); color: var(--amber); }
+    .pro-pill.active { border-color: rgba(79, 178, 144, 0.55); color: var(--sage); }
+    .pro-csv-desc { font-size: 0.8125rem; color: var(--muted); margin-bottom: 12px; }
+    .pro-csv-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .pro-file-lbl { display: inline-flex; align-items: center; padding: 9px 14px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+    .pro-file-lbl:hover { border-color: var(--amber); color: var(--amber); }
+    .pro-cta { display: inline-flex; align-items: center; padding: 9px 14px; border-radius: 6px; border: none; background: var(--amber); color: #0B0C0E; font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 700; cursor: pointer; }
+    .pro-cta:hover { background: var(--amber-hover); }
+    .pro-csv-out { margin-top: 10px; font-size: 0.8125rem; color: var(--sage); min-height: 18px; }
+
     .receipt-col {
       position: sticky;
       top: 96px;
@@ -404,6 +424,7 @@
         <a href="roas-receipt.html">ROAS receipt</a>
         <a href="3pl-checker.html">3PL checker</a>
         <a href="gateway-fee-audit.html" class="active">Gateway fees</a>
+        <a href="ops-pass.html">Ops Pass</a>
       </nav>
       <div class="curr-switch" role="group" aria-label="Display currency">
         <button type="button" data-curr="USD" aria-pressed="false">USD</button>
@@ -457,6 +478,23 @@
           </div>
           <input id="in-unrec" type="range" min="0.1" max="2.5" step="0.1" value="0.6" />
         </div>
+      </div>
+
+      <div class="pro-csv-bar" id="pro-csv-bar">
+        <div class="pro-csv-top">
+          <span class="pro-csv-title">Audit real Klarna, Mollie, or Stripe payouts locally</span>
+          <span class="pro-pill" id="pro-status-pill">Ops Pass €2.99/mo</span>
+        </div>
+        <p class="pro-csv-desc">Drop your real settlement CSV to reconcile gross sales, gateway fees, and SKR03 Geldtransit clearing right in your browser.</p>
+        <div class="pro-csv-controls">
+          <label class="pro-file-lbl">
+            Drop real payout CSV
+            <input type="file" id="pro-csv-input" accept=".csv" style="display:none;" />
+          </label>
+          <a class="pro-cta" id="pro-csv-cta" href="ops-pass.html?currency=eur#activate">Unlock Full Journal &amp; White-Label (€2.99/mo)</a>
+          <button type="button" class="pro-cta" id="pro-csv-dl" style="display:none;">Download Real DATEV/Xero CSV</button>
+        </div>
+        <div class="pro-csv-out" id="pro-csv-out" aria-live="polite"></div>
       </div>
 
       <p class="helper-note">
@@ -688,12 +726,13 @@
       const footY = cy + ch - 46;
       ctx.strokeStyle = "rgba(243, 242, 238, 0.12)";
       ctx.beginPath(); ctx.moveTo(padX, footY - 40); ctx.lineTo(rightX, footY - 40); ctx.stroke();
+      const foot = window.AkioOpsPass ? window.AkioOpsPass.getExportFooter("akio-data-ops.vercel.app/gateway-fee-audit.html") : { brand: "Akio Devenish", url: "akio-data-ops.vercel.app/gateway-fee-audit.html" };
       ctx.textAlign = "left";
       ctx.fillStyle = "#A1A4A0";
       ctx.font = "500 20px " + sans;
-      ctx.fillText("Akio Devenish", padX, footY);
+      ctx.fillText(foot.brand, padX, footY);
       ctx.textAlign = "right";
-      ctx.fillText("akio-data-ops.vercel.app/gateway-fee-audit.html", rightX, footY);
+      ctx.fillText(foot.url, rightX, footY);
 
       const link = document.createElement("a");
       const slug = d.store.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "gateway";
@@ -740,6 +779,62 @@
     });
 
     applyCurrency(activeCurrency);
+  </script>
+  <script src="assets/ops-pass.js"></script>
+  <script>
+    (function () {
+      if (!window.AkioOpsPass) return;
+      let lastAudit = null;
+      function syncPro() {
+        const active = window.AkioOpsPass.isActive();
+        const price = window.AkioOpsPass.getPriceLabel(activeCurrency);
+        const pill = document.getElementById("pro-status-pill");
+        const cta = document.getElementById("pro-csv-cta");
+        const dl = document.getElementById("pro-csv-dl");
+        const foot = window.AkioOpsPass.getExportFooter("akio-data-ops.vercel.app/gateway-fee-audit.html");
+        const footSpans = document.querySelectorAll(".r-foot span");
+        if (footSpans.length >= 2) {
+          footSpans[0].textContent = foot.brand;
+          footSpans[1].textContent = foot.url;
+        }
+        if (active) {
+          pill.className = "pro-pill active";
+          pill.textContent = "Active Ops Pass";
+          cta.style.display = "none";
+          if (lastAudit && lastAudit.payoutCount > 0) dl.style.display = "inline-flex";
+        } else {
+          pill.className = "pro-pill";
+          pill.textContent = "Ops Pass " + price;
+          cta.style.display = "inline-flex";
+          cta.href = window.AkioOpsPass.getCheckoutUrl(activeCurrency);
+          cta.textContent = "Unlock Full Journal & White-Label (" + price + ")";
+          dl.style.display = "none";
+        }
+      }
+      document.getElementById("pro-csv-input").addEventListener("change", (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          lastAudit = window.AkioOpsPass.auditGatewayCsv(String(reader.result || ""), activeCurrency);
+          const sym = activeCurrency === "EUR" ? "€" : "$";
+          const out = document.getElementById("pro-csv-out");
+          out.textContent = "Reconciled " + lastAudit.payoutCount + " payouts (" + lastAudit.rowsParsed + " rows): gross " + sym + lastAudit.grossTotal.toFixed(2) + ", fees " + sym + lastAudit.feeTotal.toFixed(2) + ", net " + sym + lastAudit.netTotal.toFixed(2) + ".";
+          syncPro();
+        };
+        reader.readAsText(f);
+      });
+      document.getElementById("pro-csv-dl").addEventListener("click", () => {
+        if (!lastAudit) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([lastAudit.journalCsv], { type: "text/csv" }));
+        a.download = "verified_datev_xero_gateway_journal.csv";
+        a.click();
+        document.getElementById("dl-status").textContent = "Saved verified_datev_xero_gateway_journal.csv";
+      });
+      document.querySelectorAll(".curr-switch button").forEach((b) => b.addEventListener("click", () => setTimeout(syncPro, 0)));
+      syncPro();
+    })();
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>

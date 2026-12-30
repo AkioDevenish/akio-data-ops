@@ -2058,6 +2058,16 @@
     <!-- SELF-INSTALL KIT + WHITE-LABEL AGENCY PARTNER -->
     <section id="kits">
       <div class="wrap reveal">
+        <div class="audit-bar" style="margin-bottom:28px;border-color:rgba(229,138,58,0.45);">
+          <div class="audit-copy">
+            <h3>New: Akio Ops Pass (Local Browser CSV Auditor + White-Label Exports)</h3>
+            <p>Audit real DHL, DPD, PostNL, Klarna, Mollie, and Shopify CSVs locally in your browser and export white-label agency statements with your own brand footer. Zero cloud uploads, cancel anytime via Whop.</p>
+          </div>
+          <div class="audit-right">
+            <div class="audit-price tabular" id="opsPassPrice">€2.99/mo</div>
+            <a id="opsPassCta" href="ops-pass.html?currency=eur" class="btn-primary">Start Ops Pass</a>
+          </div>
+        </div>
         <div class="kit-grid">
           <div class="kit-col">
             <div>
@@ -3072,6 +3082,10 @@
       $('kitPrice').textContent = `${cfg.sym}${cfg.kit.toLocaleString()} one-time`;
       const kitCta = $('kitCta');
       if (kitCta) kitCta.textContent = `Browse ${cfg.sym}${cfg.kit.toLocaleString()} Kits on Contra`;
+      const opsPrice = $('opsPassPrice');
+      const opsCta = $('opsPassCta');
+      if (opsPrice) opsPrice.textContent = activeCurrency === 'EUR' ? '€2.99/mo' : '$3.29/mo';
+      if (opsCta) opsCta.href = window.AkioOpsPass ? window.AkioOpsPass.getCheckoutUrl(activeCurrency) : ('ops-pass.html?currency=' + activeCurrency.toLowerCase());
       $('wlPrice').textContent = `From ${cfg.sym}${cfg.wl.toLocaleString()} wholesale`;
       $('proofCopy').textContent = `Available for ${cfg.sym}${cfg.pkgs[1].toLocaleString()}+ custom builds. Send one anonymized sample CSV or outline a messy weekly workflow, and within 72 hours you receive a short video of a working mini-prototype running on your actual schema.`;
       $('faqHosting').textContent = `Most teams self-host n8n on a ${cfg.hosting} monthly VPS or use n8n Cloud, plus a few dollars in LLM API usage. You avoid heavy enterprise middleware bills.`;
@@ -3120,6 +3134,8 @@
     renderLeads();
     routeHash();
   </script>
+  <script src="assets/ops-pass.js"></script>
+  <script>if (window.AkioOpsPass && document.getElementById('opsPassCta')) { document.getElementById('opsPassCta').href = window.AkioOpsPass.getCheckoutUrl(localStorage.getItem('akio_currency') || 'EUR'); }</script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

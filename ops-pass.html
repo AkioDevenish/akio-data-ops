@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akio Ops Pass (€2.99/mo) | Local Browser CSV Auditor & White-Label Exports</title>
+  <meta name="description" content="Audit real EU DHL, DPD, PostNL, Klarna, Mollie, and Shopify CSVs locally in your browser with white-label agency exports for €2.99/mo. Zero cloud uploads, cancel anytime." />
+  <link rel="canonical" href="https://akio-data-ops.vercel.app/ops-pass.html" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308090B'/%3E%3Crect x='3' y='3' width='58' height='58' rx='9' fill='none' stroke='%23E58A3A' stroke-opacity='0.55' stroke-width='2'/%3E%3Cpath d='M18 46L30 18h4l12 28h-6.2l-2.6-6.6H26.8L24.2 46H18zm11.1-12h5.8L32 26.2 29.1 34z' fill='%23F3F2EE'/%3E%3Crect x='25' y='49' width='14' height='3' rx='1.5' fill='%23E58A3A'/%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://akio-data-ops.vercel.app/ops-pass.html" />
+  <meta property="og:title" content="Akio Ops Pass (€2.99/mo) | Local CSV Auditor & White-Label Exports" />
+  <meta property="og:description" content="Audit real Shopify, Klarna, Mollie, DHL, and DPD CSVs locally in your browser with white-label agency exports for €2.99/mo." />
+  <meta property="og:image" content="https://akio-data-ops.vercel.app/assets/og_social_card.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Akio Ops Pass (€2.99/mo) | Local CSV Auditor" />
+  <meta name="twitter:description" content="Replace €199/mo reporting SaaS with a €2.99/mo local browser CSV auditor and white-label agency export pass." />
+  <meta name="twitter:image" content="https://akio-data-ops.vercel.app/assets/og_social_card.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08090B;
+      --surface: #101216;
+      --surface-elevated: #15181F;
+      --line: rgba(243, 242, 238, 0.11);
+      --line-strong: rgba(243, 242, 238, 0.22);
+      --ink: #F3F2EE;
+      --muted: #A1A4A0;
+      --amber: #E58A3A;
+      --amber-hover: #F29B4E;
+      --sage: #4FB290;
+      --coral: #F06449;
+      --font-display: "Instrument Serif", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --t-body: 1rem;
+      --t-sm: 0.875rem;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color: var(--ink); overflow-x: hidden; scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(72% 40% at 50% 0%, rgba(229, 138, 58, 0.09) 0%, transparent 68%), var(--bg);
+      color: var(--ink);
+      font-size: var(--t-body);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 3px;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--line);
+      background: rgba(8, 9, 11, 0.97);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .wordmark {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: var(--t-sm);
+      color: var(--muted);
+    }
+    .nav-links a { white-space: nowrap; transition: color 180ms var(--ease); }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); font-weight: 600; }
+    .curr-switch {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .curr-switch button {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .curr-switch button:last-child { border-right: none; }
+    .curr-switch button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 54px 32px 84px; }
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4.1rem);
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      font-weight: 400;
+      max-width: 19ch;
+      margin-bottom: 18px;
+    }
+    .hero-sub {
+      color: var(--muted);
+      font-size: 1.0625rem;
+      max-width: 60ch;
+      margin-bottom: 28px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 44px;
+      align-items: start;
+      padding-bottom: 52px;
+      border-bottom: 1px solid var(--line);
+    }
+    .price-pill {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(229, 138, 58, 0.45);
+      background: rgba(229, 138, 58, 0.08);
+      margin-bottom: 24px;
+    }
+    .price-main {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      line-height: 1;
+      color: var(--amber);
+    }
+    .price-note { font-size: var(--t-sm); color: var(--ink); }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 22px;
+      border-radius: 7px;
+      border: none;
+      background: var(--amber);
+      color: #0B0C0E;
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease), transform 160ms var(--ease);
+    }
+    .btn-primary:hover { background: var(--amber-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 7px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 160ms var(--ease), color 160ms var(--ease);
+    }
+    .btn-secondary:hover { border-color: var(--amber); color: var(--amber); }
+
+    .compare-card {
+      background: linear-gradient(180deg, rgba(21, 24, 31, 0.96) 0%, rgba(12, 14, 19, 0.99) 100%);
+      border: 1px solid var(--line-strong);
+      border-top: 2px solid var(--amber);
+      border-radius: 10px;
+      padding: 26px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45);
+    }
+    .compare-title {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .compare-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: var(--t-sm);
+    }
+    .compare-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .compare-bad { color: var(--coral); font-weight: 600; }
+    .compare-good { color: var(--sage); font-weight: 700; }
+
+    .section { padding: 52px 0; border-bottom: 1px solid var(--line); }
+    .section:last-of-type { border-bottom: none; }
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      margin-bottom: 12px;
+    }
+    .sec-lead { color: var(--muted); max-width: 62ch; margin-bottom: 28px; }
+
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .cap-col {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 24px;
+    }
+    .cap-num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--amber);
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+    }
+    .cap-col h3 { font-size: 1.0625rem; font-weight: 600; margin-bottom: 10px; }
+    .cap-col p { font-size: var(--t-sm); color: var(--muted); }
+
+    .activate-box {
+      background: linear-gradient(180deg, rgba(21, 24, 31, 0.96) 0%, rgba(12, 14, 19, 0.99) 100%);
+      border: 1px solid var(--line-strong);
+      border-top: 2px solid var(--sage);
+      border-radius: 12px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+    .status-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .status-badge.active {
+      border-color: rgba(79, 178, 144, 0.55);
+      background: rgba(79, 178, 144, 0.12);
+      color: var(--sage);
+    }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: var(--t-sm); font-weight: 600; margin-bottom: 6px; }
+    .field input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+    }
+    .field input:focus { border-color: var(--amber); outline: none; }
+    .status-msg { font-size: var(--t-sm); margin-top: 12px; min-height: 22px; color: var(--sage); }
+    .status-msg.err { color: var(--coral); }
+
+    .tool-links {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .tool-link {
+      display: block;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      font-size: var(--t-sm);
+      font-weight: 600;
+      transition: border-color 160ms var(--ease), color 160ms var(--ease);
+    }
+    .tool-link:hover { border-color: var(--amber); color: var(--amber); }
+
+    .ladder-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .ladder-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 22px;
+      background: var(--surface);
+    }
+    .ladder-item.highlight { border-color: rgba(229, 138, 58, 0.55); }
+    .ladder-price {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .ladder-item.highlight .ladder-price { color: var(--amber); }
+    .ladder-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 8px; }
+    .ladder-desc { font-size: var(--t-sm); color: var(--muted); margin-bottom: 14px; }
+    .ladder-link { font-size: var(--t-sm); font-weight: 600; color: var(--amber); }
+
+    @media (max-width: 900px) {
+      .nav { height: auto; padding: 10px 16px 8px; flex-wrap: wrap; gap: 8px 10px; }
+      .wordmark { font-size: 1.28rem; order: 1; }
+      .curr-switch { order: 2; }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        gap: 12px;
+        font-size: 0.78rem;
+        border-top: 1px solid var(--line);
+        padding-top: 7px;
+        overflow-x: auto;
+      }
+      .wrap { padding: 34px 18px 64px; }
+      .hero-grid, .cap-grid, .activate-box, .tool-links, .ladder-grid { grid-template-columns: 1fr; gap: 20px; }
+      .activate-box { padding: 22px; }
+      .cta-row .btn-primary, .cta-row .btn-secondary { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <header>
+    <div class="nav">
+      <a class="wordmark" href="index.html">Akio Devenish</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="roas-receipt.html">ROAS receipt</a>
+        <a href="3pl-checker.html">3PL checker</a>
+        <a href="gateway-fee-audit.html">Gateway fees</a>
+        <a href="ops-pass.html" class="active">Ops Pass</a>
+      </nav>
+      <div class="curr-switch" role="group" aria-label="Currency">
+        <button type="button" data-curr="USD" aria-pressed="false">USD</button>
+        <button type="button" data-curr="EUR" aria-pressed="true">EUR</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-grid">
+      <div>
+        <div class="eyebrow">Akio Ops Pass</div>
+        <h1>Audit real EU carrier, Klarna, and Shopify CSVs locally for <span id="hero-price">€2.99/mo</span>.</h1>
+        <p class="hero-sub">Drop messy carrier bills, gateway settlements, or Shopify order exports right into your browser. Zero cloud uploads, zero API keys, white-label client exports included, cancel anytime via Whop.</p>
+        <div class="price-pill">
+          <span class="price-main" id="pill-price">€2.99/mo</span>
+          <span class="price-note">Unlimited local CSV audits + white-label agency exports</span>
+        </div>
+        <div class="cta-row">
+          <a id="ops-whop-cta" class="btn-primary" href="#activate">Start Ops Pass (€2.99/mo)</a>
+          <a class="btn-secondary" href="#activate">Already have a key? Activate</a>
+        </div>
+        <p style="font-size:0.84rem;color:var(--muted);">Runs 100% client-side in your browser so client PII and financials never touch a third-party server.</p>
+      </div>
+
+      <aside class="compare-card" aria-label="Cost comparison">
+        <div class="compare-title">Why operators switch from bloated SaaS</div>
+        <div class="compare-row">
+          <span>Typical e-commerce reporting SaaS</span>
+          <span class="compare-bad" id="cmp-saas">€150 to €299/mo</span>
+        </div>
+        <div class="compare-row">
+          <span>Akio Ops Pass (all 3 browser auditors)</span>
+          <span class="compare-good" id="cmp-pass">€2.99/mo</span>
+        </div>
+        <div class="compare-row">
+          <span>Data privacy & GDPR exposure</span>
+          <span class="compare-good">100% local in browser</span>
+        </div>
+        <div class="compare-row">
+          <span>EU CSV decimals & semicolons</span>
+          <span class="compare-good">Native support</span>
+        </div>
+        <div class="compare-row">
+          <span>White-label PNG & CFO PDF footer</span>
+          <span class="compare-good">Your agency brand</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section">
+      <h2>Everything unlocked with one pass</h2>
+      <p class="sec-lead">Free visitors can run slider estimates anytime. Akio Ops Pass unlocks real file auditing and white-label client exports across every tool on the site.</p>
+      <div class="cap-grid">
+        <div class="cap-col">
+          <div class="cap-num">01 / REAL CSV AUDITS</div>
+          <h3>All 3 local CSV engines unlocked</h3>
+          <p>Drop real DHL, DPD, or PostNL carrier bills to export net-of-VAT dispute CSVs, Klarna or Mollie settlements for balanced DATEV SKR03 journals, and Shopify exports for true contribution P&amp;L.</p>
+        </div>
+        <div class="cap-col">
+          <div class="cap-num">02 / WHITE-LABEL AGENCY MODE</div>
+          <h3>Your brand on every client export</h3>
+          <p>Remove the Akio Devenish footer from every 1080x1350 PNG financial statement and print-ready CFO PDF. Stamp your own agency name and domain for weekly client decks.</p>
+        </div>
+        <div class="cap-col">
+          <div class="cap-num">03 / MONTHLY EU OPS DROPS</div>
+          <h3>Updated surcharge & DATEV rules</h3>
+          <p>Get monthly updates to DHL, DPD, and PostNL volumetric divisors, Klarna and Mollie clearing rules, plus fresh Python and n8n operator templates delivered inside your Whop hub.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="activate">
+      <h2>Activate your Whop Ops Pass</h2>
+      <p class="sec-lead">Subscribe on Whop to get your pass key immediately, then enter it below to unlock local CSV exports and custom white-label branding across all calculators.</p>
+      <div class="activate-box">
+        <div>
+          <span id="ops-badge" class="status-badge">Locked (Free Estimator Mode)</span>
+          <h3 style="font-size:1.25rem;margin-bottom:10px;">Step 1: Get your pass key</h3>
+          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:20px;" id="whop-helper-copy">Subscribe to Akio Ops Pass on Whop for €2.99/mo (cancel anytime). Your Whop welcome message includes your instant pass key.</p>
+          <div class="cta-row">
+            <a id="activate-whop-btn" class="btn-primary" href="https://mail.google.com/mail/?view=cm&fs=1&to=akiodevenish@gmail.com&su=Akio%20Ops%20Pass%20(%E2%82%AC2.99%2Fmo)%20Whop%20Checkout%20Link&body=Hi%20Akio%2C%0A%0APlease%20send%20me%20the%20live%20Whop%20checkout%20link%20for%20Akio%20Ops%20Pass%20(%E2%82%AC2.99%2Fmo).%0A%0ACompany%20or%20Agency%3A%20" target="_blank" rel="noopener">Get Instant Whop Checkout Link (€2.99/mo)</a>
+          </div>
+          <p style="font-size:0.8125rem;color:var(--muted);">Need full Python + n8n automation on your own servers instead? Scroll down to the self-install kits or fixed-scope builds.</p>
+        </div>
+
+        <div>
+          <h3 style="font-size:1.25rem;margin-bottom:14px;">Step 2: Unlock &amp; set white-label brand</h3>
+          <div class="field">
+            <label for="ops-key-input">Whop Pass Key</label>
+            <input id="ops-key-input" type="text" placeholder="Example: OPSPASS-EU27 or mem_..." autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="ops-brand-input">Agency or Brand Name (optional white-label footer)</label>
+            <input id="ops-brand-input" type="text" placeholder="Example: Nordic Ops Agency" />
+          </div>
+          <div class="field">
+            <label for="ops-url-input">Agency Domain or Client Note (optional)</label>
+            <input id="ops-url-input" type="text" placeholder="Example: nordicops.eu" />
+          </div>
+          <div class="cta-row">
+            <button id="ops-activate-btn" type="button" class="btn-primary">Unlock Ops Pass</button>
+            <button id="ops-clear-btn" type="button" class="btn-secondary">Lock / Reset</button>
+          </div>
+          <div id="ops-status" class="status-msg" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="tool-links">
+        <a class="tool-link" id="link-3pl" href="3pl-checker.html?currency=eur">Open 3PL Carrier Auditor &rarr;</a>
+        <a class="tool-link" id="link-gw" href="gateway-fee-audit.html?currency=eur">Open EU Gateway &amp; DATEV Auditor &rarr;</a>
+        <a class="tool-link" id="link-roas" href="roas-receipt.html?currency=eur">Open ROAS Reality Receipt &rarr;</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Scale when your ops outgrow browser CSVs</h2>
+      <p class="sec-lead">Start with the low-friction browser pass today, then graduate to scheduled stdlib Python pipelines whenever you want hands-free daily automation.</p>
+      <div class="ladder-grid">
+        <div class="ladder-item highlight">
+          <div class="ladder-price" id="lad-pass">€2.99/mo</div>
+          <div class="ladder-title">Akio Ops Pass (Browser)</div>
+          <p class="ladder-desc">Local drag-and-drop CSV audits across all 3 tools plus custom white-label PNG and PDF exports.</p>
+          <a class="ladder-link" href="#activate">Activate above &rarr;</a>
+        </div>
+        <div class="ladder-item">
+          <div class="ladder-price" id="lad-kit">€190 one-time</div>
+          <div class="ladder-title">Self-Install Python &amp; n8n Kits</div>
+          <p class="ladder-desc">Own the full stdlib Python source code, unit tests, and n8n workflows on Contra with zero monthly fees.</p>
+          <a class="ladder-link" href="index.html#kits">Browse all 3 kits &rarr;</a>
+        </div>
+        <div class="ladder-item">
+          <div class="ladder-price" id="lad-audit">€450 fixed</div>
+          <div class="ladder-title">48-Hour Profit Leak Audit</div>
+          <p class="ladder-desc">Send your raw exports and get a verified reconciliation report and automation roadmap in 48 hours.</p>
+          <a class="ladder-link" id="lad-audit-link" href="index.html?currency=eur&offer=audit#start">Book 48-hour audit &rarr;</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/ops-pass.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(window.location.search);
+    const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+    const savedCurr = localStorage.getItem("akio_currency");
+    let activeCurrency = (params.get("currency") || savedCurr || (tz.startsWith("Europe/") ? "EUR" : "EUR")).toUpperCase() === "USD" ? "USD" : "EUR";
+
+    function syncCurrencyUi() {
+      localStorage.setItem("akio_currency", activeCurrency);
+      document.querySelectorAll(".curr-switch button").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.curr === activeCurrency));
+      });
+      const p = window.AkioOpsPass.getPriceLabel(activeCurrency);
+      const isEur = activeCurrency === "EUR";
+      $("hero-price").textContent = p;
+      $("pill-price").textContent = p;
+      $("cmp-pass").textContent = p;
+      $("cmp-saas").textContent = isEur ? "€150 to €299/mo" : "$160 to $320/mo";
+      $("lad-pass").textContent = p;
+      $("lad-kit").textContent = isEur ? "€190 one-time" : "$199 one-time";
+      $("lad-audit").textContent = isEur ? "€450 fixed" : "$490 fixed";
+      const cSlug = activeCurrency.toLowerCase();
+      $("link-3pl").href = "3pl-checker.html?currency=" + cSlug;
+      $("link-gw").href = "gateway-fee-audit.html?currency=" + cSlug;
+      $("link-roas").href = "roas-receipt.html?currency=" + cSlug;
+      $("lad-audit-link").href = "index.html?currency=" + cSlug + "&offer=audit#start";
+
+      const whopUrl = window.AKIO_OPS_PASS.whopCheckoutUrl;
+      if (whopUrl && /^https?:\/\//i.test(whopUrl)) {
+        $("ops-whop-cta").href = whopUrl;
+        $("ops-whop-cta").target = "_blank";
+        $("ops-whop-cta").rel = "noopener";
+        $("ops-whop-cta").textContent = "Start Ops Pass on Whop (" + p + ")";
+        $("activate-whop-btn").href = whopUrl;
+        $("activate-whop-btn").textContent = "Subscribe on Whop (" + p + ")";
+      } else {
+        $("ops-whop-cta").href = "#activate";
+        $("ops-whop-cta").textContent = "Start Ops Pass (" + p + ")";
+        $("activate-whop-btn").textContent = "Get Instant Whop Checkout Link (" + p + ")";
+      }
+    }
+
+    function syncLicenseUi() {
+      const lic = window.AkioOpsPass.getLicense();
+      const badge = $("ops-badge");
+      if (lic.active) {
+        badge.className = "status-badge active";
+        badge.textContent = "Active Ops Pass (" + (lic.brand || "White-Label Ready") + ")";
+        $("ops-key-input").value = lic.key;
+        $("ops-brand-input").value = lic.brand;
+        $("ops-url-input").value = lic.url;
+      } else {
+        badge.className = "status-badge";
+        badge.textContent = "Locked (Free Estimator Mode)";
+      }
+    }
+
+    document.querySelectorAll(".curr-switch button").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeCurrency = b.dataset.curr === "USD" ? "USD" : "EUR";
+        syncCurrencyUi();
+      });
+    });
+
+    $("ops-activate-btn").addEventListener("click", () => {
+      const res = window.AkioOpsPass.activateKey(
+        $("ops-key-input").value,
+        $("ops-brand-input").value,
+        $("ops-url-input").value
+      );
+      const st = $("ops-status");
+      if (res.ok) {
+        st.className = "status-msg";
+        st.textContent = "Ops Pass unlocked across all 3 browser auditors and white-label PNG/PDF exports.";
+        syncLicenseUi();
+      } else {
+        st.className = "status-msg err";
+        st.textContent = res.error;
+      }
+    });
+
+    $("ops-clear-btn").addEventListener("click", () => {
+      window.AkioOpsPass.clearPass();
+      $("ops-key-input").value = "";
+      $("ops-brand-input").value = "";
+      $("ops-url-input").value = "";
+      $("ops-status").className = "status-msg";
+      $("ops-status").textContent = "Pass cleared on this browser.";
+      syncLicenseUi();
+    });
+
+    syncCurrencyUi();
+    syncLicenseUi();
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
