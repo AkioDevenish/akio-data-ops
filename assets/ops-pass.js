@@ -8,7 +8,7 @@
     priceEur: "€2.99/mo",
     priceUsd: "$3.29/mo",
     whopManageUrl: "https://whop.com/hub/",
-    contactEmail: "akiodevenish@gmail.com"
+    contactEmail: "akiodevenish1@gmail.com"
   };
 
   var STORAGE_KEYS = {
