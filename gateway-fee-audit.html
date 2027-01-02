@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EU Multi-Gateway Fee and Payout Leak Checker | Akio Devenish</title>
   <meta name="description" content="Estimate monthly hidden FX markups, Klarna, Mollie, Stripe, and PayPal fee drag, and unbooked reconciliation discrepancies for Xero, Exact, or Datev. Export a PNG slip and sample journal CSV locally." />
-  <link rel="canonical" href="https://akio-data-ops.vercel.app/gateway-fee-audit.html" />
+  <link rel="canonical" href="https://akio-data-ops.vercel.app/gateway-fee-audit" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308090B'/%3E%3Crect x='3' y='3' width='58' height='58' rx='9' fill='none' stroke='%23E58A3A' stroke-opacity='0.55' stroke-width='2'/%3E%3Cpath d='M18 46L30 18h4l12 28h-6.2l-2.6-6.6H26.8L24.2 46H18zm11.1-12h5.8L32 26.2 29.1 34z' fill='%23F3F2EE'/%3E%3Crect x='25' y='49' width='14' height='3' rx='1.5' fill='%23E58A3A'/%3E%3C/svg%3E" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://akio-data-ops.vercel.app/gateway-fee-audit.html" />
+  <meta property="og:url" content="https://akio-data-ops.vercel.app/gateway-fee-audit" />
   <meta property="og:title" content="EU Multi-Gateway Fee and Payout Leak Checker | Akio Devenish" />
   <meta property="og:description" content="Estimate hidden FX markups and Stripe, Klarna, Mollie, and PayPal reconciliation leaks for European Shopify brands." />
   <meta property="og:image" content="https://akio-data-ops.vercel.app/assets/og_social_card.jpg" />
@@ -419,13 +419,13 @@
   <div class="grain" aria-hidden="true"></div>
   <header>
     <div class="nav">
-      <a class="wordmark" href="index.html">Akio Devenish</a>
+      <a class="wordmark" href="/">Akio Devenish</a>
       <nav class="nav-links" aria-label="Main navigation">
-        <a href="index.html">Home</a>
-        <a href="roas-receipt.html">ROAS receipt</a>
-        <a href="3pl-checker.html">3PL checker</a>
-        <a href="gateway-fee-audit.html" class="active">Gateway fees</a>
-        <a href="ops-pass.html">Ops Pass</a>
+        <a href="/">Home</a>
+        <a href="/roas-receipt">ROAS receipt</a>
+        <a href="/3pl-checker">3PL checker</a>
+        <a href="/gateway-fee-audit" class="active">Gateway fees</a>
+        <a href="/ops-pass">Ops Pass</a>
       </nav>
       <div class="curr-switch" role="group" aria-label="Display currency">
         <button type="button" data-curr="USD" aria-pressed="false">USD</button>
@@ -492,14 +492,14 @@
             Drop real payout CSV
             <input type="file" id="pro-csv-input" accept=".csv" style="display:none;" />
           </label>
-          <a class="pro-cta" id="pro-csv-cta" href="ops-pass.html?currency=eur#activate">Unlock Full Journal &amp; White-Label (€2.99/mo)</a>
+          <a class="pro-cta" id="pro-csv-cta" href="/ops-pass?currency=eur#activate">Unlock Full Journal &amp; White-Label (€2.99/mo)</a>
           <button type="button" class="pro-cta" id="pro-csv-dl" style="display:none;">Download Real DATEV/Xero CSV</button>
         </div>
         <div class="pro-csv-out" id="pro-csv-out" aria-live="polite"></div>
       </div>
 
       <p class="helper-note">
-        Runs 100% locally in your browser with zero uploads. Need Shopify, Stripe, Klarna, Mollie, and PayPal payouts reconciled automatically into clean Xero, Exact, or Datev journals every week? See our <a href="index.html#packages">EU multi-gateway build</a> or <a id="inline-scope-link" href="index.html?currency=eur&offer=gateway#start">request scope directly</a>.
+        Runs 100% locally in your browser with zero uploads. Need Shopify, Stripe, Klarna, Mollie, and PayPal payouts reconciled automatically into clean Xero, Exact, or Datev journals every week? See our <a href="/#packages">EU multi-gateway build</a> or <a id="inline-scope-link" href="/?currency=eur&offer=gateway#start">request scope directly</a>.
       </p>
     </section>
 
@@ -537,7 +537,7 @@
 
         <div class="r-foot">
           <span>Akio Devenish</span>
-          <span>akio-data-ops.vercel.app/gateway-fee-audit.html</span>
+          <span>akio-data-ops.vercel.app/gateway-fee-audit</span>
         </div>
       </div>
 
@@ -548,7 +548,7 @@
       <div class="handoff-card">
         <strong>Automate EU multi-gateway close</strong>
         <p id="handoff-copy">Fixed-scope Python build (€1,900 one-time, delivered in 7 days) matching Shopify, Stripe, Klarna, Mollie, and PayPal payouts into clean Xero, Exact, or Datev journals.</p>
-        <a id="handoff-btn" class="handoff-btn" href="index.html?currency=eur#start">Request EU reconciliation scope (€1,900)</a>
+        <a id="handoff-btn" class="handoff-btn" href="/?currency=eur#start">Request EU reconciliation scope (€1,900)</a>
         <div style="margin-top:10px;font-size:0.8125rem;color:var(--muted);">
           Prefer self-install code? <a id="kit-link" href="https://contra.com/products/3asl8aYX-eu-gateway-and-datev-reconciliation-kit-v20-python-skr03skr04" target="_blank" rel="noopener" style="color:var(--amber-hi);text-decoration:underline;text-underline-offset:3px;">Buy the EU Gateway &amp; DATEV Kit v2.0 ($199) on Contra</a>
         </div>
@@ -621,7 +621,7 @@
       const hb = $("handoff-btn");
       hb.textContent = "Request EU reconciliation scope (" + priceStr + ")";
       const coParam = (store && store !== "Alpen Goods GmbH" && store !== "Sample Finance Team") ? "&company=" + encodeURIComponent(store) : "";
-      const scopeHref = "index.html?currency=" + activeCurrency.toLowerCase() + "&offer=gateway" + coParam + "#start";
+      const scopeHref = "/?"currency=" + activeCurrency.toLowerCase() + "&offer=gateway" + coParam + "#start";
       hb.href = scopeHref;
       const inlineScope = $("inline-scope-link");
       if (inlineScope) inlineScope.href = scopeHref;
@@ -727,7 +727,7 @@
       const footY = cy + ch - 46;
       ctx.strokeStyle = "rgba(243, 242, 238, 0.12)";
       ctx.beginPath(); ctx.moveTo(padX, footY - 40); ctx.lineTo(rightX, footY - 40); ctx.stroke();
-      const foot = window.AkioOpsPass ? window.AkioOpsPass.getExportFooter("akio-data-ops.vercel.app/gateway-fee-audit.html") : { brand: "Akio Devenish", url: "akio-data-ops.vercel.app/gateway-fee-audit.html" };
+      const foot = window.AkioOpsPass ? window.AkioOpsPass.getExportFooter("akio-data-ops.vercel.app/gateway-fee-audit") : { brand: "Akio Devenish", url: "akio-data-ops.vercel.app/gateway-fee-audit" };
       ctx.textAlign = "left";
       ctx.fillStyle = "#A1A4A0";
       ctx.font = "500 20px " + sans;
@@ -792,7 +792,7 @@
         const pill = document.getElementById("pro-status-pill");
         const cta = document.getElementById("pro-csv-cta");
         const dl = document.getElementById("pro-csv-dl");
-        const foot = window.AkioOpsPass.getExportFooter("akio-data-ops.vercel.app/gateway-fee-audit.html");
+        const foot = window.AkioOpsPass.getExportFooter("akio-data-ops.vercel.app/gateway-fee-audit");
         const footSpans = document.querySelectorAll(".r-foot span");
         if (footSpans.length >= 2) {
           footSpans[0].textContent = foot.brand;

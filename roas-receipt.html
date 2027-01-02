@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ROAS Reality Receipt | Akio Devenish</title>
   <meta name="description" content="Compare what ad platforms claim against what clears your bank after overlap, refunds, COGS, and gateway fees. Export a shareable PNG receipt in the browser." />
-  <link rel="canonical" href="https://akio-data-ops.vercel.app/roas-receipt.html" />
+  <link rel="canonical" href="https://akio-data-ops.vercel.app/roas-receipt" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308090B'/%3E%3Crect x='3' y='3' width='58' height='58' rx='9' fill='none' stroke='%23E58A3A' stroke-opacity='0.55' stroke-width='2'/%3E%3Cpath d='M18 46L30 18h4l12 28h-6.2l-2.6-6.6H26.8L24.2 46H18zm11.1-12h5.8L32 26.2 29.1 34z' fill='%23F3F2EE'/%3E%3Crect x='25' y='49' width='14' height='3' rx='1.5' fill='%23E58A3A'/%3E%3C/svg%3E" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://akio-data-ops.vercel.app/roas-receipt.html" />
+  <meta property="og:url" content="https://akio-data-ops.vercel.app/roas-receipt" />
   <meta property="og:title" content="ROAS Reality Receipt | Akio Devenish" />
   <meta property="og:description" content="Audit claimed ad ROAS against real bank profit after overlap, refunds, COGS, and gateway fees. Export a shareable 1080x1350 PNG receipt." />
   <meta property="og:image" content="https://akio-data-ops.vercel.app/assets/og_social_card.jpg" />
@@ -620,13 +620,13 @@
   <div class="grain" aria-hidden="true"></div>
   <header>
     <div class="nav">
-      <a class="wordmark" href="index.html">Akio Devenish</a>
+      <a class="wordmark" href="/">Akio Devenish</a>
       <nav class="nav-links" aria-label="Main navigation">
-        <a href="index.html">Home</a>
-        <a href="roas-receipt.html" class="active">ROAS receipt</a>
-        <a href="3pl-checker.html">3PL checker</a>
-        <a href="gateway-fee-audit.html">Gateway fees</a>
-        <a href="ops-pass.html">Ops Pass</a>
+        <a href="/">Home</a>
+        <a href="/roas-receipt" class="active">ROAS receipt</a>
+        <a href="/3pl-checker">3PL checker</a>
+        <a href="/gateway-fee-audit">Gateway fees</a>
+        <a href="/ops-pass">Ops Pass</a>
       </nav>
       <div class="curr-switch" role="group" aria-label="Display currency">
         <button type="button" data-curr="USD" aria-pressed="true">USD</button>
@@ -705,7 +705,7 @@
       </div>
 
       <p class="helper-note">
-        Everything runs locally in your browser with zero tracking or uploads. Want this reconciliation posted to Slack automatically every Monday from your real CSVs? Test the <a href="index.html#workbench-etl">pipeline simulator</a> or <a id="inline-audit-link" href="index.html?currency=eur&offer=audit#start">request a 48-hour audit or custom build</a>.
+        Everything runs locally in your browser with zero tracking or uploads. Want this reconciliation posted to Slack automatically every Monday from your real CSVs? Test the <a href="/#workbench-etl">pipeline simulator</a> or <a id="inline-audit-link" href="/?currency=eur&offer=audit#start">request a 48-hour audit or custom build</a>.
       </p>
     </section>
 
@@ -754,7 +754,7 @@
 
         <div class="r-foot">
           <span>Akio Devenish</span>
-          <span>akio-data-ops.vercel.app/roas-receipt.html</span>
+          <span>akio-data-ops.vercel.app/roas-receipt</span>
         </div>
       </div>
 
@@ -766,7 +766,7 @@
       <div class="verdict-cta" id="roas-verdict-cta" hidden>
         <strong id="verdict-title">Margin leak flagged</strong>
         <p id="verdict-copy">Run a 48-hour Python Profit Leak Audit on your real 90-day exports (100% credited to any full build).</p>
-        <a id="verdict-btn" class="verdict-cta-btn" href="index.html#start">Book 48-Hour Audit ($490)</a>
+        <a id="verdict-btn" class="verdict-cta-btn" href="/#start">Book 48-Hour Audit ($490)</a>
         <a class="verdict-cta-sub" href="https://contra.com/s/72MbqXN6-48-hour-profit-leak-audit" target="_blank" rel="noopener">Or book directly on Contra</a>
       </div>
     </aside>
@@ -900,7 +900,7 @@
           btn.textContent = "Book 48-Hour Audit (" + auditFee + ")";
           const sampleBrands = ["Harbor Goods Co.", "Northline Client A", "Alder & Stone Home", "Sample Account"];
           const coParam = (brand && !sampleBrands.includes(brand)) ? "&company=" + encodeURIComponent(brand) : "";
-          btn.href = "index.html?currency=" + activeCurrency.toLowerCase() + "&offer=audit" + coParam + "#start";
+          btn.href = "/?"currency=" + activeCurrency.toLowerCase() + "&offer=audit" + coParam + "#start";
         }
       }
 
@@ -1049,7 +1049,7 @@
       const footY = cy + ch - 44;
       ctx.strokeStyle = "rgba(243, 242, 238, 0.12)";
       ctx.beginPath(); ctx.moveTo(padX, footY - 38); ctx.lineTo(rightX, footY - 38); ctx.stroke();
-      const foot = window.AkioOpsPass ? window.AkioOpsPass.getExportFooter("akio-data-ops.vercel.app/roas-receipt.html") : { brand: "Akio Devenish", url: "akio-data-ops.vercel.app/roas-receipt.html" };
+      const foot = window.AkioOpsPass ? window.AkioOpsPass.getExportFooter("akio-data-ops.vercel.app/roas-receipt") : { brand: "Akio Devenish", url: "akio-data-ops.vercel.app/roas-receipt" };
       ctx.textAlign = "left";
       ctx.fillStyle = "#A1A4A0";
       ctx.font = "500 20px " + sans;
@@ -1072,7 +1072,7 @@
         btn.setAttribute("aria-pressed", String(btn.dataset.curr === activeCurrency));
       });
       const inlineAudit = $("inline-audit-link");
-      if (inlineAudit) inlineAudit.href = "index.html?currency=" + activeCurrency.toLowerCase() + "&offer=audit#start";
+      if (inlineAudit) inlineAudit.href = "/?"currency=" + activeCurrency.toLowerCase() + "&offer=audit#start";
       const kitLink = $("kit-link");
       if (kitLink) kitLink.textContent = "Buy the Monday P&L Kit (" + (activeCurrency === "EUR" ? "€190" : "$199") + ") on Contra";
       compute();
@@ -1099,7 +1099,7 @@
           '<p class="pro-csv-desc">Drop your Shopify orders export to calculate deduplicated net sales and refund rate right in your browser, plus white-label client PNGs.</p>' +
           '<div class="pro-csv-controls">' +
           '<label class="pro-file-lbl">Drop Shopify orders CSV<input type="file" id="pro-csv-input" accept=".csv" style="display:none;" /></label>' +
-          '<a class="pro-cta" id="pro-csv-cta" href="ops-pass.html?currency=eur#activate">Unlock White-Label &amp; CSV Sync (€2.99/mo)</a>' +
+          '<a class="pro-cta" id="pro-csv-cta" href="/ops-pass?currency=eur#activate">Unlock White-Label &amp; CSV Sync (€2.99/mo)</a>' +
           '<button type="button" class="pro-cta" id="pro-csv-apply" style="display:none;">Apply Real Refund Rate</button>' +
           '</div><div class="pro-csv-out" id="pro-csv-out" aria-live="polite"></div>';
         helper.parentNode.insertBefore(bar, helper);
@@ -1111,7 +1111,7 @@
         const pill = document.getElementById("pro-status-pill");
         const cta = document.getElementById("pro-csv-cta");
         const applyBtn = document.getElementById("pro-csv-apply");
-        const foot = window.AkioOpsPass.getExportFooter("akio-data-ops.vercel.app/roas-receipt.html");
+        const foot = window.AkioOpsPass.getExportFooter("akio-data-ops.vercel.app/roas-receipt");
         const footSpans = document.querySelectorAll(".r-foot span");
         if (footSpans.length >= 2) {
           footSpans[0].textContent = foot.brand;

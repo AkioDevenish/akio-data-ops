@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DHL, DPD and PostNL Dim-Weight Calculator (EU) | Akio Data Ops</title>
   <meta name="description" content="Calculate EU volumetric weight, billable kg, dim-weight penalty percentage, and monthly parcel surcharge leaks across DHL, UPS, PostNL (divisor 5000) and DPD (divisor 4000)." />
-  <link rel="canonical" href="https://akio-data-ops.vercel.app/dhl-dim-weight-calculator.html" />
+  <link rel="canonical" href="https://akio-data-ops.vercel.app/dhl-dim-weight-calculator" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308090B'/%3E%3Crect x='3' y='3' width='58' height='58' rx='9' fill='none' stroke='%23E58A3A' stroke-opacity='0.55' stroke-width='2'/%3E%3Cpath d='M18 46L30 18h4l12 28h-6.2l-2.6-6.6H26.8L24.2 46H18zm11.1-12h5.8L32 26.2 29.1 34z' fill='%23F3F2EE'/%3E%3Crect x='25' y='49' width='14' height='3' rx='1.5' fill='%23E58A3A'/%3E%3C/svg%3E" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://akio-data-ops.vercel.app/dhl-dim-weight-calculator.html" />
+  <meta property="og:url" content="https://akio-data-ops.vercel.app/dhl-dim-weight-calculator" />
   <meta property="og:title" content="DHL, DPD and PostNL Dim-Weight Calculator (EU) | Akio Data Ops" />
   <meta property="og:description" content="Instant EU volumetric weight and carrier surcharge estimator comparing DHL, UPS, PostNL (5000) vs DPD (4000) divisors." />
   <meta property="og:image" content="https://akio-data-ops.vercel.app/assets/og_social_card.jpg" />
@@ -26,7 +26,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "EU Volumetric Weight and Carrier Surcharge Calculator",
-    "url": "https://akio-data-ops.vercel.app/dhl-dim-weight-calculator.html",
+    "url": "https://akio-data-ops.vercel.app/dhl-dim-weight-calculator",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Any",
     "offers": {
@@ -591,13 +591,13 @@
   <div class="grain" aria-hidden="true"></div>
   <header>
     <div class="nav">
-      <a class="wordmark" href="index.html">Akio Devenish</a>
+      <a class="wordmark" href="/">Akio Devenish</a>
       <nav class="nav-links" aria-label="Main navigation">
-        <a href="index.html">Home</a>
-        <a href="roas-receipt.html">ROAS receipt</a>
-        <a href="3pl-checker.html">3PL checker</a>
-        <a href="gateway-fee-audit.html">Gateway fees</a>
-        <a href="ops-pass.html">Ops Pass</a>
+        <a href="/">Home</a>
+        <a href="/roas-receipt">ROAS receipt</a>
+        <a href="/3pl-checker">3PL checker</a>
+        <a href="/gateway-fee-audit">Gateway fees</a>
+        <a href="/ops-pass">Ops Pass</a>
       </nav>
       <div class="curr-switch" role="group" aria-label="Display currency">
         <button type="button" data-curr="USD" aria-pressed="false">USD</button>
@@ -675,7 +675,7 @@
         </div>
 
         <p class="helper-note">
-          Everything calculates locally in your browser with zero uploads or signups. Suspect your carrier is over-measuring cartons or billing duplicate surcharges? Run a full invoice check in the <a id="inline-3pl-link" href="3pl-checker.html?currency=eur">3PL Overcharge Checker</a>.
+          Everything calculates locally in your browser with zero uploads or signups. Suspect your carrier is over-measuring cartons or billing duplicate surcharges? Run a full invoice check in the <a id="inline-3pl-link" href="/3pl-checker?currency=eur">3PL Overcharge Checker</a>.
         </p>
       </section>
 
@@ -716,13 +716,13 @@
 
           <div class="r-foot">
             <span>Akio Devenish</span>
-            <span>akio-data-ops.vercel.app/dhl-dim-weight-calculator.html</span>
+            <span>akio-data-ops.vercel.app/dhl-dim-weight-calculator</span>
           </div>
         </div>
 
         <div class="cta-stack">
-          <a id="cta-3pl" class="btn-primary" href="3pl-checker.html?currency=eur">Audit Full Carrier Invoices in 3PL Checker</a>
-          <a id="cta-pass" class="btn-secondary" href="ops-pass.html?currency=eur">Unlock Real CSV Audits with Ops Pass (€2.99/mo)</a>
+          <a id="cta-3pl" class="btn-primary" href="/3pl-checker?currency=eur">Audit Full Carrier Invoices in 3PL Checker</a>
+          <a id="cta-pass" class="btn-secondary" href="/ops-pass?currency=eur">Unlock Real CSV Audits with Ops Pass (€2.99/mo)</a>
         </div>
 
         <div class="handoff-card">
@@ -887,11 +887,11 @@
       }
 
       const currQuery = activeCurrency.toLowerCase();
-      $("cta-3pl").href = "3pl-checker.html?currency=" + currQuery;
-      $("inline-3pl-link").href = "3pl-checker.html?currency=" + currQuery;
+      $("cta-3pl").href = "/3pl-checker?currency=" + currQuery;
+      $("inline-3pl-link").href = "/3pl-checker?currency=" + currQuery;
 
       const passPrice = window.AkioOpsPass ? window.AkioOpsPass.getPriceLabel(activeCurrency) : (activeCurrency === "EUR" ? "€2.99/mo" : "$3.29/mo");
-      const passUrl = window.AkioOpsPass ? window.AkioOpsPass.getCheckoutUrl(activeCurrency) : ("ops-pass.html?currency=" + currQuery);
+      const passUrl = window.AkioOpsPass ? window.AkioOpsPass.getCheckoutUrl(activeCurrency) : ("/ops-pass?currency=" + currQuery);
       const passBtn = $("cta-pass");
       passBtn.textContent = "Unlock Real CSV Audits with Ops Pass (" + passPrice + ")";
       passBtn.href = passUrl;

@@ -1706,7 +1706,7 @@
                     <input id="in-fees" type="range" min="1.0" max="8.0" step="0.1" value="3.1" />
                   </div>
                 </div>
-                <p class="roas-foot-note">Prefer the standalone print-studio page to share directly with a client? Open <a href="roas-receipt.html">roas-receipt.html</a>.</p>
+                <p class="roas-foot-note">Prefer the standalone print-studio page to share directly with a client? Open <a href="/roas-receipt">/roas-receipt</a>.</p>
               </div>
 
               <aside class="receipt-col" aria-label="Live P&amp;L audit statement">
@@ -1750,7 +1750,7 @@
                   </div>
                   <div class="r-foot">
                     <span>Akio Devenish</span>
-                    <span>akio-data-ops.vercel.app/roas-receipt.html</span>
+                    <span>akio-data-ops.vercel.app/roas-receipt</span>
                   </div>
                 </div>
                 <button type="button" class="btn-primary btn-dl" id="btn-download">Download Statement PNG (1080x1350)</button>
@@ -1908,7 +1908,7 @@
                     <input id="tpl-lost" type="range" min="0.5" max="6" step="0.5" value="1.5" />
                   </div>
                 </div>
-                <p class="roas-foot-note">Prefer the standalone print-studio slip with PNG export to share with your ops team? Open <a href="3pl-checker.html">3pl-checker.html</a> or <a href="#start" data-intake-offer="3pl">request the 3PL checker build</a>.</p>
+                <p class="roas-foot-note">Prefer the standalone print-studio slip with PNG export to share with your ops team? Open <a href="/3pl-checker">/3pl-checker</a> or <a href="#start" data-intake-offer="3pl">request the 3PL checker build</a>.</p>
               </div>
 
               <aside class="receipt-col" aria-label="Carrier dispute estimate statement">
@@ -1940,7 +1940,7 @@
                   </div>
                   <div class="r-foot">
                     <span>Akio Devenish</span>
-                    <span>akio-data-ops.vercel.app/3pl-checker.html</span>
+                    <span>akio-data-ops.vercel.app/3pl-checker</span>
                   </div>
                 </div>
                 <button type="button" class="btn-primary btn-dl" id="btn-tpl-csv">Download Sample Carrier Dispute CSV</button>
@@ -2123,7 +2123,7 @@
             <div class="addon-row">
               <div>
                 <strong>EU and multi-gateway reconciliation</strong>
-                <small>Shopify, Stripe, Klarna, Mollie, and PayPal payouts matched cleanly for Xero, Exact, or Datev. <a href="gateway-fee-audit.html" style="color:var(--ink);border-bottom:1px solid var(--line-strong);">Try live estimator</a></small>
+                <small>Shopify, Stripe, Klarna, Mollie, and PayPal payouts matched cleanly for Xero, Exact, or Datev. <a href="/gateway-fee-audit" style="color:var(--ink);border-bottom:1px solid var(--line-strong);">Try live estimator</a></small>
               </div>
               <span class="addon-time">7 days</span>
               <span class="addon-price tabular" id="addon1Price">$2,000</span>
@@ -2132,7 +2132,7 @@
             <div class="addon-row">
               <div>
                 <strong>3PL and shipping overcharge checker</strong>
-                <small>DHL, DPD, PostNL, or UPS carrier invoices reconciled against Shopify shipments to flag overcharges. <a href="3pl-checker.html" style="color:var(--ink);border-bottom:1px solid var(--line-strong);">Try live estimator</a></small>
+                <small>DHL, DPD, PostNL, or UPS carrier invoices reconciled against Shopify shipments to flag overcharges. <a href="/3pl-checker" style="color:var(--ink);border-bottom:1px solid var(--line-strong);">Try live estimator</a></small>
               </div>
               <span class="addon-time">10 days</span>
               <span class="addon-price tabular" id="addon2Price">$2,300</span>
@@ -2171,7 +2171,7 @@
           </div>
           <div class="audit-right">
             <div class="audit-price tabular" id="opsPassPrice">€2.99/mo</div>
-            <a id="opsPassCta" href="ops-pass.html?currency=eur" class="btn-primary">Start Ops Pass</a>
+            <a id="opsPassCta" href="/ops-pass?currency=eur" class="btn-primary">Start Ops Pass</a>
           </div>
         </div>
         <div class="kit-grid">
@@ -2344,8 +2344,8 @@
             <li><a href="#workbench-roas" data-wb-jump="wb-roas">ROAS receipt</a></li>
             <li><a href="#workbench-etl" data-wb-jump="wb-etl">Pipeline simulator</a></li>
             <li><a href="#workbench-3pl" data-wb-jump="wb-3pl">3PL estimator</a></li>
-            <li><a href="gateway-fee-audit.html">Gateway fee tool</a></li>
-            <li><a href="ops-pass.html">Ops Pass</a></li>
+            <li><a href="/gateway-fee-audit">Gateway fee tool</a></li>
+            <li><a href="/ops-pass">Ops Pass</a></li>
           </ul>
         </div>
         <div>
@@ -2712,7 +2712,7 @@
       ctx.font = '500 20px ' + sans;
       ctx.fillText('Akio Devenish', padX, footY);
       ctx.textAlign = 'right';
-      ctx.fillText('akio-data-ops.vercel.app/roas-receipt.html', rightX, footY);
+      ctx.fillText('akio-data-ops.vercel.app/roas-receipt', rightX, footY);
 
       const link = document.createElement('a');
       const slug = d.brand.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'audit';
@@ -3209,7 +3209,7 @@
       const opsPrice = $('opsPassPrice');
       const opsCta = $('opsPassCta');
       if (opsPrice) opsPrice.textContent = activeCurrency === 'EUR' ? '€2.99/mo' : '$3.29/mo';
-      if (opsCta) opsCta.href = window.AkioOpsPass ? window.AkioOpsPass.getCheckoutUrl(activeCurrency) : ('ops-pass.html?currency=' + activeCurrency.toLowerCase());
+      if (opsCta) opsCta.href = window.AkioOpsPass ? window.AkioOpsPass.getCheckoutUrl(activeCurrency) : ('/ops-pass?currency=' + activeCurrency.toLowerCase());
       $('wlPrice').textContent = `From ${cfg.sym}${cfg.wl.toLocaleString()} wholesale`;
       $('proofCopy').textContent = `Available for ${cfg.sym}${cfg.pkgs[1].toLocaleString()}+ custom builds. Send one anonymized sample CSV or outline a messy weekly workflow, and within 72 hours you receive a short video of a working mini-prototype running on your actual schema.`;
       $('faqHosting').textContent = `Most teams self-host n8n on a ${cfg.hosting} monthly VPS or use n8n Cloud, plus a few dollars in LLM API usage. You avoid heavy enterprise middleware bills.`;
