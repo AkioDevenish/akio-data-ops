@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A2X Alternative for EU Shopify, Klarna &amp; DATEV | Akio Data Ops</title>
+  <meta name="description" content="Looking for a lean A2X alternative for Shopify, Klarna, Mollie, and Stripe reconciliation into Xero or DATEV SKR03? Compare local €2.99/mo browser auditing and €190 self-hosted Python." />
+  <link rel="canonical" href="https://akio-data-ops.vercel.app/a2x-alternative.html" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308090B'/%3E%3Crect x='3' y='3' width='58' height='58' rx='9' fill='none' stroke='%23E58A3A' stroke-opacity='0.55' stroke-width='2'/%3E%3Cpath d='M18 46L30 18h4l12 28h-6.2l-2.6-6.6H26.8L24.2 46H18zm11.1-12h5.8L32 26.2 29.1 34z' fill='%23F3F2EE'/%3E%3Crect x='25' y='49' width='14' height='3' rx='1.5' fill='%23E58A3A'/%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://akio-data-ops.vercel.app/a2x-alternative.html" />
+  <meta property="og:title" content="A2X Alternative for EU Shopify, Klarna &amp; DATEV | Akio Data Ops" />
+  <meta property="og:description" content="Compare A2X monthly order-tier fees against Akio Ops Pass (€2.99/mo local CSV auditor) and our €190 one-time stdlib Python DATEV &amp; Xero kit." />
+  <meta property="og:image" content="https://akio-data-ops.vercel.app/assets/og_social_card.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08090B;
+      --surface: #101216;
+      --line: rgba(243, 242, 238, 0.11);
+      --line-strong: rgba(243, 242, 238, 0.22);
+      --ink: #F3F2EE;
+      --muted: #A1A4A0;
+      --amber: #E58A3A;
+      --amber-hover: #F29B4E;
+      --sage: #4FB290;
+      --coral: #F06449;
+      --font-display: "Instrument Serif", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color: var(--ink); overflow-x: hidden; }
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(72% 40% at 50% 0%, rgba(229, 138, 58, 0.08) 0%, transparent 68%), var(--bg);
+      color: var(--ink);
+      font-size: 1rem;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      border-bottom: 1px solid var(--line);
+      background: rgba(8, 9, 11, 0.97);
+      backdrop-filter: blur(20px);
+    }
+    .nav {
+      max-width: 1120px; margin: 0 auto; padding: 0 28px; height: 74px;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    }
+    .wordmark { font-family: var(--font-display); font-size: 1.6rem; color: var(--ink); white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 0.875rem; color: var(--muted); }
+    .nav-links a { white-space: nowrap; transition: color 160ms var(--ease); }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); font-weight: 600; }
+    .curr-switch {
+      display: inline-grid; grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; background: var(--surface); flex-shrink: 0;
+    }
+    .curr-switch button {
+      appearance: none; border: none; border-right: 1px solid var(--line-strong);
+      background: transparent; color: var(--muted); font-family: var(--font-sans);
+      font-size: 0.78rem; font-weight: 700; padding: 7px 10px; cursor: pointer;
+    }
+    .curr-switch button:last-child { border-right: none; }
+    .curr-switch button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 54px 28px 84px; }
+    .eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); margin-bottom: 12px; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.4rem, 4.8vw, 3.8rem); line-height: 1.05; font-weight: 400; max-width: 20ch; margin-bottom: 18px; }
+    .lead { color: var(--muted); max-width: 64ch; font-size: 1.05rem; margin-bottom: 28px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 44px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 13px 22px; border-radius: 7px; background: var(--amber); color: #0B0C0E;
+      font-weight: 700; font-size: 0.9375rem; transition: background-color 160ms var(--ease);
+    }
+    .btn-primary:hover { background: var(--amber-hover); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 12px 18px; border-radius: 7px; border: 1px solid var(--line-strong);
+      background: var(--surface); color: var(--ink); font-weight: 600; font-size: 0.9375rem;
+    }
+    .btn-secondary:hover { border-color: var(--amber); color: var(--amber); }
+    .cmp-wrap {
+      border: 1px solid var(--line-strong); border-top: 2px solid var(--amber);
+      border-radius: 10px; background: var(--surface); overflow-x: auto; margin-bottom: 48px;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th, td { padding: 15px 18px; text-align: left; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+    th { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: rgba(255,255,255,0.02); }
+    tr:last-child td { border-bottom: none; }
+    .good { color: var(--sage); font-weight: 600; }
+    .bad { color: var(--coral); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-bottom: 44px; }
+    .card { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 22px; }
+    .card h2 { font-family: var(--font-display); font-size: 1.55rem; font-weight: 400; margin-bottom: 8px; }
+    .card p { font-size: 0.875rem; color: var(--muted); }
+    .foot-cta {
+      border: 1px solid rgba(229, 138, 58, 0.45); border-radius: 12px; padding: 28px;
+      background: linear-gradient(180deg, rgba(21,24,31,0.96) 0%, rgba(12,14,19,0.99) 100%);
+      display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+    }
+    .foot-cta h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 400; margin-bottom: 6px; }
+    .foot-cta p { color: var(--muted); font-size: 0.92rem; max-width: 56ch; }
+    @media (max-width: 860px) {
+      .nav { height: auto; padding: 10px 16px 8px; flex-wrap: wrap; gap: 8px; }
+      .nav-links { order: 3; width: 100%; border-top: 1px solid var(--line); padding-top: 7px; gap: 12px; font-size: 0.78rem; overflow-x: auto; }
+      .wrap { padding: 34px 18px 64px; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .cta-row a { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="wordmark" href="index.html">Akio Devenish</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="gateway-fee-audit.html">Gateway fees</a>
+        <a href="3pl-checker.html">3PL checker</a>
+        <a href="roas-receipt.html">ROAS receipt</a>
+        <a href="ops-pass.html">Ops Pass</a>
+      </nav>
+      <div class="curr-switch" role="group" aria-label="Currency">
+        <button type="button" data-curr="USD" aria-pressed="false">USD</button>
+        <button type="button" data-curr="EUR" aria-pressed="true">EUR</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="eyebrow">A2X Alternative for EU &amp; Multi-Gateway Teams</div>
+    <h1>Reconcile Shopify, Klarna, and Mollie without paying order-tier SaaS fees.</h1>
+    <p class="lead">A2X is built for standard cloud syncing, but European Shopify Plus brands and bookkeepers often pay rising monthly tiers while still fixing Klarna VAT dates, Mollie fee splits, and DATEV SKR03 clearing manually. Compare local-first browser auditing and own-your-code Python.</p>
+    <div class="cta-row">
+      <a id="cta-pass" class="btn-primary" href="ops-pass.html?currency=eur">Start Akio Ops Pass (€2.99/mo)</a>
+      <a class="btn-secondary" href="gateway-fee-audit.html?currency=eur">Try Free EU Gateway Checker</a>
+      <a id="cta-kit" class="btn-secondary" href="https://contra.com/products/3asl8aYX-eu-gateway-and-datev-reconciliation-kit-v20-python-skr03skr04" target="_blank" rel="noopener">Buy Self-Install DATEV Kit (€190)</a>
+    </div>
+
+    <div class="cmp-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Typical Cloud Sync (A2X)</th>
+            <th>Akio Ops Pass (Browser)</th>
+            <th>EU DATEV Kit v2.1 (Python)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Monthly pricing</strong></td>
+            <td class="bad" id="p-a2x">Scales with order volume (€29 to €249+/mo)</td>
+            <td class="good" id="p-pass">Flat €2.99/mo (unlimited local CSVs)</td>
+            <td class="good" id="p-kit">€190 one-time (zero recurring fees)</td>
+          </tr>
+          <tr>
+            <td><strong>Klarna &amp; Mollie EU CSVs</strong></td>
+            <td>Depends on gateway connector tier</td>
+            <td class="good">Native EU semicolons &amp; comma decimals</td>
+            <td class="good">Decimal cents + Leistungsdatum VAT split</td>
+          </tr>
+          <tr>
+            <td><strong>DATEV SKR03 / SKR04 Geldtransit</strong></td>
+            <td>Requires custom mapping workarounds</td>
+            <td class="good">SKR03 1460 / 4970 / 4000 / 2999 export</td>
+            <td class="good">Full SKR03 1460 &amp; SKR04 1360 round-trip tested</td>
+          </tr>
+          <tr>
+            <td><strong>Client data privacy (GDPR)</strong></td>
+            <td>Stored on third-party cloud servers</td>
+            <td class="good">100% local in browser (zero uploads)</td>
+            <td class="good">Runs strictly on your own machine/server</td>
+          </tr>
+          <tr>
+            <td><strong>White-label agency statements</strong></td>
+            <td>Not included</td>
+            <td class="good">Custom agency name &amp; domain on PNG/PDF</td>
+            <td class="good">Full source ownership across all clients</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h2>Zero OAuth friction</h2>
+        <p>Drop raw Shopify, Klarna, Mollie, or Stripe payout CSVs directly into your browser without waiting on client admin permissions or API scopes.</p>
+      </div>
+      <div class="card">
+        <h2>Built for European close</h2>
+        <p>Handles semicolon delimiters, 1.250,50 EUR decimals, trailing minus signs, multi-row settlements, and Geldtransit clearing out of the box.</p>
+      </div>
+      <div class="card">
+        <h2>One pass, 3 auditors</h2>
+        <p>Your €2.99/mo pass also unlocks real local CSV auditing for DHL, DPD, and PostNL 3PL carrier overcharges plus ROAS Reality Receipts.</p>
+      </div>
+    </div>
+
+    <div class="foot-cta">
+      <div>
+        <h2>Test on your next payout CSV in 60 seconds</h2>
+        <p>Start with the €2.99/mo local browser pass (cancel anytime on Whop), or book a fixed-scope custom pipeline when you want hands-free weekly automation.</p>
+      </div>
+      <a id="cta-foot" class="btn-primary" href="ops-pass.html?currency=eur">Unlock Ops Pass (€2.99/mo)</a>
+    </div>
+  </main>
+
+  <script src="assets/ops-pass.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(window.location.search);
+    const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+    let curr = (params.get("currency") || localStorage.getItem("akio_currency") || (tz.startsWith("Europe/") ? "EUR" : "EUR")).toUpperCase() === "USD" ? "USD" : "EUR";
+    function sync() {
+      localStorage.setItem("akio_currency", curr);
+      document.querySelectorAll(".curr-switch button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.curr === curr)));
+      const p = window.AkioOpsPass.getPriceLabel(curr);
+      const url = window.AkioOpsPass.getCheckoutUrl(curr);
+      const isEur = curr === "EUR";
+      $("cta-pass").textContent = "Start Akio Ops Pass (" + p + ")";
+      $("cta-pass").href = url;
+      $("cta-foot").textContent = "Unlock Ops Pass (" + p + ")";
+      $("cta-foot").href = url;
+      if (/^https?:\/\//i.test(url)) {
+        $("cta-pass").target = "_blank"; $("cta-pass").rel = "noopener";
+        $("cta-foot").target = "_blank"; $("cta-foot").rel = "noopener";
+      }
+      $("cta-kit").textContent = "Buy Self-Install DATEV Kit (" + (isEur ? "€190" : "$199") + ")";
+      $("p-a2x").textContent = isEur ? "Scales with order volume (€29 to €249+/mo)" : "Scales with order volume ($29 to $269+/mo)";
+      $("p-pass").textContent = "Flat " + p + " (unlimited local CSVs)";
+      $("p-kit").textContent = (isEur ? "€190" : "$199") + " one-time (zero recurring fees)";
+    }
+    document.querySelectorAll(".curr-switch button").forEach((b) => b.addEventListener("click", () => { curr = b.dataset.curr; sync(); }));
+    sync();
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
