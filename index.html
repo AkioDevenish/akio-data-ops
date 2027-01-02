@@ -1202,14 +1202,51 @@
     .intake-chk {
       display: flex;
       align-items: center;
-      gap: 9px;
-      padding: 10px 12px;
+      gap: 10px;
+      padding: 11px 13px;
       border: 1px solid var(--line);
       border-radius: 6px;
-      background: var(--bg);
+      background: rgba(243, 242, 238, 0.02);
       font-size: 0.84rem;
-      color: var(--ink);
+      color: var(--muted);
       cursor: pointer;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .intake-chk:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .intake-chk:has(input:checked) {
+      border-color: rgba(229, 138, 58, 0.48);
+      background: rgba(229, 138, 58, 0.07);
+      color: var(--ink);
+    }
+    .intake-chk input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1px solid var(--line-strong);
+      background-color: var(--bg);
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 11px 11px;
+      cursor: pointer;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease), box-shadow 150ms var(--ease);
+    }
+    .intake-chk input[type="checkbox"]:hover {
+      border-color: rgba(229, 138, 58, 0.72);
+    }
+    .intake-chk input[type="checkbox"]:checked {
+      background-color: var(--amber);
+      border-color: var(--amber);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.2 6.3L4.8 8.9L9.8 3.3' stroke='%230B0C0F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+    .intake-chk input[type="checkbox"]:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(229, 138, 58, 0.28);
     }
     .intake-preview {
       background: #060709;
