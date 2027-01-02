@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DHL, DPD and PostNL Dim-Weight Calculator (EU) | Akio Data Ops</title>
+  <meta name="description" content="Calculate EU volumetric weight, billable kg, dim-weight penalty percentage, and monthly parcel surcharge leaks across DHL, UPS, PostNL (divisor 5000) and DPD (divisor 4000)." />
+  <link rel="canonical" href="https://akio-data-ops.vercel.app/dhl-dim-weight-calculator.html" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308090B'/%3E%3Crect x='3' y='3' width='58' height='58' rx='9' fill='none' stroke='%23E58A3A' stroke-opacity='0.55' stroke-width='2'/%3E%3Cpath d='M18 46L30 18h4l12 28h-6.2l-2.6-6.6H26.8L24.2 46H18zm11.1-12h5.8L32 26.2 29.1 34z' fill='%23F3F2EE'/%3E%3Crect x='25' y='49' width='14' height='3' rx='1.5' fill='%23E58A3A'/%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://akio-data-ops.vercel.app/dhl-dim-weight-calculator.html" />
+  <meta property="og:title" content="DHL, DPD and PostNL Dim-Weight Calculator (EU) | Akio Data Ops" />
+  <meta property="og:description" content="Instant EU volumetric weight and carrier surcharge estimator comparing DHL, UPS, PostNL (5000) vs DPD (4000) divisors." />
+  <meta property="og:image" content="https://akio-data-ops.vercel.app/assets/og_social_card.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="DHL, DPD and PostNL Dim-Weight Calculator (EU) | Akio Data Ops" />
+  <meta name="twitter:description" content="Calculate billable kg, dim-weight penalty %, and monthly parcel surcharge leaks for EU carriers." />
+  <meta name="twitter:image" content="https://akio-data-ops.vercel.app/assets/og_social_card.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "EU Volumetric Weight and Carrier Surcharge Calculator",
+    "url": "https://akio-data-ops.vercel.app/dhl-dim-weight-calculator.html",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "EUR"
+    },
+    "description": "Free browser-based volumetric weight calculator for DHL, UPS, PostNL (5000 divisor) and DPD (4000 divisor) with monthly surcharge estimation."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #08090B;
+      --surface: #101216;
+      --surface-elevated: #15181F;
+      --line: rgba(243, 242, 238, 0.11);
+      --line-strong: rgba(243, 242, 238, 0.22);
+      --ink: #F3F2EE;
+      --muted: #A1A4A0;
+      --amber: #E58A3A;
+      --amber-hover: #F29B4E;
+      --sage: #4FB290;
+      --coral: #F06449;
+      --font-display: "Instrument Serif", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --t-body: 1rem;
+      --t-sm: 0.875rem;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color: var(--ink); overflow-x: hidden; }
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(72% 40% at 50% 0%, rgba(229, 138, 58, 0.08) 0%, transparent 68%), var(--bg);
+      color: var(--ink);
+      font-size: var(--t-body);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 3px;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--line);
+      background: rgba(8, 9, 11, 0.97);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .wordmark {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 1.65rem;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: var(--t-sm);
+      color: var(--muted);
+    }
+    .nav-links a { transition: color 180ms var(--ease); white-space: nowrap; }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); font-weight: 600; }
+
+    .curr-switch {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background: rgba(16, 18, 22, 0.78);
+      flex-shrink: 0;
+    }
+    .curr-switch button {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .curr-switch button:last-child { border-right: none; }
+    .curr-switch button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+    .curr-switch button:hover:not([aria-pressed="true"]) { color: var(--ink); }
+
+    .calc-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 32px 64px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 56px;
+      align-items: start;
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 4.5vw, 3.85rem);
+      line-height: 0.98;
+      letter-spacing: -0.025em;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .intro {
+      color: var(--muted);
+      max-width: 54ch;
+      margin-bottom: 26px;
+    }
+    .control-label {
+      display: block;
+      font-size: var(--t-sm);
+      color: var(--muted);
+      margin-bottom: 9px;
+    }
+
+    .segmented-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 540px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface);
+      margin-bottom: 18px;
+    }
+    .segmented-2 button {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: var(--t-sm);
+      font-weight: 600;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .segmented-2 button:last-child { border-right: none; }
+    .segmented-2 button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+    .segmented-2 button:hover:not([aria-pressed="true"]) { color: var(--ink); }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: 540px;
+      margin-bottom: 24px;
+    }
+    .chip {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: border-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .chip:hover { border-color: var(--amber); color: var(--ink); }
+
+    .dim-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 540px;
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .num-field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .num-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      padding: 0 10px;
+      transition: border-color 160ms var(--ease);
+    }
+    .num-wrap:focus-within { border-color: var(--amber); }
+    .num-wrap input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 9px 0;
+      outline: none;
+    }
+    .num-unit {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-left: 6px;
+      flex-shrink: 0;
+    }
+
+    .ledger { max-width: 540px; }
+    .ledger-row { padding: 15px 0; border-bottom: 1px solid var(--line); }
+    .ledger-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 9px;
+    }
+    .ledger-top label { font-size: var(--t-sm); font-weight: 500; color: var(--ink); }
+    .ledger-val { font-size: var(--t-sm); font-weight: 600; color: var(--amber); }
+
+    input[type="range"] {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      height: 2px;
+      background: rgba(243, 242, 238, 0.2);
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 2px solid var(--bg);
+      transition: transform 150ms var(--ease), background-color 150ms var(--ease);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.16); background: var(--amber-hover); }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 2px solid var(--bg);
+      cursor: pointer;
+    }
+
+    .helper-note {
+      margin-top: 22px;
+      font-size: var(--t-sm);
+      color: var(--muted);
+      max-width: 54ch;
+    }
+    .helper-note a {
+      color: var(--ink);
+      font-weight: 500;
+      border-bottom: 1px solid var(--line-strong);
+      transition: color 160ms var(--ease), border-color 160ms var(--ease);
+    }
+    .helper-note a:hover { color: var(--amber); border-bottom-color: var(--amber); }
+
+    .receipt-col {
+      position: sticky;
+      top: 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .stmt-card {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(21, 24, 31, 0.96) 0%, rgba(12, 14, 19, 0.99) 100%);
+      border: 1px solid var(--line-strong);
+      border-top: 2px solid var(--amber);
+      border-radius: 10px;
+      padding: 28px 28px 24px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.5);
+    }
+    .stmt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .stmt-brand { font-size: 1rem; font-weight: 600; color: var(--ink); line-height: 1.3; }
+    .stmt-doc { font-size: 0.74rem; letter-spacing: 0.05em; color: var(--muted); margin-top: 3px; }
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(240, 100, 73, 0.55);
+      color: var(--coral);
+      white-space: nowrap;
+    }
+    .status-pill.ok {
+      border-color: rgba(79, 178, 144, 0.55);
+      color: var(--sage);
+    }
+
+    .stmt-hero {
+      padding: 20px 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .stmt-hero-lbl { font-size: var(--t-sm); color: var(--muted); }
+    .stmt-figure {
+      font-family: var(--font-display);
+      font-size: clamp(2.9rem, 4.4vw, 3.7rem);
+      font-weight: 400;
+      line-height: 0.96;
+      letter-spacing: -0.025em;
+      color: var(--amber);
+      margin-top: 8px;
+    }
+    .stmt-kpis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .stmt-kpi-lbl { font-size: 0.8125rem; color: var(--muted); margin-bottom: 4px; }
+    .stmt-kpi-val { display: block; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
+    .stmt-kpi-val.coral { color: var(--coral); }
+    .stmt-kpi-val.sage { color: var(--sage); }
+
+    .stmt-ledger { padding-top: 12px; }
+    .r-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: var(--t-sm);
+      padding: 7px 0;
+    }
+    .r-row .lbl { color: #B7B9B4; }
+    .r-row .num { font-weight: 600; white-space: nowrap; color: var(--ink); }
+    .r-row.red .num { color: var(--coral); }
+    .r-row.sage .num { color: var(--sage); }
+
+    .r-foot {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .cta-stack {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 13px 18px;
+      background: var(--amber);
+      color: #0B0C0F;
+      border: none;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: var(--t-sm);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease), transform 150ms var(--ease);
+    }
+    .btn-primary:hover { background: var(--amber-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 11px 16px;
+      background: rgba(21, 24, 31, 0.88);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: var(--t-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 160ms var(--ease), color 160ms var(--ease);
+    }
+    .btn-secondary:hover { border-color: var(--amber); color: var(--amber); }
+
+    .handoff-card {
+      margin-top: 12px;
+      width: 100%;
+      padding: 18px 20px;
+      background: rgba(16, 18, 22, 0.96);
+      border: 1px solid rgba(229, 138, 58, 0.42);
+      border-top: 2px solid var(--amber);
+      border-radius: 8px;
+    }
+    .handoff-card strong { display: block; font-size: var(--t-sm); color: var(--ink); margin-bottom: 4px; }
+    .handoff-card p { font-size: 0.8125rem; color: var(--muted); margin-bottom: 12px; }
+    .handoff-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.8125rem;
+    }
+    .kit-inline {
+      color: var(--amber);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .kit-inline:hover { color: var(--amber-hover); }
+
+    .guide-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 32px 88px;
+      border-top: 1px solid var(--line);
+    }
+    .guide-head {
+      margin: 34px 0 22px;
+    }
+    .guide-head h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+      font-weight: 400;
+      line-height: 1.08;
+      margin-bottom: 8px;
+    }
+    .guide-head p {
+      color: var(--muted);
+      max-width: 66ch;
+      font-size: 0.94rem;
+    }
+
+    .cmp-wrap {
+      border: 1px solid var(--line-strong);
+      border-top: 2px solid var(--amber);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow-x: auto;
+      margin-bottom: 40px;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+    th { font-size: 0.76rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: rgba(255, 255, 255, 0.02); }
+    tr:last-child td { border-bottom: none; }
+    .good { color: var(--sage); font-weight: 600; }
+    .bad { color: var(--coral); font-weight: 600; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 22px;
+    }
+    .card h3 {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+    .card p { font-size: 0.875rem; color: var(--muted); }
+
+    @media (max-width: 860px) {
+      .nav {
+        height: auto;
+        min-height: 0;
+        padding: 11px 14px 9px;
+        flex-wrap: wrap;
+        gap: 9px 10px;
+      }
+      .wordmark { order: 1; font-size: 1.32rem; }
+      .curr-switch { order: 2; }
+      .curr-switch button { padding: 6px 8px; font-size: 0.74rem; }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        gap: 6px;
+        padding-top: 8px;
+        border-top: 1px solid var(--line);
+        font-size: 0.72rem;
+      }
+      .nav-links a { padding: 4px 0; }
+      .calc-grid { grid-template-columns: 1fr; padding: 28px 18px 48px; gap: 36px; }
+      .guide-wrap { padding: 16px 18px 64px; }
+      .receipt-col { position: static; }
+      .stmt-card { padding: 22px 18px 20px; }
+      .segmented-2, .preset-chips, .dim-grid, .ledger { max-width: 100%; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .r-foot { flex-direction: column; align-items: flex-start; gap: 3px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <header>
+    <div class="nav">
+      <a class="wordmark" href="index.html">Akio Devenish</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="roas-receipt.html">ROAS receipt</a>
+        <a href="3pl-checker.html">3PL checker</a>
+        <a href="gateway-fee-audit.html">Gateway fees</a>
+        <a href="ops-pass.html">Ops Pass</a>
+      </nav>
+      <div class="curr-switch" role="group" aria-label="Display currency">
+        <button type="button" data-curr="USD" aria-pressed="false">USD</button>
+        <button type="button" data-curr="EUR" aria-pressed="true">EUR</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="calc-grid">
+      <section aria-labelledby="calc-title">
+        <div class="eyebrow">EU Volumetric Weight and Carrier Surcharge Calculator</div>
+        <h1 id="calc-title">DHL, DPD and PostNL Dim-Weight Calculator</h1>
+        <p class="intro">Check whether your parcel carton is billed on actual scale weight or volumetric weight, compare DHL, UPS, and PostNL (divisor 5000) against DPD (divisor 4000), and estimate your monthly dim-weight surcharge leak.</p>
+
+        <span class="control-label" id="div-label">Select carrier volumetric divisor</span>
+        <div class="segmented-2" role="group" aria-labelledby="div-label">
+          <button type="button" data-divisor="5000" data-carrier="DHL / UPS / PostNL" aria-pressed="true">DHL / UPS / PostNL (5000)</button>
+          <button type="button" data-divisor="4000" data-carrier="DPD (EU)" aria-pressed="false">DPD EU (4000)</button>
+        </div>
+
+        <span class="control-label">Quick EU carton presets</span>
+        <div class="preset-chips" role="group" aria-label="Carton size presets">
+          <button type="button" class="chip" data-l="30" data-w="22" data-h="12" data-kg="0.9">Apparel Mailer Box (30x22x12)</button>
+          <button type="button" class="chip" data-l="40" data-w="30" data-h="20" data-kg="1.8">Standard D2C Carton (40x30x20)</button>
+          <button type="button" class="chip" data-l="50" data-w="35" data-h="30" data-kg="3.2">Bulky Home Goods (50x35x30)</button>
+        </div>
+
+        <div class="dim-grid">
+          <div class="num-field">
+            <label for="in-len">Length</label>
+            <div class="num-wrap">
+              <input id="in-len" type="number" min="1" max="200" step="1" value="40" />
+              <span class="num-unit">cm</span>
+            </div>
+          </div>
+          <div class="num-field">
+            <label for="in-wid">Width</label>
+            <div class="num-wrap">
+              <input id="in-wid" type="number" min="1" max="200" step="1" value="30" />
+              <span class="num-unit">cm</span>
+            </div>
+          </div>
+          <div class="num-field">
+            <label for="in-hgt">Height</label>
+            <div class="num-wrap">
+              <input id="in-hgt" type="number" min="1" max="200" step="1" value="20" />
+              <span class="num-unit">cm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ledger">
+          <div class="ledger-row">
+            <div class="ledger-top">
+              <label for="in-actual">Actual scale weight (kg)</label>
+              <span class="ledger-val" id="val-actual">1.8 kg</span>
+            </div>
+            <input id="in-actual" type="range" min="0.2" max="25" step="0.1" value="1.8" />
+          </div>
+          <div class="ledger-row">
+            <div class="ledger-top">
+              <label for="in-parcels">Monthly parcel volume</label>
+              <span class="ledger-val" id="val-parcels">2,500</span>
+            </div>
+            <input id="in-parcels" type="range" min="100" max="25000" step="100" value="2500" />
+          </div>
+          <div class="ledger-row">
+            <div class="ledger-top">
+              <label for="in-rate">Extra carrier rate per billable kg</label>
+              <span class="ledger-val" id="val-rate">€1.15 / kg</span>
+            </div>
+            <input id="in-rate" type="range" min="0.3" max="4.5" step="0.05" value="1.15" />
+          </div>
+        </div>
+
+        <p class="helper-note">
+          Everything calculates locally in your browser with zero uploads or signups. Suspect your carrier is over-measuring cartons or billing duplicate surcharges? Run a full invoice check in the <a id="inline-3pl-link" href="3pl-checker.html?currency=eur">3PL Overcharge Checker</a>.
+        </p>
+      </section>
+
+      <aside class="receipt-col" aria-label="Volumetric weight and surcharge statement">
+        <div class="stmt-card">
+          <div class="stmt-head">
+            <div>
+              <div class="stmt-brand" id="s-carrier">DHL / UPS / PostNL</div>
+              <div class="stmt-doc" id="s-divisor">VOLUMETRIC DIVISOR 5,000 CM3/KG</div>
+            </div>
+            <span class="status-pill" id="s-pill">Dim-Weight Triggered</span>
+          </div>
+
+          <div class="stmt-hero">
+            <div class="stmt-hero-lbl">Billable weight per parcel</div>
+            <div class="stmt-figure" id="s-billable">4.80 kg</div>
+          </div>
+
+          <div class="stmt-kpis">
+            <div>
+              <div class="stmt-kpi-lbl">Volumetric weight</div>
+              <strong class="stmt-kpi-val" id="s-vol">4.80 kg</strong>
+            </div>
+            <div>
+              <div class="stmt-kpi-lbl">Dim-weight penalty</div>
+              <strong class="stmt-kpi-val coral" id="s-penalty">+166.7%</strong>
+            </div>
+          </div>
+
+          <div class="stmt-ledger">
+            <div class="r-row"><span class="lbl">Carton volume</span><span class="num" id="s-cm3">24,000 cm3</span></div>
+            <div class="r-row"><span class="lbl">Actual scale weight</span><span class="num" id="s-actual">1.80 kg</span></div>
+            <div class="r-row red" id="row-excess"><span class="lbl">Billed air (excess kg)</span><span class="num" id="s-excess">+3.00 kg</span></div>
+            <div class="r-row red" id="row-parcel"><span class="lbl">Est. surcharge per parcel</span><span class="num" id="s-parcel">+€3.45</span></div>
+            <div class="r-row red" id="row-mo"><span class="lbl">Monthly surcharge leak</span><span class="num" id="s-mo">+€8,625</span></div>
+            <div class="r-row red" id="row-yr"><span class="lbl">Annualized surcharge leak</span><span class="num" id="s-yr">+€103,500</span></div>
+          </div>
+
+          <div class="r-foot">
+            <span>Akio Devenish</span>
+            <span>akio-data-ops.vercel.app/dhl-dim-weight-calculator.html</span>
+          </div>
+        </div>
+
+        <div class="cta-stack">
+          <a id="cta-3pl" class="btn-primary" href="3pl-checker.html?currency=eur">Audit Full Carrier Invoices in 3PL Checker</a>
+          <a id="cta-pass" class="btn-secondary" href="ops-pass.html?currency=eur">Unlock Real CSV Audits with Ops Pass (€2.99/mo)</a>
+        </div>
+
+        <div class="handoff-card">
+          <strong>Catch dim-weight overcharges automatically</strong>
+          <p id="handoff-copy">Audit DHL, DPD, and PostNL invoice CSVs locally in your browser with the €2.99/mo Ops Pass, or own the full Python dispute generator outright.</p>
+          <div class="handoff-links">
+            <a id="kit-link" class="kit-inline" href="https://contra.com/products/fzg6keUU-3-pl-and-carrier-overcharge-auditor-kit-v11-python-dhldpd" target="_blank" rel="noopener">Buy the 3PL Auditor Kit v1.2 (€190) on Contra</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="guide-wrap" aria-labelledby="guide-title">
+      <div class="guide-head">
+        <h2 id="guide-title">EU Carrier Volumetric Divisors Compared</h2>
+        <p>Formula: (Length x Width x Height in cm) divided by the carrier divisor. Carriers always bill the higher of Actual Weight or Volumetric Weight. Switching the same carton from a 5000 divisor to a 4000 divisor raises volumetric weight by 25% instantly.</p>
+      </div>
+
+      <div class="cmp-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Carrier Network</th>
+              <th>Standard Divisor</th>
+              <th>40 x 30 x 20 cm Box</th>
+              <th>Common Billing Trap</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>DHL Paket / DHL Express</strong></td>
+              <td class="good">5,000 cm3/kg</td>
+              <td>4.80 kg volumetric</td>
+              <td>Laser scanner adds 1 to 2 cm on slightly bulged cartons</td>
+            </tr>
+            <tr>
+              <td><strong>UPS Standard / Express EU</strong></td>
+              <td class="good">5,000 cm3/kg</td>
+              <td>4.80 kg volumetric</td>
+              <td>Rounds each dimension up to the next whole centimeter</td>
+            </tr>
+            <tr>
+              <td><strong>PostNL (Benelux)</strong></td>
+              <td class="good">5,000 cm3/kg</td>
+              <td>4.80 kg volumetric</td>
+              <td>Combined dimensional and non-conveyable surcharges</td>
+            </tr>
+            <tr>
+              <td><strong>DPD Classic / Express EU</strong></td>
+              <td class="bad">4,000 cm3/kg</td>
+              <td class="bad">6.00 kg volumetric (+25%)</td>
+              <td>Stricter divisor triggers higher weight brackets on light goods</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Right-size your top 3 cartons</h3>
+          <p>Trimming just 3 cm off carton height on a 40x30x20 cm box cuts volumetric weight by 15% and often drops shipments into a cheaper tariff tier.</p>
+        </div>
+        <div class="card">
+          <h3>Spot scanner over-reads</h3>
+          <p>Carrier DWS dimensioners frequently misread loose tape flaps or polybag corners. Cross-checking billed weight against SKU master dimensions flags false surcharges.</p>
+        </div>
+        <div class="card">
+          <h3>Generate carrier dispute CSVs</h3>
+          <p>Use the 3PL Checker with Ops Pass or the self-hosted 3PL Auditor Kit v1.2 to match Shopify orders against DHL, DPD, and PostNL bills every week.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/ops-pass.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function detectInitialCurrency() {
+      const params = new URLSearchParams(window.location.search);
+      const q = (params.get("currency") || "").toUpperCase();
+      if (q === "EUR" || q === "USD") {
+        localStorage.setItem("akio_currency", q);
+        return q;
+      }
+      const saved = (localStorage.getItem("akio_currency") || "").toUpperCase();
+      if (saved === "EUR" || saved === "USD") return saved;
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        if (tz.startsWith("Europe/")) return "EUR";
+      } catch (e) {}
+      return "EUR";
+    }
+
+    let activeCurrency = detectInitialCurrency();
+    let activeDivisor = 5000;
+    let activeCarrier = "DHL / UPS / PostNL";
+
+    const sym = () => (activeCurrency === "EUR" ? "€" : "$");
+    const fmtMoney = (n, decimals) => {
+      const d = decimals === undefined ? 0 : decimals;
+      return sym() + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+    };
+
+    function compute() {
+      const l = Math.max(1, Number($("in-len").value) || 0);
+      const w = Math.max(1, Number($("in-wid").value) || 0);
+      const h = Math.max(1, Number($("in-hgt").value) || 0);
+      const actualKg = Math.max(0.1, Number($("in-actual").value) || 0.1);
+      const parcels = Math.max(1, Number($("in-parcels").value) || 1);
+      const ratePerKg = Math.max(0, Number($("in-rate").value) || 0);
+
+      const cm3 = l * w * h;
+      const volKg = cm3 / activeDivisor;
+      const billableKg = Math.max(actualKg, volKg);
+      const excessKg = Math.max(0, volKg - actualKg);
+      const dimTriggered = volKg > actualKg + 0.005;
+      const penaltyPct = dimTriggered ? ((volKg - actualKg) / actualKg) * 100 : 0;
+
+      const surchargePerParcel = excessKg * ratePerKg;
+      const monthlyLeak = surchargePerParcel * parcels;
+      const annualLeak = monthlyLeak * 12;
+
+      $("val-actual").textContent = actualKg.toFixed(1) + " kg";
+      $("val-parcels").textContent = parcels.toLocaleString("en-US");
+      $("val-rate").textContent = sym() + ratePerKg.toFixed(2) + " / kg";
+
+      $("s-carrier").textContent = activeCarrier;
+      $("s-divisor").textContent = "VOLUMETRIC DIVISOR " + activeDivisor.toLocaleString("en-US") + " CM3/KG";
+      $("s-billable").textContent = billableKg.toFixed(2) + " kg";
+      $("s-vol").textContent = volKg.toFixed(2) + " kg";
+      $("s-cm3").textContent = Math.round(cm3).toLocaleString("en-US") + " cm3";
+      $("s-actual").textContent = actualKg.toFixed(2) + " kg";
+
+      const pill = $("s-pill");
+      const penEl = $("s-penalty");
+      const rowExcess = $("row-excess");
+      const rowParcel = $("row-parcel");
+      const rowMo = $("row-mo");
+      const rowYr = $("row-yr");
+
+      if (dimTriggered) {
+        pill.textContent = "Dim-Weight Triggered";
+        pill.className = "status-pill";
+        penEl.textContent = "+" + penaltyPct.toFixed(1) + "%";
+        penEl.className = "stmt-kpi-val coral";
+        $("s-excess").textContent = "+" + excessKg.toFixed(2) + " kg";
+        $("s-parcel").textContent = "+" + fmtMoney(surchargePerParcel, 2);
+        $("s-mo").textContent = "+" + fmtMoney(monthlyLeak, 0);
+        $("s-yr").textContent = "+" + fmtMoney(annualLeak, 0);
+        [rowExcess, rowParcel, rowMo, rowYr].forEach((el) => { el.className = "r-row red"; });
+      } else {
+        pill.textContent = "Actual Weight Billed";
+        pill.className = "status-pill ok";
+        penEl.textContent = "0.0%";
+        penEl.className = "stmt-kpi-val sage";
+        $("s-excess").textContent = "0.00 kg";
+        $("s-parcel").textContent = fmtMoney(0, 2);
+        $("s-mo").textContent = fmtMoney(0, 0);
+        $("s-yr").textContent = fmtMoney(0, 0);
+        [rowExcess, rowParcel, rowMo, rowYr].forEach((el) => { el.className = "r-row sage"; });
+      }
+
+      const currQuery = activeCurrency.toLowerCase();
+      $("cta-3pl").href = "3pl-checker.html?currency=" + currQuery;
+      $("inline-3pl-link").href = "3pl-checker.html?currency=" + currQuery;
+
+      const passPrice = window.AkioOpsPass ? window.AkioOpsPass.getPriceLabel(activeCurrency) : (activeCurrency === "EUR" ? "€2.99/mo" : "$3.29/mo");
+      const passUrl = window.AkioOpsPass ? window.AkioOpsPass.getCheckoutUrl(activeCurrency) : ("ops-pass.html?currency=" + currQuery);
+      const passBtn = $("cta-pass");
+      passBtn.textContent = "Unlock Real CSV Audits with Ops Pass (" + passPrice + ")";
+      passBtn.href = passUrl;
+      if (/^https?:\/\//i.test(passUrl)) {
+        passBtn.target = "_blank";
+        passBtn.rel = "noopener";
+      } else {
+        passBtn.removeAttribute("target");
+        passBtn.removeAttribute("rel");
+      }
+
+      $("handoff-copy").textContent = "Audit DHL, DPD, and PostNL invoice CSVs locally in your browser with the " + passPrice + " Ops Pass, or own the full Python dispute generator outright.";
+      $("kit-link").textContent = "Buy the 3PL Auditor Kit v1.2 (" + (activeCurrency === "EUR" ? "€190" : "$199") + ") on Contra";
+    }
+
+    function applyCurrency(curr) {
+      activeCurrency = curr === "USD" ? "USD" : "EUR";
+      localStorage.setItem("akio_currency", activeCurrency);
+      document.querySelectorAll(".curr-switch button").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.curr === activeCurrency));
+      });
+      compute();
+    }
+
+    document.querySelectorAll(".curr-switch button").forEach((btn) => {
+      btn.addEventListener("click", () => applyCurrency(btn.dataset.curr));
+    });
+
+    document.querySelectorAll(".segmented-2 button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".segmented-2 button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+        activeDivisor = Number(btn.dataset.divisor) || 5000;
+        activeCarrier = btn.dataset.carrier || "DHL / UPS / PostNL";
+        compute();
+      });
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        $("in-len").value = chip.dataset.l;
+        $("in-wid").value = chip.dataset.w;
+        $("in-hgt").value = chip.dataset.h;
+        $("in-actual").value = chip.dataset.kg;
+        compute();
+      });
+    });
+
+    ["in-len", "in-wid", "in-hgt", "in-actual", "in-parcels", "in-rate"].forEach((id) => {
+      $(id).addEventListener("input", compute);
+    });
+
+    applyCurrency(activeCurrency);
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
